@@ -1,5 +1,8 @@
 'use client'
 
+// All portal routes are authenticated — never statically prerender
+export const dynamic = 'force-dynamic'
+
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { onIdTokenChanged } from 'firebase/auth'

@@ -2,6 +2,7 @@
   "name": "@gekko/web",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -48,6 +49,7 @@
     "@gekko/config": "workspace:*",
     "@mswjs/data": "latest",
     "@playwright/test": "latest",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "latest",
     "@testing-library/react": "latest",
     "@vitejs/plugin-react": "latest",

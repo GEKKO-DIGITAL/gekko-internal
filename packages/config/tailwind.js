@@ -45,5 +45,6 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  // tailwindcss-animate is loaded via @plugin in globals.css (Tailwind v4 pattern)
+  plugins: [],
 }

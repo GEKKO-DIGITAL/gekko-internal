@@ -1,15 +1,55 @@
-import { initializeApp }                           from 'firebase/app'
+import { initializeApp, getApps }                             from 'firebase/app'
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth'
-import { getFirestore }                            from 'firebase/firestore'
-import { getStorage }                              from 'firebase/storage'
+import { getFirestore }                                        from 'firebase/firestore'
+import { getStorage }                                          from 'firebase/storage'
 
-const firebaseConfig = JSON.parse(process.env.NEXT_PUBLIC_FIREBASE_CONFIG ?? '{}')
+/**
+ * Firebase is a client-only SDK.
+ * We guard all initialization behind a browser check so Next.js build /
+ * SSR never tries to call Firebase (which would throw auth/invalid-api-key
+ * when NEXT_PUBLIC_FIREBASE_CONFIG isn't set in the build environment).
+ *
+ * On the server:  auth | db | storage  =  null
+ * In the browser: they are real Firebase instances.
+ *
+ * All usage is inside 'use client' components, useEffect hooks, or event
+ * handlers — none of which run on the server — so null is never reached.
+ */
+const isBrowser = typeof window !== 'undefined'
 
-const app = initializeApp(firebaseConfig)
+/** @type {import('firebase/auth').Auth | null} */
+export let auth = null
 
-export const auth       = getAuth(app)
-export const db         = getFirestore(app)
-export const storage    = getStorage(app)
+/** @type {import('firebase/firestore').Firestore | null} */
+export let db = null
 
+/** @type {import('firebase/storage').FirebaseStorage | null} */
+export let storage = null
+
+if (isBrowser) {
+  const firebaseConfig = (() => {
+    try {
+      const raw = process.env.NEXT_PUBLIC_FIREBASE_CONFIG
+      return raw ? JSON.parse(raw) : {}
+    } catch {
+      return {}
+    }
+  })()
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+  auth    = getAuth(app)
+  db      = getFirestore(app)
+  storage = getStorage(app)
+}
+
+/**
+ * Sign in with Google popup.
+ * @returns {Promise<import('firebase/auth').UserCredential>}
+ */
 export const signInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvider())
-export const signOutUser      = () => signOut(auth)
+
+/**
+ * Sign the current user out.
+ * @returns {Promise<void>}
+ */
+export const signOutUser = () => signOut(auth)
