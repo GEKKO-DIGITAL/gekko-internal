@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { db, FieldValue } from '../../config/firebase.js'
 import { AppError } from '../../lib/errors.js'
+import { env } from '../../config/env.js'
 
 export const authRouter = Router()
 
@@ -29,7 +30,7 @@ authRouter.patch('/features', async (req, res, next) => {
       throw new AppError(400, 'INVALID_BODY', 'uid and features[] are required')
     }
     // Only superuser can call this (enforced at index.js level via authMiddleware)
-    if (req.user.uid !== process.env.SUPERUSER_UID) {
+    if (req.user.uid !== env.SUPERUSER_UID) {
       throw new AppError(403, 'FORBIDDEN', 'Only the superuser can update feature arrays')
     }
     const ref = db.collection('employees').doc(uid)
