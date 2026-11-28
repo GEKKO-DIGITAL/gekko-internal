@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// Provide required env vars before importing
-process.env.SUPERUSER_UID = 'superuser-uid'
-
+// Note: process.env.SUPERUSER_UID is already set to 'test-superuser-uid' by vitest.setup.js
+// env.js captures it at import time — using the same value here keeps the test consistent.
 import { authorize } from '../authorize.middleware.js'
 
 const next = vi.fn()
@@ -22,7 +21,8 @@ describe('authorize middleware', () => {
   })
 
   it('calls next() for superuser regardless of features', () => {
-    const req = { user: { uid: 'superuser-uid', features: [] } }
+    // 'test-superuser-uid' matches the SUPERUSER_UID set in vitest.setup.js
+    const req = { user: { uid: 'test-superuser-uid', features: [] } }
     authorize('finance.manage')(req, {}, next)
     expect(next).toHaveBeenCalledWith()
   })
