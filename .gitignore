@@ -35,6 +35,9 @@ Thumbs.db
 .vscode/settings.json
 .idea/
 
+# Cursor agent skills (project-local, not committed)
+.cursor/skills/
+
 # Logs
 *.log
 npm-debug.log*
