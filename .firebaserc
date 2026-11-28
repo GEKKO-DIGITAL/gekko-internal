@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "gekko-internal-dev",
+    "production": "gekko-internal-prod",
+    "staging": "gekko-internal-staging"
+  }
+}

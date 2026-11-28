@@ -1,4 +1,5 @@
 import './globals.css'
+import { Providers } from './providers.jsx'
 
 export const metadata = {
   title: 'Gekko Internal',
@@ -7,8 +8,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <Providers>
+          {children}
+        </Providers>
+      </body>
     </html>
   )
 }
