@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Gekko Internal — Firestore Security Rules
+//
+// DESIGN PRINCIPLE: All reads and writes go through the Express API
+// (Firebase Admin SDK, which bypasses these rules entirely).
+// The frontend ONLY reads Firestore directly for the notification bell
+// (real-time onSnapshot listener). Everything else goes through /api.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Notifications ─────────────────────────────────────────────────────
+    // Frontend reads own notifications for the real-time bell icon.
+    // Only the Admin SDK (backend) writes notifications.
+    match /notifications/{uid}/items/{notificationId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // Admin SDK only
+    }
+
+    // ── Everything else ───────────────────────────────────────────────────
+    // All other collections are accessed exclusively via the Express API
+    // using Firebase Admin SDK, which bypasses these rules.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

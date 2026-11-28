@@ -3,4 +3,9 @@ packages:
   - 'packages/*'
 allowBuilds:
   '@firebase/util': true
+  msw: true
   protobufjs: true
+permissions:
+  '@tanstack/react-table':
+    build: true
+    skills: true

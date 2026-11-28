@@ -22,6 +22,7 @@
   "devDependencies": {
     "eslint": "latest",
     "vitest": "latest",
+    "@firebase/rules-unit-testing": "latest",
     "@gekko/config": "workspace:*"
   }
 }
