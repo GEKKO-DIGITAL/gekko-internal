@@ -1,5 +1,8 @@
 'use client'
 
+// Never statically prerender — Firebase Auth requires a real browser + env vars
+export const dynamic = 'force-dynamic'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signInWithGoogle } from '../../../lib/firebase.js'

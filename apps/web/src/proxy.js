@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server'
 
-export function middleware(req) {
+/**
+ * Next.js 16 Proxy (replaces middleware).
+ * Checks auth-token cookie and redirects unauthenticated users to /login.
+ * @param {import('next/server').NextRequest} req
+ */
+export function proxy(req) {
   const token    = req.cookies.get('auth-token')
   const isPublic = req.nextUrl.pathname.startsWith('/login')
 
