@@ -1,0 +1,41 @@
+---
+description: Rules for the Employee Management feature
+globs: ["apps/web/src/features/employees/**", "apps/api/src/features/employees/**"]
+---
+
+# Employees Feature
+
+## Firestore Collections
+
+- /employees/{uid}                              — profile document (uid = Firebase Auth UID)
+- /employees/{uid}/leaveRequests/{id}           — leave request documents
+- /employees/{uid}/salaryHistory/{id}           — salary increment records
+- /employees/{uid}/onboarding/checklist         — onboarding checklist (single document)
+
+## API Endpoints
+
+- GET    /api/employees                              requireFeature: employees.view
+- POST   /api/employees                              requireFeature: employees.create
+- GET    /api/employees/:uid                         requireFeature: employees.view
+- PATCH  /api/employees/:uid                         requireFeature: employees.create
+- PATCH  /api/employees/:uid/approve                 requireFeature: employees.approve
+- PATCH  /api/employees/:uid/deactivate              requireFeature: employees.deactivate
+- POST   /api/employees/:uid/leave                   no feature required (any active employee)
+- PATCH  /api/employees/:uid/leave/:id/approve       requireFeature: employees.approve
+- GET    /api/employees/:uid/leave                   requireFeature: employees.view
+
+## Key Rules
+
+- Profile activation: requires 3 distinct approvals (approvals[] array, activates at length >= 3).
+- Leave application: startDate must be >= 3 days from now. Validate server-side only.
+- Leave approval: requires 3 distinct approvals. On approval: auto-create calendar event.
+- Deactivation: set status = 'deactivated' only. Never delete the document.
+- When deactivating: also remove uid from memberIds[] on all active projects.
+- Build reusable approvalService.addApproval(collection, docId, uid, threshold) for both flows.
+- Onboarding checklist items are stored as a single document, not subcollection docs.
+
+## Tests Required
+
+- Service: approval flow 1→2→3 (activates), leave <3-day rejection, deactivate removes from projects
+- Component: EmployeeProfile activity section, leave apply form date validation
+- E2E: submit profile → approve x3 → profile active

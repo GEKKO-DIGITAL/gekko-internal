@@ -1,0 +1,33 @@
+---
+description: Rules for the Dashboard and Notifications feature
+globs: ["apps/web/src/features/dashboard/**", "apps/web/src/features/notifications/**", "apps/api/src/features/notifications/**"]
+---
+
+# Dashboard & Notifications Feature
+
+## Firestore Collections
+
+- /notifications/{uid}/items/{id}   — per-user notification items
+
+## API Endpoints
+
+- GET   /api/dashboard/stats              requireFeature: dashboard.view
+- GET   /api/notifications                no feature required (own notifications)
+- PATCH /api/notifications/:id/read       no feature required
+- PATCH /api/notifications/read-all       no feature required
+
+## Key Rules
+
+- Dashboard stats: run all Firestore queries in parallel with Promise.all(). Never sequential.
+- Notifications are written by backend service functions only. Frontend never writes notifications.
+- Notification bell uses onSnapshot listener on /notifications/{uid}/items where read === false.
+- This is the ONLY place the frontend reads Firestore directly.
+- Widget visibility is controlled by useFeature(key) on the frontend.
+- TanStack Query staleTime for dashboard stats: 60 seconds (not default).
+- Build notificationsService.create(uid, type, title, body, relatedId) helper. All services use this.
+
+## Tests Required
+
+- Service: notification created for each trigger event, mark-read, mark-all-read batch
+- Component: all widgets render, feature-gated widgets hidden without key, bell badge shows unread count
+- E2E: notification appears → click → marks read → navigates to related entity

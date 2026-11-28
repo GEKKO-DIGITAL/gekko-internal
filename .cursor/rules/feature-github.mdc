@@ -1,0 +1,32 @@
+---
+description: Rules for the GitHub Integration feature
+globs: ["apps/web/src/features/github/**", "apps/api/src/features/github/**"]
+---
+
+# GitHub Integration Feature
+
+## Firestore Collections
+
+- /githubRepos/{repoId}         — repo stats snapshot
+- /githubActivity/{handle}      — employee activity counters (keyed by GitHub handle)
+
+## API Endpoints
+
+- GET  /api/github/repos              requireFeature: github.view
+- GET  /api/github/repos/:repoId      requireFeature: github.view
+- GET  /api/github/activity/:handle   requireFeature: github.view
+- POST /webhooks/github               — NO authMiddleware. Verified by X-Hub-Signature-256 HMAC-SHA256.
+
+## Key Rules
+
+- Webhook endpoint bypasses authMiddleware. Verify GITHUB_WEBHOOK_SECRET signature before processing.
+- Webhook must respond HTTP 200 within 10 seconds. Use fire-and-forget: respond immediately, process async.
+- Match push event commits[].author.username to employee githubHandle. Skip if no match.
+- Use FieldValue.increment(1) for all counters — never read-modify-write.
+- Webhook handler must be idempotent — same event twice must not corrupt data.
+- Initial repo load: GitHub REST API. Ongoing: webhooks keep stats up to date.
+
+## Tests Required
+
+- Service: push increments commit count, invalid signature rejected, idempotency check
+- Component: stats display per employee, repo list renders

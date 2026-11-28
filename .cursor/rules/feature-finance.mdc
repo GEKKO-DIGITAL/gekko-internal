@@ -1,0 +1,43 @@
+---
+description: Rules for the Finance feature
+globs: ["apps/web/src/features/finance/**", "apps/api/src/features/finance/**"]
+---
+
+# Finance Feature
+
+## Firestore Collections
+
+- /finance/income/{id}
+- /finance/expenses/{id}
+- /finance/invoices/{id}
+- /finance/salaries/{uid}/{monthId}     — monthId format: YYYY-MM
+- /finance/revenueShare/{id}
+
+## API Endpoints
+
+- GET    /api/finance/income                      requireFeature: finance.view
+- POST   /api/finance/income                      requireFeature: finance.manage
+- GET    /api/finance/expenses                    requireFeature: finance.view
+- POST   /api/finance/expenses                    requireFeature: finance.manage
+- GET    /api/finance/invoices                    requireFeature: finance.view
+- POST   /api/finance/invoices                    requireFeature: finance.manage
+- PATCH  /api/finance/invoices/:id/status         requireFeature: finance.manage
+- GET    /api/finance/salaries/:uid               requireFeature: finance.view
+- POST   /api/finance/salaries/:uid               requireFeature: finance.manage
+- GET    /api/finance/reports/monthly             requireFeature: finance.view  — ?month=YYYY-MM
+- GET    /api/finance/reports/project/:id         requireFeature: finance.view
+- GET    /api/finance/revenue-share               requireFeature: finance.view
+- PATCH  /api/finance/revenue-share/:id           requireFeature: finance.manage
+
+## Key Rules
+
+- Invoice numbers: auto-generated format INV-YYYYMM-NNN. Use Firestore transaction to avoid race conditions.
+- When income is logged against a project with a revenue share lead: auto-create /finance/revenueShare/{id}.
+- Monthly reports: aggregate on-the-fly with Promise.all(). Never pre-compute.
+- Salary monthId format: YYYY-MM (e.g. 2026-11). Keep consistent for queries.
+- Revenue share amount = incomeAmount * (revenueSharePct / 100).
+
+## Tests Required
+
+- Service: revenue share auto-created on income, invoice number transaction, monthly report totals
+- Component: totals render correctly, Recharts charts render, revenue share obligations displayed

@@ -1,0 +1,27 @@
+{
+  "name": "@gekko/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "lint": "eslint src --ext .js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "express": "latest",
+    "cors": "latest",
+    "dotenv": "latest",
+    "firebase-admin": "latest",
+    "zod": "latest",
+    "axios": "latest",
+    "@gekko/constants": "workspace:*",
+    "@gekko/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "eslint": "latest",
+    "vitest": "latest",
+    "@gekko/config": "workspace:*"
+  }
+}
