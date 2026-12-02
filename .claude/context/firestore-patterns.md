@@ -21,7 +21,10 @@ await ref.set(data)
 ```js
 const batch = db.batch()
 batch.set(db.collection('clients').doc(), clientData)
-batch.update(db.collection('leads').doc(leadId), { convertedClientId, updatedAt: FieldValue.serverTimestamp() })
+batch.update(db.collection('leads').doc(leadId), {
+  convertedClientId,
+  updatedAt: FieldValue.serverTimestamp(),
+})
 await batch.commit()
 ```
 

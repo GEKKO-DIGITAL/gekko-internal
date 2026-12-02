@@ -6,13 +6,13 @@ import { env } from './env.js'
 
 const app = initializeApp({
   credential: cert({
-    projectId:   env.FIREBASE_PROJECT_ID,
-    privateKey:  env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+    projectId: env.FIREBASE_PROJECT_ID,
+    privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
     clientEmail: env.FIREBASE_CLIENT_EMAIL,
   }),
 })
 
-export const db        = getFirestore(app)
+export const db = getFirestore(app)
 export const adminAuth = getAuth(app)
-export const storage   = getStorage(app)
+export const storage = getStorage(app)
 export { FieldValue }

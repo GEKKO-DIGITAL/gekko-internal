@@ -43,8 +43,12 @@ export async function addContract(clientId, data, addedBy) {
 }
 
 export async function getContractSignedUrl(clientId, contractId) {
-  const snap = await db.collection('clients').doc(clientId)
-    .collection('contracts').doc(contractId).get()
+  const snap = await db
+    .collection('clients')
+    .doc(clientId)
+    .collection('contracts')
+    .doc(contractId)
+    .get()
   if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Contract not found')
 
   const { storagePath } = snap.data()

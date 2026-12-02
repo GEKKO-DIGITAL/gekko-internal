@@ -6,7 +6,8 @@ import { syncBoard } from '../features/trello/trello.service.js'
  */
 export async function trelloSyncJob(req, res) {
   try {
-    const snap = await db.collection('projects')
+    const snap = await db
+      .collection('projects')
       .where('status', '==', 'active')
       .where('trelloBoardId', '!=', null)
       .get()

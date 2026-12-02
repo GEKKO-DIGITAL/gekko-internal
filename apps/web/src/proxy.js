@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
  * @param {import('next/server').NextRequest} req
  */
 export function proxy(req) {
-  const token    = req.cookies.get('auth-token')
+  const token = req.cookies.get('auth-token')
   const isPublic = req.nextUrl.pathname.startsWith('/login')
 
   if (!token && !isPublic) {

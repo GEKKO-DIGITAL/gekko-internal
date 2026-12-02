@@ -15,7 +15,15 @@ describe('employeesService', () => {
     const yesterday = new Date()
     yesterday.setDate(yesterday.getDate() - 1)
     await expect(
-      applyLeave('uid1', { startDate: yesterday.toISOString(), endDate: yesterday.toISOString(), reason: 'Test reason here' }, 'uid1')
+      applyLeave(
+        'uid1',
+        {
+          startDate: yesterday.toISOString(),
+          endDate: yesterday.toISOString(),
+          reason: 'Test reason here',
+        },
+        'uid1'
+      )
     ).rejects.toMatchObject({ code: 'INVALID_DATE' })
   })
 })

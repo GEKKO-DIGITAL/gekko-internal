@@ -27,6 +27,8 @@ githubWebhookRouter.post('/', async (req, res) => {
 
   const event = req.headers['x-github-event']
   if (event === 'push') {
-    githubService.handlePushEvent(req.body).catch((err) => console.error('[Webhook] push error', err))
+    githubService
+      .handlePushEvent(req.body)
+      .catch((err) => console.error('[Webhook] push error', err))
   }
 })
