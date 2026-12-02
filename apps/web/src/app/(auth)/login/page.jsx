@@ -41,9 +41,7 @@ export default function LoginPage() {
       <div className="flex flex-col items-center gap-6 rounded-lg border border-border bg-card p-10 shadow-sm w-full max-w-sm">
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold text-foreground">Gekko Internal</h1>
-          <p className="text-sm text-muted-foreground">
-            Sign in with your Gekko Google account
-          </p>
+          <p className="text-sm text-muted-foreground">Sign in with your Gekko Google account</p>
         </div>
 
         {error && (

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 export const useNotificationsStore = create((set) => ({
   notifications: [],
-  unreadCount:   0,
+  unreadCount: 0,
 
   setNotifications: (notifications) =>
     set({

@@ -6,7 +6,8 @@ import { upsertAutoEvent } from '../features/calendar/calendar.service.js'
  */
 export async function leadFollowupJob(req, res) {
   try {
-    const snap = await db.collection('leads')
+    const snap = await db
+      .collection('leads')
       .where('status', 'not-in', ['won', 'lost'])
       .where('followUpDate', '!=', null)
       .get()

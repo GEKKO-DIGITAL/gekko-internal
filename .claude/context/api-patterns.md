@@ -19,7 +19,13 @@ router.post('/', authMiddleware, authorize(FEATURES.KEY), async (req, res, next)
 ```js
 export async function createSomething(data, createdBy) {
   const ref = db.collection('collection').doc()
-  const doc = { ...data, id: ref.id, createdBy, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }
+  const doc = {
+    ...data,
+    id: ref.id,
+    createdBy,
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  }
   await ref.set(doc)
   return doc
 }

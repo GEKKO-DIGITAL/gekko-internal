@@ -14,7 +14,9 @@ authRouter.get('/me', async (req, res, next) => {
     const snap = await db.collection('employees').doc(req.user.uid).get()
     if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee profile not found')
     res.json({ success: true, data: snap.data() })
-  } catch (err) { next(err) }
+  } catch (err) {
+    next(err)
+  }
 })
 
 /**
@@ -35,5 +37,7 @@ authRouter.patch('/features', async (req, res, next) => {
     const ref = db.collection('employees').doc(uid)
     await ref.update({ features, updatedAt: FieldValue.serverTimestamp() })
     res.json({ success: true, data: { uid, features } })
-  } catch (err) { next(err) }
+  } catch (err) {
+    next(err)
+  }
 })
