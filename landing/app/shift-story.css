@@ -236,14 +236,18 @@
   color: var(--text);
   font-size: 12px;
   line-height: 1.4;
-  transition: opacity 0.383s ease,
-    visibility 0s linear 0.383s;
+  /* Leaving scene fades out quickly... */
+  transition: opacity 0.18s ease,
+    visibility 0s linear 0.18s;
 }
 
+/* ...and the next scene only fades in once it is gone, so two scenes never
+   show on top of each other mid-transition. Used by every demo stage. */
 .sx[data-on="true"] {
   visibility: visible;
   opacity: 1;
-  transition-delay: 0s;
+  transition: opacity 0.32s ease 0.18s,
+    visibility 0s linear 0.18s;
 }
 
 /* ---------- Scene 1: paper -> data ---------- */
