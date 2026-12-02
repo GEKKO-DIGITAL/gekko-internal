@@ -1,3 +1,7 @@
 export default function EmployeesPage() {
-  return <div className="p-6"><h1 className="text-2xl font-semibold">Employees</h1></div>
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold">Employees</h1>
+    </div>
+  )
 }

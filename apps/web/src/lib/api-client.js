@@ -1,4 +1,4 @@
-import axios    from 'axios'
+import axios from 'axios'
 import { auth } from './firebase.js'
 
 export const apiClient = axios.create({

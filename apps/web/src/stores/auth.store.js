@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create } from 'zustand'
 
 export const useAuthStore = create((set) => ({
   user: null,
@@ -13,7 +13,6 @@ export const useAuthStore = create((set) => ({
       employeeName: employeeName ?? user?.displayName ?? null,
       isLoading: false,
     }),
-  clearUser: () =>
-    set({ user: null, features: [], employeeName: null, isLoading: false }),
+  clearUser: () => set({ user: null, features: [], employeeName: null, isLoading: false }),
   setLoading: (isLoading) => set({ isLoading }),
-}));
+}))

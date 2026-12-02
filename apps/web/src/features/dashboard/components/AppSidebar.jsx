@@ -25,14 +25,19 @@ import { cn } from '../../../lib/utils.js'
 
 /** @type {NavItem[]} */
 const NAV_ITEMS = [
-  { href: '/dashboard',  label: 'Dashboard',  icon: LayoutDashboard, featureKey: FEATURES.DASHBOARD_VIEW },
-  { href: '/projects',   label: 'Projects',   icon: FolderKanban,    featureKey: FEATURES.PROJECTS_VIEW },
-  { href: '/employees',  label: 'Employees',  icon: Users,           featureKey: FEATURES.EMPLOYEES_VIEW },
-  { href: '/leads',      label: 'Leads',      icon: Target,          featureKey: FEATURES.LEADS_VIEW },
-  { href: '/clients',    label: 'Clients',    icon: Handshake,       featureKey: FEATURES.CLIENTS_VIEW },
-  { href: '/finance',    label: 'Finance',    icon: DollarSign,      featureKey: FEATURES.FINANCE_VIEW },
-  { href: '/calendar',   label: 'Calendar',   icon: CalendarDays,    featureKey: FEATURES.CALENDAR_VIEW },
-  { href: '/github',     label: 'GitHub',     icon: GitBranch,       featureKey: FEATURES.GITHUB_VIEW },
+  {
+    href: '/dashboard',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    featureKey: FEATURES.DASHBOARD_VIEW,
+  },
+  { href: '/projects', label: 'Projects', icon: FolderKanban, featureKey: FEATURES.PROJECTS_VIEW },
+  { href: '/employees', label: 'Employees', icon: Users, featureKey: FEATURES.EMPLOYEES_VIEW },
+  { href: '/leads', label: 'Leads', icon: Target, featureKey: FEATURES.LEADS_VIEW },
+  { href: '/clients', label: 'Clients', icon: Handshake, featureKey: FEATURES.CLIENTS_VIEW },
+  { href: '/finance', label: 'Finance', icon: DollarSign, featureKey: FEATURES.FINANCE_VIEW },
+  { href: '/calendar', label: 'Calendar', icon: CalendarDays, featureKey: FEATURES.CALENDAR_VIEW },
+  { href: '/github', label: 'GitHub', icon: GitBranch, featureKey: FEATURES.GITHUB_VIEW },
 ]
 
 /**
@@ -52,10 +57,8 @@ function NavLink({ item, collapsed, active }) {
       className={cn(
         'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
         'hover:bg-accent hover:text-accent-foreground',
-        active
-          ? 'bg-primary/10 text-primary'
-          : 'text-muted-foreground',
-        collapsed && 'justify-center px-2',
+        active ? 'bg-primary/10 text-primary' : 'text-muted-foreground',
+        collapsed && 'justify-center px-2'
       )}
     >
       <Icon className="h-4 w-4 shrink-0" />
@@ -69,7 +72,7 @@ function NavLink({ item, collapsed, active }) {
  * Collapse state is stored in ui.store.js.
  */
 export function AppSidebar() {
-  const pathname     = usePathname()
+  const pathname = usePathname()
   const { isSidebarCollapsed, toggleSidebar } = useUIStore()
 
   return (
@@ -77,14 +80,14 @@ export function AppSidebar() {
       data-testid="app-sidebar"
       className={cn(
         'flex flex-col border-r border-border bg-card transition-all duration-200',
-        isSidebarCollapsed ? 'w-14' : 'w-64',
+        isSidebarCollapsed ? 'w-14' : 'w-64'
       )}
     >
       {/* Logo */}
       <div
         className={cn(
           'flex h-14 shrink-0 items-center border-b border-border px-3',
-          isSidebarCollapsed ? 'justify-center' : 'gap-2',
+          isSidebarCollapsed ? 'justify-center' : 'gap-2'
         )}
       >
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
@@ -115,13 +118,17 @@ export function AppSidebar() {
           className={cn(
             'flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground',
             'hover:bg-accent hover:text-accent-foreground transition-colors',
-            isSidebarCollapsed && 'justify-center px-2',
+            isSidebarCollapsed && 'justify-center px-2'
           )}
         >
-          {isSidebarCollapsed
-            ? <ChevronRight className="h-4 w-4" />
-            : <><ChevronLeft className="h-4 w-4" /><span>Collapse</span></>
-          }
+          {isSidebarCollapsed ? (
+            <ChevronRight className="h-4 w-4" />
+          ) : (
+            <>
+              <ChevronLeft className="h-4 w-4" />
+              <span>Collapse</span>
+            </>
+          )}
         </button>
       </div>
     </aside>

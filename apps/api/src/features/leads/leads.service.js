@@ -27,7 +27,7 @@ export async function createLead(data, createdBy) {
 }
 
 export async function updateLead(id, data, updatedBy) {
-  const ref  = db.collection('leads').doc(id)
+  const ref = db.collection('leads').doc(id)
   const snap = await ref.get()
   if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Lead not found')
 
@@ -41,7 +41,7 @@ export async function updateLead(id, data, updatedBy) {
 }
 
 export async function updateLeadStatus(id, status, changedBy) {
-  const ref  = db.collection('leads').doc(id)
+  const ref = db.collection('leads').doc(id)
   const snap = await ref.get()
   if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Lead not found')
 
@@ -63,26 +63,27 @@ export async function updateLeadStatus(id, status, changedBy) {
 }
 
 export async function convertLead(id, convertedBy) {
-  const ref  = db.collection('leads').doc(id)
+  const ref = db.collection('leads').doc(id)
   const snap = await ref.get()
   if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Lead not found')
 
   const lead = snap.data()
-  if (lead.status !== 'won') throw new AppError(400, 'INVALID_STATUS', 'Lead must be won before conversion')
+  if (lead.status !== 'won')
+    throw new AppError(400, 'INVALID_STATUS', 'Lead must be won before conversion')
   if (lead.convertedClientId) throw new AppError(409, 'ALREADY_CONVERTED', 'Lead already converted')
 
   const clientRef = db.collection('clients').doc()
   const clientDoc = {
     id: clientRef.id,
-    companyName:   lead.companyName,
+    companyName: lead.companyName,
     contactPerson: lead.contactPerson,
-    email:         lead.email,
-    phone:         lead.phone ?? null,
-    projectIds:    [],
-    leadId:        id,
+    email: lead.email,
+    phone: lead.phone ?? null,
+    projectIds: [],
+    leadId: id,
     convertedBy,
-    createdAt:     FieldValue.serverTimestamp(),
-    updatedAt:     FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   }
 
   const batch = db.batch()

@@ -1,5 +1,5 @@
 import { adminAuth, db } from '../config/firebase.js'
-import { AppError }      from '../lib/errors.js'
+import { AppError } from '../lib/errors.js'
 
 /**
  * Verifies Firebase ID token from Authorization: Bearer <token> header.
@@ -19,8 +19,8 @@ export async function authMiddleware(req, res, next) {
     if (employee.status !== 'active') throw new AppError(403, 'INACTIVE', 'Account is not active')
 
     req.user = {
-      uid:      decoded.uid,
-      email:    decoded.email ?? '',
+      uid: decoded.uid,
+      email: decoded.email ?? '',
       features: employee.features ?? [],
     }
     next()

@@ -17,7 +17,9 @@ describe('authorize middleware', () => {
   it('calls next(AppError 403) when feature is missing', () => {
     const req = { user: { uid: 'u1', features: [] } }
     authorize('projects.view')(req, {}, next)
-    expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403, code: 'FORBIDDEN' }))
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: 403, code: 'FORBIDDEN' })
+    )
   })
 
   it('calls next() for superuser regardless of features', () => {
