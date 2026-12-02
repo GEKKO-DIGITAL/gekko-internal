@@ -1,0 +1,204 @@
+/* =========================================================
+   Colour inside the demo scenes
+   Inside the scenes, "highlight" fills (which used to be white) become the
+   brand teal; amber is used for secondary signals. Loaded after brand.css.
+   ========================================================= */
+.sx,
+.hs-scene,
+.next {
+  --btn-bg: var(--brand);
+  --btn-bg-hover: var(--brand);
+  --btn-ink: var(--on-brand);
+}
+
+/* ---------- Secondary signals in amber ---------- */
+.sx-mult {
+  background: var(--brand-2);
+  color: #2b1a00;
+}
+
+.pj-leak i,
+.composer-caret,
+.pulse {
+  background: var(--brand-2);
+}
+
+.pj-ripple {
+  border-color: var(--brand-2);
+}
+
+.cx-bit:nth-of-type(even) {
+  background: var(--brand-2);
+}
+
+.cx-ticks span:nth-child(17) {
+  background: var(--brand-2);
+}
+
+.cx-trace {
+  stroke: var(--brand-2);
+}
+
+.cx-bars span:nth-child(even) {
+  background: linear-gradient(to top, var(--brand), color-mix(in srgb, var(--brand) 50%, var(--brand-2)));
+}
+
+.sx-bubble-avatar,
+.app-avatar {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+
+/* Connector lines: teal into amber */
+.next-path::after,
+.sx-pipe-line::after,
+.pj-link::after,
+.sd-arch-link::after {
+  background: linear-gradient(90deg, var(--brand), var(--brand-2));
+}
+
+.cx-flow-line,
+.cx-stage-line {
+  background: linear-gradient(90deg, var(--brand-border), var(--brand-2));
+  opacity: 0.7;
+}
+
+.cx-wires line {
+  stroke: var(--brand-border);
+}
+
+/* ---------- Capabilities: integrations, ops board, cloud ---------- */
+.cx-api-hub {
+  box-shadow: 0 0 0 10px var(--brand-soft), 0 0 0 1px var(--brand-border), 0 0 48px -8px var(--brand-glow);
+}
+
+.cx-dash,
+.cx-card-live,
+.cx-packet,
+.cx-human {
+  border-color: var(--brand-border);
+}
+
+.cx-dash {
+  background: linear-gradient(160deg, var(--brand-soft), var(--surface-elevated) 60%);
+}
+
+.cx-card-live {
+  box-shadow: var(--specular), 0 10px 28px -10px var(--brand-glow);
+}
+
+.cx-system svg,
+.cx-packet svg,
+.cx-backup svg:last-child,
+.cap-uses svg {
+  color: var(--brand);
+}
+
+.cx-metric strong {
+  color: var(--brand);
+}
+
+.tech[data-on="true"] {
+  border-color: var(--brand-border);
+  background: linear-gradient(160deg, var(--brand-soft), var(--surface-elevated));
+}
+
+.tech[data-on="true"] svg {
+  color: var(--brand);
+}
+
+/* ---------- Shift, process, standards ---------- */
+.story-line-new {
+  border-left-color: var(--brand);
+}
+
+.story-pill[data-phase="after"],
+.sx[data-phase="after"] .sx-tool,
+.sx[data-phase="after"] .sx-people li.is-core {
+  border-color: var(--brand-border);
+}
+
+.sd-principle svg {
+  color: var(--brand);
+}
+
+.sd-own-chip,
+.sd-approve-on {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* ---------- Hero showcase ---------- */
+.hs-tab[aria-selected="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.hs-tab-track {
+  background: color-mix(in srgb, var(--on-brand) 22%, transparent);
+}
+
+.hs-tab-fill {
+  background: var(--on-brand);
+}
+
+.stat-done {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.app-kpi:first-child strong {
+  color: var(--brand);
+}
+
+/* ---------- Contact ---------- */
+.next-node,
+.next[data-seen="true"] .next-node {
+  border-color: var(--brand);
+}
+
+.footer-mail:hover,
+.select-chip:hover {
+  border-color: var(--brand-border);
+}
+
+/* The Shift: "before" cards use amber, "after" cards use teal. */
+.story-line-old .story-label {
+  color: var(--brand-2);
+}
+
+.story-line-new .story-label {
+  color: var(--brand);
+}
+
+.story-line-old {
+  border-color: color-mix(in srgb, var(--brand-2) 45%, transparent);
+  background: color-mix(in srgb, var(--brand-2) 7%, transparent);
+}
+
+.story-line-new {
+  border-color: var(--brand-border);
+  border-left-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.story-step[data-state="active"][data-phase="after"] .story-line-new {
+  border-color: var(--brand);
+  border-left-color: var(--brand);
+  box-shadow: 0 10px 30px -14px var(--brand-glow);
+}
+
+/* Detail panels: checks and icons in the brand teal; the delivery timeline uses it too. */
+.pj-list svg,
+.sd-detail svg,
+.cap-detail svg {
+  color: var(--brand);
+}
+
+.pj-timeline {
+  --btn-bg: var(--brand);
+  --btn-ink: var(--on-brand);
+}
+
+.pj-gantt-demo {
+  background: var(--brand-2);
+}
