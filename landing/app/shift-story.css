@@ -982,3 +982,22 @@
     font-size: 16px;
   }
 }
+
+/* Phones and tablets: the stage is pinned at the top (top: 64px), so pin each
+   step's text just below it. Otherwise the text scrolls up behind the stage
+   and the visitor sees the card with an empty area underneath. --stage-h is
+   measured in ShiftStory.js. Sideways phones (short screens) do not pin. */
+@media (max-width: 960px) and (min-height: 561px) {
+  .story-step-inner {
+    position: sticky;
+    top: calc(64px + var(--stage-h, 0px) + 12px);
+  }
+}
+
+@media (max-width: 960px) and (min-height: 561px) {
+  /* Fill the gap between the pinned stage and the top of the screen, so the
+     previous step's text does not show above the stage. */
+  .story-stage-wrap {
+    box-shadow: 0 -64px 0 var(--bg-alt);
+  }
+}
