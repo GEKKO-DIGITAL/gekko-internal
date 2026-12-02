@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SRS — Internal Company Portal</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --border: #e2e8f0;
+      --text: #1a202c;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --heading: #0f172a;
+      --tag-bg: #e0e7ff;
+      --tag-text: #3730a3;
+      --success: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --code-bg: #f1f5f9;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: #334155;
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-light: #1e3a5f;
+        --heading: #f1f5f9;
+        --tag-bg: #312e81;
+        --tag-text: #a5b4fc;
+        --success: #14532d;
+        --success-text: #86efac;
+        --warn-bg: #422006;
+        --warn-text: #fde68a;
+        --code-bg: #1e293b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: .35rem .6rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 2px;
+      transition: background .15s, color .15s;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .sidebar nav a.section {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 3rem 4rem;
+      max-width: 900px;
+    }
+
+    .doc-header {
+      margin-bottom: 3rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 2rem;
+    }
+
+    .doc-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.2;
+    }
+
+    .doc-header .sub {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-top: .3rem;
+    }
+
+    .meta {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .meta span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .meta span strong {
+      color: var(--text);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 2rem;
+    }
+
+    section h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--heading);
+      border-left: 4px solid var(--accent);
+      padding-left: .75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin: 1.5rem 0 .6rem;
+    }
+
+    section h4 {
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 1rem 0 .4rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    p {
+      margin-bottom: .75rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: .6rem .9rem;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: .6rem .9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Tags / badges */
+    .tag {
+      display: inline-block;
+      padding: .15rem .5rem;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .tag-blue {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+
+    .tag-green {
+      background: var(--success);
+      color: var(--success-text);
+    }
+
+    .tag-yellow {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    /* Lists */
+    ul,
+    ol {
+      padding-left: 1.4rem;
+      margin-bottom: .75rem;
+    }
+
+    li {
+      margin-bottom: .3rem;
+    }
+
+    ul li::marker {
+      color: var(--accent);
+    }
+
+    /* Info boxes */
+    .box {
+      border-radius: 8px;
+      padding: .9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 13.5px;
+    }
+
+    .box-blue {
+      background: var(--accent-light);
+      border-left: 3px solid var(--accent);
+    }
+
+    .box-green {
+      background: var(--success);
+      border-left: 3px solid #22c55e;
+    }
+
+    /* Code */
+    code {
+      background: var(--code-bg);
+      border-radius: 4px;
+      padding: .1em .35em;
+      font-size: 13px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--accent);
+    }
+
+    /* Flow steps */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin: .75rem 0;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .3rem .7rem;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .flow-arrow {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Module header */
+    .module-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .module-icon {
+      font-size: 1.6rem;
+    }
+
+    .module-info h3 {
+      margin: 0 0 .2rem;
+      font-size: 1rem;
+    }
+
+    .module-info p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">SRS — Company Portal</div>
+      <nav>
+        <a href="#intro" class="section">1. Introduction</a>
+        <a href="#overview" class="section">2. Overall Description</a>
+        <a href="#arch" class="section">3. System Architecture</a>
+        <a href="#access" class="section">4. User & Access Control</a>
+        <a href="#projects" class="section">5. Project Management</a>
+        <a href="#employees" class="section">6. Employee Management</a>
+        <a href="#leads" class="section">7. Leads Management</a>
+        <a href="#clients" class="section">8. Client Management</a>
+        <a href="#finance" class="section">9. Finance</a>
+        <a href="#calendar" class="section">10. Calendar</a>
+        <a href="#github" class="section">11. GitHub Integration</a>
+        <a href="#dashboard" class="section">12. Dashboard & Notifications</a>
+        <a href="#nfr" class="section">13. Non-Functional Req.</a>
+        <a href="#future" class="section">14. Future Scope</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- Header -->
+      <div class="doc-header">
+        <h1>Software Requirements Specification</h1>
+        <div class="sub">Internal Company Portal</div>
+        <div class="meta">
+          <span><strong>Version:</strong> 1.1</span>
+          <span><strong>Date:</strong> 2 December 2026</span>
+          <span><strong>Status:</strong> <span class="tag tag-yellow">Draft</span></span>
+          <span><strong>Type:</strong> Internal Tool — Software Agency</span>
+        </div>
+      </div>
+
+      <!-- 1. Introduction -->
+      <section id="intro">
+        <h2>1. Introduction</h2>
+
+        <h3>1.1 Purpose</h3>
+        <p>This document defines the software requirements for an internal company portal built for a software agency.
+          The portal serves as the single operational hub for the entire company — covering project management, employee
+          management, leads, clients, finance, GitHub activity, and internal communication coordination.</p>
+
+        <h3>1.2 Scope</h3>
+        <p>The portal is a web-based internal tool accessible only to company members. It is not a client-facing
+          product. It consolidates visibility across all operational areas so that any team member can see the state of
+          the company at any point in time. Task execution remains in Trello; the portal acts as the command center that
+          mirrors and aggregates that data.</p>
+
+        <h3>1.3 Intended Audience</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Audience</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Founding team / Owner</td>
+                <td>Full operational control</td>
+              </tr>
+              <tr>
+                <td>Development team</td>
+                <td>Project work, task tracking, GitHub activity</td>
+              </tr>
+              <tr>
+                <td>All employees</td>
+                <td>Profiles, leave, calendar, leads</td>
+              </tr>
+              <tr>
+                <td>Finance-responsible person</td>
+                <td>Income, expenses, salaries, invoices</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>1.4 Definitions & Abbreviations</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>SDLC</code></td>
+                <td>Software Development Lifecycle</td>
+              </tr>
+              <tr>
+                <td><code>PR</code></td>
+                <td>Pull Request (GitHub)</td>
+              </tr>
+              <tr>
+                <td><code>BDT</code></td>
+                <td>Bangladeshi Taka — sole currency of the system</td>
+              </tr>
+              <tr>
+                <td><code>CRM</code></td>
+                <td>Client/Lead relationship management</td>
+              </tr>
+              <tr>
+                <td><code>Kanban</code></td>
+                <td>Board-style project status view (columns × cards)</td>
+              </tr>
+              <tr>
+                <td><code>Feature Array</code></td>
+                <td>Per-user list of portal features they are allowed to access</td>
+              </tr>
+              <tr>
+                <td><code>Revenue Share</code></td>
+                <td>Percentage of a project's value owed to the employee who brought the lead</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Overall Description -->
+      <section id="overview">
+        <h2>2. Overall Description</h2>
+
+        <h3>2.1 Product Perspective</h3>
+        <p>The portal is a standalone internal web application. It integrates with two external systems:
+          <strong>Trello</strong> (for task-level execution data) and <strong>GitHub</strong> (for code activity). All
+          other data — projects, employees, finance, leads, clients, calendar — is owned and stored by the portal
+          itself.</p>
+
+        <h3>2.2 User Base</h3>
+        <p>Initial team size: <strong>7–8 members</strong>. All members are internal employees. No external client
+          access is provided.</p>
+
+        <h3>2.3 Key Assumptions</h3>
+        <ul>
+          <li>The company operates a single GitHub organisation; individual developer accounts are not linked.</li>
+          <li>Trello remains the primary task management tool; the portal only reads Trello data, never writes to it.
+          </li>
+          <li>All monetary values are in BDT.</li>
+          <li>No timeline is fixed; development will proceed iteratively.</li>
+          <li>The portal is English-only for the UI.</li>
+        </ul>
+
+        <h3>2.4 Constraints</h3>
+        <ul>
+          <li>No client-facing features in this version.</li>
+          <li>No mobile app — responsive web only.</li>
+          <li>No email or push notifications in this version.</li>
+          <li>No role-based access control (RBAC) — access is controlled per user via a feature array.</li>
+        </ul>
+
+        <h3>2.5 Module Overview</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Module</th>
+                <th>Core Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>User Management & Access</td>
+                <td>Authentication, feature-based permissions</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Project Management & Kanban</td>
+                <td>Project lifecycle, SDLC tracking, Trello mirror</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Employee Management</td>
+                <td>Profiles, onboarding, leave, deactivation</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Leads Management</td>
+                <td>Lead pipeline, assignment, revenue share</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Client Management</td>
+                <td>Client profiles, history, contracts, projects</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td>Finance</td>
+                <td>Income, expenses, salaries, invoices, reports</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td>Calendar</td>
+                <td>Company-wide shared event view</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td>GitHub Integration</td>
+                <td>Org-level code activity, project linking</td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td>Dashboard & Notifications</td>
+                <td>Home screen stats, in-app bell notifications</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. System Architecture -->
+      <section id="arch">
+        <h2>3. System Architecture</h2>
+
+        <h3>3.1 Tech Stack</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Technology</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Frontend</td>
+                <td>Next.js (React framework, SSR + SSG)</td>
+              </tr>
+              <tr>
+                <td>Backend / API</td>
+                <td>Next.js API routes or separate Node.js service on GCP Cloud Run</td>
+              </tr>
+              <tr>
+                <td>Database</td>
+                <td>GCP Firestore (NoSQL, real-time)</td>
+              </tr>
+              <tr>
+                <td>Auth</td>
+                <td>Firebase Auth (email/password or Google SSO)</td>
+              </tr>
+              <tr>
+                <td>File Storage</td>
+                <td>GCP Cloud Storage (profile photos, contract files)</td>
+              </tr>
+              <tr>
+                <td>Background Jobs</td>
+                <td>GCP Cloud Tasks (scheduled syncs, reminders)</td>
+              </tr>
+              <tr>
+                <td>Secrets</td>
+                <td>GCP Secret Manager (API keys for Trello, GitHub)</td>
+              </tr>
+              <tr>
+                <td>Hosting</td>
+                <td>GCP Cloud Run (containerised Next.js)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3.2 External Integrations</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Method</th>
+                <th>Direction</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Trello</td>
+                <td>Trello REST API</td>
+                <td>Read-only</td>
+                <td>Sync card counts, completion stats per board</td>
+              </tr>
+              <tr>
+                <td>GitHub</td>
+                <td>GitHub Webhooks + REST API</td>
+                <td>Read-only, real-time</td>
+                <td>Repos, commits, PRs, issues, contributors</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3.3 Data Flow Summary</h3>
+        <ul>
+          <li><strong>Trello →</strong> Portal reads board stats periodically and displays per-project summaries.</li>
+          <li><strong>GitHub →</strong> Webhooks push real-time events to the portal; portal stores aggregated activity
+            per repo and per employee.</li>
+          <li><strong>Portal →</strong> All business data (projects, employees, finance, leads, clients) lives in
+            Firestore, owned by the portal.</li>
+        </ul>
+      </section>
+
+      <!-- 4. User Management & Access Control -->
+      <section id="access">
+        <h2>4. User Management & Access Control</h2>
+
+        <h3>4.1 Authentication</h3>
+        <ul>
+          <li>All users authenticate via Firebase Auth (email/password or Google SSO).</li>
+          <li>Each authenticated user maps to an employee profile in Firestore.</li>
+          <li>A user account is inactive until their employee profile is approved (see §6.2).</li>
+        </ul>
+
+        <h3>4.2 Feature-Based Access Control</h3>
+        <p>There are no fixed roles. Each user has a <code>features</code> array stored on their profile. The portal
+          checks this array before rendering any module or action. Access is granted only if the specific feature key is
+          present in the user's array.</p>
+
+        <div class="box box-blue">
+          <strong>Example:</strong> A user with <code>["projects.view", "leads.create", "finance.view"]</code> can see
+          projects, create leads, and view finance — but cannot edit employees or generate invoices.
+        </div>
+
+        <h3>4.3 Feature Key List</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Feature Key</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Projects</td>
+                <td><code>projects.view</code></td>
+                <td>View all projects and Kanban board</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>projects.create</code></td>
+                <td>Create a new project</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>projects.edit</code></td>
+                <td>Edit project details and status</td>
+              </tr>
+              <tr>
+                <td>Employees</td>
+                <td><code>employees.view</code></td>
+                <td>View all employee profiles</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>employees.create</code></td>
+                <td>Create/submit an employee profile</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>employees.approve</code></td>
+                <td>Approve employee profile or leave requests</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>employees.deactivate</code></td>
+                <td>Deactivate an employee account</td>
+              </tr>
+              <tr>
+                <td>Leads</td>
+                <td><code>leads.view</code></td>
+                <td>View all leads</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>leads.create</code></td>
+                <td>Add a new lead</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>leads.edit</code></td>
+                <td>Edit lead details and status</td>
+              </tr>
+              <tr>
+                <td>Clients</td>
+                <td><code>clients.view</code></td>
+                <td>View all clients</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>clients.edit</code></td>
+                <td>Edit client profile and communication history</td>
+              </tr>
+              <tr>
+                <td>Finance</td>
+                <td><code>finance.view</code></td>
+                <td>View all finance records</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>finance.manage</code></td>
+                <td>Add/edit income, expenses, salaries, invoices</td>
+              </tr>
+              <tr>
+                <td>Calendar</td>
+                <td><code>calendar.view</code></td>
+                <td>View company calendar</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><code>calendar.create</code></td>
+                <td>Add manual calendar events</td>
+              </tr>
+              <tr>
+                <td>GitHub</td>
+                <td><code>github.view</code></td>
+                <td>View GitHub activity and repo stats</td>
+              </tr>
+              <tr>
+                <td>Dashboard</td>
+                <td><code>dashboard.view</code></td>
+                <td>View the main dashboard</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.4 Feature Assignment</h3>
+        <ul>
+          <li>Feature arrays are assigned manually by the owner/super-user during or after employee onboarding.</li>
+          <li>A super-user (the company owner) has all features by default and cannot be deactivated.</li>
+          <li>Feature arrays can be updated at any time to grant or revoke access.</li>
+        </ul>
+      </section>
+
+      <!-- 5. Project Management -->
+      <section id="projects">
+        <h2>5. Project Management & Kanban</h2>
+        <div class="module-header">
+          <div class="module-icon">📋</div>
+          <div class="module-info">
+            <h3>Project Management</h3>
+            <p>The portal is the operational command centre for projects. Trello remains the task-execution layer. The portal provides a compact lifecycle Kanban, project overview, internal discussion, project files, and a lightweight milestone checklist.</p>
+          </div>
+        </div>
+
+        <h3>5.1 Project Fields</h3>
+        <p>Each project retains the existing fields: name, description, optional client, assigned members, optional tech stack, optional budget (BDT), optional deadline, optional GitHub repositories, optional Trello board, Trello aggregate counts, and creation/update timestamps.</p>
+        <p><code>sdlcStage</code> and <code>status</code> are separate fields and must never be treated as synonyms.</p>
+        <div class="table-wrap"><table><thead><tr><th>Field</th><th>Values / Meaning</th></tr></thead><tbody>
+          <tr><td>SDLC Stage</td><td>requirement, design, development, testing, deployment, maintenance, completed. Describes the lifecycle phase.</td></tr>
+          <tr><td>Project Status</td><td>planned, active, on_hold, cancelled, completed. Describes the overall operational state.</td></tr>
+        </tbody></table></div>
+
+        <h3>5.2 Kanban Board</h3>
+        <p>The board displays four broad columns. The underlying <code>sdlcStage</code> remains the precise lifecycle value; the column is a presentation grouping only.</p>
+        <div class="table-wrap"><table><thead><tr><th>Board column</th><th>SDLC stages grouped</th></tr></thead><tbody>
+          <tr><td>Planned</td><td>Requirement, Design</td></tr>
+          <tr><td>In Progress</td><td>Development, Maintenance</td></tr>
+          <tr><td>Quality & Release</td><td>Testing, Deployment</td></tr>
+          <tr><td>Completed</td><td>Completed</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>Show the exact SDLC stage as a visible badge on every card, including Maintenance; do not lose stage precision when grouping columns.</li>
+          <li>On Hold and Cancelled are project statuses, not Kanban columns. Provide status filters/indicators so these projects remain discoverable without occupying normal workflow columns.</li>
+          <li>Planned and Active are also statuses, not SDLC stages. The UI must show status separately from stage.</li>
+          <li>Users with <code>projects.edit</code> can move projects using drag-and-drop or an accessible stage selector. The operation changes <code>sdlcStage</code>, updates status only when an explicitly defined business rule requires it, and records an audit event.</li>
+          <li>Drag-and-drop must optimistically update and revert on API failure. The board must also work on narrow screens with a usable horizontal-scroll or stacked-column layout.</li>
+        </ul>
+
+        <h3>5.3 Project Details Page</h3>
+        <p>Clicking a project card opens a dedicated project detail page, not a modal. The page is an operational overview and must not duplicate Trello task management.</p>
+        <ul>
+          <li><strong>Header / Overview:</strong> project name, description, project ID, status, exact SDLC stage, client, deadline, created date, project manager/creator, assigned members, tech stack, and budget where available.</li>
+          <li><strong>Progress:</strong> Trello cards completed/total, percentage, last successful sync time, and sync state.</li>
+          <li><strong>Team:</strong> assigned employees and their profile/avatar information.</li>
+          <li><strong>GitHub:</strong> linked repositories and available read-only repository/activity statistics.</li>
+          <li><strong>Trello:</strong> linked board and aggregate counts only. Individual Trello card titles, descriptions, and comments are not stored or rendered.</li>
+          <li><strong>Finance:</strong> budget, income, expenses, and net/project financial summary only for users with <code>finance.view</code>.</li>
+          <li><strong>Activity:</strong> chronological stage/status changes with actor and timestamp.</li>
+          <li><strong>Discussion, Files, Checklist:</strong> internal project collaboration features defined below.</li>
+        </ul>
+        <p>Recommended page navigation: Overview, Team, GitHub, Trello, Finance (permission-gated), Activity, Discussion, Files, and Checklist. These may be tabs or clearly separated sections, provided all functions remain discoverable.</p>
+
+        <h3>5.4 Project Discussion</h3>
+        <ul>
+          <li>Authorized project viewers can post internal comments associated with a project.</li>
+          <li>Each comment records author UID/name snapshot and created timestamp. Comments are displayed chronologically.</li>
+          <li>Users may edit or delete only their own comments; project edit/admin policy may permit moderation if implemented consistently.</li>
+          <li>Comments are internal to the company and are not synchronized to Trello or exposed to clients.</li>
+        </ul>
+
+        <h3>5.5 Project File Attachments</h3>
+        <ul>
+          <li>Authorized project viewers can upload and download project-related documents/resources.</li>
+          <li>Binary files are stored in GCP Cloud Storage; Firestore stores metadata and the storage object path, not file bytes.</li>
+          <li>Metadata includes original filename, content type, size, storage path, uploader UID/name snapshot, and upload timestamp.</li>
+          <li>Downloads must use authenticated authorization and short-lived signed URLs. Validate file size and allowed content types server-side; never trust client-supplied MIME type alone.</li>
+          <li>Users with project edit permission may remove attachments. Deletion must remove or schedule deletion of the storage object and its metadata consistently.</li>
+        </ul>
+
+        <h3>5.6 Lightweight Project Checklist</h3>
+        <ul>
+          <li>Checklist items represent high-level milestones, reminders, or deliverables only; they are not a replacement for Trello tasks.</li>
+          <li>Each item contains title, completed flag, optional assignee, optional due date, createdBy, createdAt, updatedAt, and completion metadata.</li>
+          <li>Authorized project viewers can view checklist items; users with <code>projects.edit</code> can create, edit, assign, complete, and delete them.</li>
+          <li>Do not add complex task dependencies, sprint planning, time tracking, or detailed task workflows to this checklist.</li>
+        </ul>
+
+        <h3>5.7 Trello Sync</h3>
+        <ul>
+          <li>Each project can be linked to one Trello board via board ID.</li>
+          <li>The portal periodically fetches card totals and completed card counts via Trello REST API.</li>
+          <li>No Trello card details (titles, descriptions, comments) are stored or displayed in the portal — only counts.</li>
+          <li>Sync frequency remains every 15–30 minutes via GCP Cloud Tasks. Trello is read-only.</li>
+        </ul>
+
+        <h3>5.8 Functional Requirements</h3>
+        <ul>
+          <li>FR-P1: Users with <code>projects.create</code> can create a project.</li>
+          <li>FR-P2: Users with <code>projects.view</code> can view projects.</li>
+          <li>FR-P3: The Kanban board displays four presentation columns using the stage mapping in §5.2.</li>
+          <li>FR-P4: Each project card shows name, project status, exact SDLC stage, Trello progress (done/total), assigned member avatars, client name, and deadline.</li>
+          <li>FR-P5: Clicking a project card opens its full project detail page.</li>
+          <li>FR-P6: The detail page displays project fields, GitHub repository stats, Trello aggregate progress/sync status, and permission-gated finance data.</li>
+          <li>FR-P7: Stage and status changes are logged with timestamp and actor.</li>
+          <li>FR-P8: Users can post, view, and manage project discussion comments according to project permissions.</li>
+          <li>FR-P9: Users can upload, list, download, and remove project attachments according to project permissions.</li>
+          <li>FR-P10: Users can create, update, assign, complete, and delete lightweight project checklist items according to project permissions.</li>
+          <li>FR-P11: Project comments, attachment metadata, and checklist changes retain author/actor and timestamp information.</li>
+          <li>FR-P12: Existing Trello read-only constraints remain enforced; the portal checklist is not synchronized to Trello.</li>
+        </ul>
+      </section>
+
+      <!-- 6. Employee Management -->
+      <section id="employees">
+        <h2>6. Employee Management</h2>
+
+        <div class="module-header">
+          <div class="module-icon">👥</div>
+          <div class="module-info">
+            <h3>Employee Management</h3>
+            <p>Tracks all company members — their profiles, activity, leave, and status. Profiles require peer approval
+              before activation.</p>
+          </div>
+        </div>
+
+        <h3>6.1 Employee Profile Fields</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Full Name</td>
+                <td>Text</td>
+              </tr>
+              <tr>
+                <td>Profile Photo</td>
+                <td>Image (stored in GCP Cloud Storage)</td>
+              </tr>
+              <tr>
+                <td>Designation</td>
+                <td>Text (e.g. Backend Developer)</td>
+              </tr>
+              <tr>
+                <td>Department</td>
+                <td>Text (e.g. Engineering)</td>
+              </tr>
+              <tr>
+                <td>Joining Date</td>
+                <td>Date</td>
+              </tr>
+              <tr>
+                <td>Contact Info</td>
+                <td>Email, phone</td>
+              </tr>
+              <tr>
+                <td>Salary</td>
+                <td>BDT amount (monthly)</td>
+              </tr>
+              <tr>
+                <td>Skills</td>
+                <td>Tags array</td>
+              </tr>
+              <tr>
+                <td>GitHub Handle</td>
+                <td>Text (must match GitHub org member)</td>
+              </tr>
+              <tr>
+                <td>Feature Array</td>
+                <td>Array of feature keys</td>
+              </tr>
+              <tr>
+                <td>Status</td>
+                <td>Enum: Pending / Active / Deactivated</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.2 Profile Creation & Approval Flow</h3>
+        <div class="flow">
+          <div class="flow-step">Any employee submits profile</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Profile status = Pending</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">3 employees approve</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Profile becomes Active</div>
+        </div>
+        <ul>
+          <li>Any existing active employee (with <code>employees.create</code>) can submit a profile — their own or
+            someone else's.</li>
+          <li>Minimum 3 distinct active employees with <code>employees.approve</code> must approve before the profile
+            activates.</li>
+          <li>Until activated, the user cannot log in or access any module.</li>
+          <li>Approval actions are logged (who approved, timestamp).</li>
+        </ul>
+
+        <h3>6.3 Onboarding Checklist</h3>
+        <p>When a new employee profile is created, an onboarding checklist is auto-generated and attached to the
+          profile. Example items:</p>
+        <ul>
+          <li>Profile photo uploaded</li>
+          <li>GitHub handle added and verified against org</li>
+          <li>Feature array assigned by owner</li>
+          <li>Added to relevant project(s)</li>
+          <li>Trello board access confirmed (manual check)</li>
+        </ul>
+        <p>Checklist items are manually ticked off by any employee with <code>employees.edit</code>. Completion status
+          is visible on the profile.</p>
+
+        <h3>6.4 Employee Activity</h3>
+        <p>Each employee profile shows an activity section fed from integrated systems:</p>
+        <ul>
+          <li><strong>Projects:</strong> All projects the employee is assigned to (active and past).</li>
+          <li><strong>Trello:</strong> Total cards assigned and completed across all linked boards (via project → Trello
+            sync).</li>
+          <li><strong>GitHub:</strong> Commits, PRs opened/merged, and issues created/closed — pulled from GitHub org by
+            matching GitHub handle.</li>
+        </ul>
+
+        <h3>6.5 Leave System</h3>
+
+        <h4>Applying for Leave</h4>
+        <ul>
+          <li>Any active employee can apply for leave.</li>
+          <li>Leave application must be submitted at least <strong>3 days before</strong> the leave start date.
+            Applications submitted less than 3 days in advance are rejected by the system.</li>
+          <li>A reason is mandatory.</li>
+        </ul>
+
+        <h4>Leave Approval Flow</h4>
+        <div class="flow">
+          <div class="flow-step">Employee applies</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Notification to approvers</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">3 approvals collected</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Leave granted</div>
+        </div>
+        <ul>
+          <li>Minimum <strong>3 distinct employees</strong> with <code>employees.approve</code> must approve.</li>
+          <li>Approved leaves auto-appear on the company calendar.</li>
+          <li>Leave records are stored on the employee profile permanently.</li>
+        </ul>
+
+        <h3>6.6 Deactivation</h3>
+        <ul>
+          <li>An employee with <code>employees.deactivate</code> can deactivate any profile.</li>
+          <li>Deactivated employees cannot log in.</li>
+          <li>All historical data (projects, activity, leave records) is preserved.</li>
+          <li>Deactivated profiles remain searchable and viewable in a filtered "Inactive" view.</li>
+          <li>Deactivation is reversible (reactivation sets status back to Active).</li>
+        </ul>
+      </section>
+
+      <!-- 7. Leads Management -->
+      <section id="leads">
+        <h2>7. Leads Management</h2>
+
+        <div class="module-header">
+          <div class="module-icon">🎯</div>
+          <div class="module-info">
+            <h3>Leads Management</h3>
+            <p>Tracks potential business from first contact to conversion. Supports employee-sourced leads with built-in
+              revenue share negotiation tracking.</p>
+          </div>
+        </div>
+
+        <h3>7.1 Lead Record Fields</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Company / Person Name</td>
+                <td>Text</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Contact Person</td>
+                <td>Text</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Email</td>
+                <td>Email</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Phone</td>
+                <td>Text</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Lead Source</td>
+                <td>Enum: Referral / Social Media / Cold Outreach / Employee / Other</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Brought By (Employee)</td>
+                <td>Link to Employee profile</td>
+                <td>If source = Employee</td>
+              </tr>
+              <tr>
+                <td>Revenue Share %</td>
+                <td>Number (0–100)</td>
+                <td>If brought by employee</td>
+              </tr>
+              <tr>
+                <td>Service Needed</td>
+                <td>Text</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Estimated Budget</td>
+                <td>BDT</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Assigned Owner</td>
+                <td>Link to Employee</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Status</td>
+                <td>Enum (see §7.2)</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Notes</td>
+                <td>Rich text</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Follow-up Date</td>
+                <td>Date</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Timeline / History</td>
+                <td>Auto-generated log of all status changes and notes</td>
+                <td>Auto</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.2 Lead Status Pipeline</h3>
+        <div class="flow">
+          <div class="flow-step">New</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Contacted</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Proposal Sent</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Negotiation</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Won ✓</div>
+          <div class="flow-arrow">|</div>
+          <div class="flow-step">Lost ✗</div>
+        </div>
+
+        <h3>7.3 Employee-Sourced Lead & Revenue Share</h3>
+        <ul>
+          <li>Any employee can submit a lead they personally sourced.</li>
+          <li>When <strong>Lead Source = Employee</strong>, the submitting employee is recorded under "Brought By".</li>
+          <li>The company negotiates a revenue share percentage with that employee. The agreed percentage is stored on
+            the lead record.</li>
+          <li>When the lead converts to <strong>Won</strong>, this percentage is carried to the Finance module as a
+            revenue share payout obligation linked to that employee.</li>
+        </ul>
+
+        <h3>7.4 Lead Conversion</h3>
+        <ul>
+          <li>When a lead status is set to <strong>Won</strong>, the system prompts to auto-create a Client record.</li>
+          <li>All lead data is copied to the new client profile.</li>
+          <li>The lead record is preserved with status "Won" and a link to the created client.</li>
+        </ul>
+
+        <h3>7.5 Follow-up Reminders</h3>
+        <ul>
+          <li>A follow-up date can be set on any lead.</li>
+          <li>On that date, the assigned owner receives an in-app notification (bell icon).</li>
+          <li>The follow-up also auto-appears on the company calendar.</li>
+        </ul>
+
+        <h3>7.6 Functional Requirements</h3>
+        <ul>
+          <li>FR-L1: Any user with <code>leads.create</code> can add a lead.</li>
+          <li>FR-L2: Every lead must have an assigned owner (employee responsible for it).</li>
+          <li>FR-L3: Status changes are logged with timestamp and actor in the lead timeline.</li>
+          <li>FR-L4: Revenue share % is locked once the lead status reaches Won.</li>
+          <li>FR-L5: Won leads trigger a client creation prompt; the link between lead and client is permanent.</li>
+        </ul>
+      </section>
+
+      <!-- 8. Client Management -->
+      <section id="clients">
+        <h2>8. Client Management</h2>
+
+        <div class="module-header">
+          <div class="module-icon">🤝</div>
+          <div class="module-info">
+            <h3>Client Management</h3>
+            <p>Full history of active and past clients — contracts, payment history, communication logs, and all linked
+              projects.</p>
+          </div>
+        </div>
+
+        <h3>8.1 Client Profile Fields</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>All fields from the original Lead record</td>
+                <td>Carried over on conversion</td>
+              </tr>
+              <tr>
+                <td>Assigned Account Manager</td>
+                <td>Employee reference</td>
+              </tr>
+              <tr>
+                <td>Contract(s)</td>
+                <td>File uploads (PDF/DOCX in Cloud Storage)</td>
+              </tr>
+              <tr>
+                <td>Payment History</td>
+                <td>Linked from Finance module</td>
+              </tr>
+              <tr>
+                <td>Active Projects</td>
+                <td>Linked project records</td>
+              </tr>
+              <tr>
+                <td>Past Projects</td>
+                <td>Linked project records (completed/cancelled)</td>
+              </tr>
+              <tr>
+                <td>Communication History</td>
+                <td>Manual log entries (see §8.2)</td>
+              </tr>
+              <tr>
+                <td>Client Since</td>
+                <td>Date (conversion date from lead)</td>
+              </tr>
+              <tr>
+                <td>Status</td>
+                <td>Enum: Active / Inactive</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>8.2 Communication History Log</h3>
+        <ul>
+          <li>The assigned account manager (and any user with <code>clients.edit</code>) can add communication log
+            entries.</li>
+          <li>Each entry contains: date, type (Call / Email / Meeting / Other), summary notes, and the employee who
+            logged it.</li>
+          <li>Entries are displayed in reverse-chronological order (newest first).</li>
+          <li>Entries cannot be deleted — only new entries can be added.</li>
+        </ul>
+
+        <h3>8.3 Multi-Project Support</h3>
+        <ul>
+          <li>A client can have multiple projects linked to them (past and active).</li>
+          <li>The client profile shows a summary view of each linked project (name, status, budget, deadline).</li>
+        </ul>
+
+        <h3>8.4 Functional Requirements</h3>
+        <ul>
+          <li>FR-C1: Clients are only created via lead conversion (Won status) or manually by users with
+            <code>clients.edit</code>.</li>
+          <li>FR-C2: All users with <code>clients.view</code> can see client profiles.</li>
+          <li>FR-C3: Communication log entries are immutable after creation.</li>
+          <li>FR-C4: Contract files are stored in GCP Cloud Storage and downloadable from the client profile.</li>
+          <li>FR-C5: Payment history is read from the Finance module — not entered directly on the client profile.</li>
+        </ul>
+      </section>
+
+      <!-- 9. Finance -->
+      <section id="finance">
+        <h2>9. Finance</h2>
+
+        <div class="module-header">
+          <div class="module-icon">💰</div>
+          <div class="module-info">
+            <h3>Finance</h3>
+            <p>Full financial tracking — income, expenses, salaries, invoices, revenue share payouts, and
+              monthly/quarterly reports. All amounts in BDT.</p>
+          </div>
+        </div>
+
+        <h3>9.1 Income Tracking</h3>
+        <ul>
+          <li>Income records are linked to a <strong>project</strong> or a <strong>client</strong>.</li>
+          <li>Each income entry contains: amount (BDT), date received, payment method, description, and linked
+            project/client.</li>
+          <li>Supports milestone-based income (multiple payments for one project) and one-time payments.</li>
+        </ul>
+
+        <h3>9.2 Expense Tracking</h3>
+        <ul>
+          <li>Any user with <code>finance.manage</code> can log an expense.</li>
+          <li>Expense entry fields: amount (BDT), date, category, description, added by.</li>
+          <li>Expense categories: Salaries, Software Subscriptions, Office Costs, Freelancer Payments, Miscellaneous.
+          </li>
+        </ul>
+
+        <h3>9.3 Salary Management</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Salary record per employee</td>
+                <td>Base monthly salary in BDT stored on employee profile</td>
+              </tr>
+              <tr>
+                <td>Monthly payment log</td>
+                <td>Record of each month's salary payment (date paid, amount, notes)</td>
+              </tr>
+              <tr>
+                <td>Increment history</td>
+                <td>Log of all salary changes with effective date and reason</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.4 Invoice Generation</h3>
+        <ul>
+          <li>Invoices are created from the portal and linked to a client and project.</li>
+          <li>Invoice fields: invoice number (auto-generated), issue date, due date, line items (description + amount),
+            total amount (BDT), status (Draft / Sent / Paid / Overdue).</li>
+          <li>Invoices can be exported as PDF and sent to clients externally.</li>
+          <li>Invoice status is updated manually.</li>
+        </ul>
+
+        <h3>9.5 Revenue Share Payouts</h3>
+        <ul>
+          <li>When a lead (brought by an employee) converts to Won, the agreed revenue share % is stored.</li>
+          <li>When income is recorded against that project, the system auto-calculates the payout amount:
+            <code>Revenue Share Amount = Income × (Share % / 100)</code>.</li>
+          <li>The calculated payout appears as a pending obligation on the Finance dashboard, linked to the employee.
+          </li>
+          <li>Payment of the revenue share is logged manually as a separate expense entry.</li>
+        </ul>
+
+        <h3>9.6 Budget vs Actual (Per Project)</h3>
+        <ul>
+          <li>Each project has an optional budget (BDT) set at creation.</li>
+          <li>The Finance module aggregates all income and expenses linked to that project and shows: Budget vs Total
+            Income, Budget vs Total Expenses, and Net (Income − Expenses).</li>
+        </ul>
+
+        <h3>9.7 Financial Reports</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>Period</th>
+                <th>Contents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Monthly Summary</td>
+                <td>Per calendar month</td>
+                <td>Total income, total expenses, net profit, salary total</td>
+              </tr>
+              <tr>
+                <td>Quarterly Summary</td>
+                <td>Per quarter</td>
+                <td>Same as monthly, rolled up</td>
+              </tr>
+              <tr>
+                <td>Profit & Loss</td>
+                <td>Selectable date range</td>
+                <td>Income vs expenses breakdown by category</td>
+              </tr>
+              <tr>
+                <td>Project Finance Report</td>
+                <td>Per project</td>
+                <td>Budget, income, expenses, net, revenue share obligations</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10. Calendar -->
+      <section id="calendar">
+        <h2>10. Calendar</h2>
+
+        <div class="module-header">
+          <div class="module-icon">📅</div>
+          <div class="module-info">
+            <h3>Calendar</h3>
+            <p>A single shared company-wide calendar. Certain events are auto-populated from other modules; others can
+              be manually added by any team member.</p>
+          </div>
+        </div>
+
+        <h3>10.1 Event Types</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event Type</th>
+                <th>Source</th>
+                <th>Auto or Manual</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Project Deadline</td>
+                <td>Project module (deadline field)</td>
+                <td>Auto</td>
+              </tr>
+              <tr>
+                <td>Leave Approval</td>
+                <td>Employee leave system (approved leaves)</td>
+                <td>Auto</td>
+              </tr>
+              <tr>
+                <td>Lead Follow-up</td>
+                <td>Leads module (follow-up date field)</td>
+                <td>Auto</td>
+              </tr>
+              <tr>
+                <td>Client Meeting</td>
+                <td>Manually added</td>
+                <td>Manual</td>
+              </tr>
+              <tr>
+                <td>Internal Team Meeting</td>
+                <td>Manually added</td>
+                <td>Manual</td>
+              </tr>
+              <tr>
+                <td>Company Holiday</td>
+                <td>Manually added by owner</td>
+                <td>Manual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>10.2 Calendar Rules</h3>
+        <ul>
+          <li>All events are visible to all employees with <code>calendar.view</code>.</li>
+          <li>Manual events can be added by any user with <code>calendar.create</code>, selecting from the event type
+            list above.</li>
+          <li>Auto-populated events update automatically when their source data changes (e.g. a project deadline is
+            extended).</li>
+          <li>No Google Calendar sync in this version.</li>
+          <li>No per-event notifications (events appear on the calendar and dashboard; bell notifications are from other
+            modules).</li>
+        </ul>
+
+        <h3>10.3 Functional Requirements</h3>
+        <ul>
+          <li>FR-CAL1: Calendar supports month, week, and day views.</li>
+          <li>FR-CAL2: Clicking an event shows its details and links back to the source record (e.g. clicking a project
+            deadline opens the project).</li>
+          <li>FR-CAL3: Auto-events cannot be manually deleted from the calendar — they must be changed at the source.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 11. GitHub Integration -->
+      <section id="github">
+        <h2>11. GitHub Integration</h2>
+
+        <div class="module-header">
+          <div class="module-icon">🐙</div>
+          <div class="module-info">
+            <h3>GitHub Integration</h3>
+            <p>Real-time read-only connection to the company GitHub organisation. Surfaces repo activity at both project
+              and employee level.</p>
+          </div>
+        </div>
+
+        <h3>11.1 Integration Method</h3>
+        <ul>
+          <li>Connected at the <strong>GitHub organisation level</strong> — not individual accounts.</li>
+          <li>GitHub Webhooks push real-time events (push, PR, issue) to a portal endpoint.</li>
+          <li>GitHub REST API is used for initial data loads and periodic reconciliation.</li>
+          <li>GitHub API token stored in GCP Secret Manager.</li>
+          <li>The portal has <strong>read-only</strong> access — no actions are taken on GitHub from the portal.</li>
+        </ul>
+
+        <h3>11.2 Data Fetched from GitHub</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Repository list</td>
+                <td>Organisation</td>
+              </tr>
+              <tr>
+                <td>Commits (count + latest)</td>
+                <td>Per repo</td>
+              </tr>
+              <tr>
+                <td>Open PRs / Closed PRs / Merged PRs</td>
+                <td>Per repo</td>
+              </tr>
+              <tr>
+                <td>Open Issues / Closed Issues</td>
+                <td>Per repo</td>
+              </tr>
+              <tr>
+                <td>Contributors list</td>
+                <td>Per repo</td>
+              </tr>
+              <tr>
+                <td>Branch list + latest activity</td>
+                <td>Per repo</td>
+              </tr>
+              <tr>
+                <td>Commits by author (GitHub handle)</td>
+                <td>Per employee</td>
+              </tr>
+              <tr>
+                <td>PRs by author</td>
+                <td>Per employee</td>
+              </tr>
+              <tr>
+                <td>Issues created/closed by author</td>
+                <td>Per employee</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>11.3 Project–Repo Linking</h3>
+        <ul>
+          <li>Each project can be linked to one or more GitHub repositories from the org.</li>
+          <li>The project detail page shows aggregated GitHub stats for all linked repos.</li>
+        </ul>
+
+        <h3>11.4 Employee GitHub Activity</h3>
+        <ul>
+          <li>Each employee profile includes a GitHub activity section.</li>
+          <li>Activity is matched by the GitHub handle stored on the employee profile.</li>
+          <li>Shows: total commits, PRs opened/merged, issues created/closed — filterable by time period.</li>
+        </ul>
+
+        <h3>11.5 Functional Requirements</h3>
+        <ul>
+          <li>FR-GH1: Real-time event ingestion via GitHub Webhooks.</li>
+          <li>FR-GH2: GitHub handle on employee profile must match an org member handle exactly.</li>
+          <li>FR-GH3: If a webhook event cannot be processed, it is queued and retried via GCP Cloud Tasks.</li>
+          <li>FR-GH4: No write operations to GitHub are permitted from the portal.</li>
+        </ul>
+      </section>
+
+      <!-- 12. Dashboard & Notifications -->
+      <section id="dashboard">
+        <h2>12. Dashboard & Notifications</h2>
+
+        <div class="module-header">
+          <div class="module-icon">🏠</div>
+          <div class="module-info">
+            <h3>Dashboard & Notifications</h3>
+            <p>The landing page for all users. Shows key company stats at a glance, upcoming calendar events, and the
+              in-app notification bell.</p>
+          </div>
+        </div>
+
+        <h3>12.1 Dashboard Widgets</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Widget</th>
+                <th>Contents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Calendar View</td>
+                <td>Upcoming events for the next 7–14 days</td>
+              </tr>
+              <tr>
+                <td>Project Stats</td>
+                <td>Total active projects, by SDLC stage breakdown</td>
+              </tr>
+              <tr>
+                <td>Team Activity Feed</td>
+                <td>Recent activity across projects, GitHub, and leads</td>
+              </tr>
+              <tr>
+                <td>Lead Pipeline Summary</td>
+                <td>Count of leads per status</td>
+              </tr>
+              <tr>
+                <td>Finance Snapshot</td>
+                <td>Current month income, expenses, and net (BDT)</td>
+              </tr>
+              <tr>
+                <td>GitHub Activity Feed</td>
+                <td>Recent commits, PRs, and issues across the org</td>
+              </tr>
+              <tr>
+                <td>Pending Approvals</td>
+                <td>Leave requests and employee profiles awaiting approval</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Widgets visible to a user depend on their feature array — a user without <code>finance.view</code> will not
+          see the Finance Snapshot widget.</p>
+
+        <h3>12.2 Notification System</h3>
+        <ul>
+          <li>A bell icon in the top navigation bar shows the count of unread notifications.</li>
+          <li>Clicking the bell opens a dropdown or panel listing all notifications in reverse-chronological order.</li>
+          <li>Notifications are marked as read when clicked.</li>
+          <li>No email or push notifications in this version — in-app only.</li>
+        </ul>
+
+        <h3>12.3 Notification Triggers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Who is notified</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Leave application submitted</td>
+                <td>All users with <code>employees.approve</code></td>
+              </tr>
+              <tr>
+                <td>Leave approved / rejected</td>
+                <td>The employee who applied</td>
+              </tr>
+              <tr>
+                <td>Employee profile submitted for approval</td>
+                <td>All users with <code>employees.approve</code></td>
+              </tr>
+              <tr>
+                <td>Employee profile approved / rejected</td>
+                <td>The submitting employee</td>
+              </tr>
+              <tr>
+                <td>New lead added</td>
+                <td>Assigned owner of the lead</td>
+              </tr>
+              <tr>
+                <td>Lead assigned to you</td>
+                <td>The newly assigned owner</td>
+              </tr>
+              <tr>
+                <td>Lead follow-up date reached</td>
+                <td>The lead's assigned owner</td>
+              </tr>
+              <tr>
+                <td>Project status changed</td>
+                <td>All members assigned to that project</td>
+              </tr>
+              <tr>
+                <td>Invoice status changed (Sent / Paid / Overdue)</td>
+                <td>Users with <code>finance.manage</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 13. Non-Functional Requirements -->
+      <section id="nfr">
+        <h2>13. Non-Functional Requirements</h2>
+
+        <h3>13.1 Performance</h3>
+        <ul>
+          <li>Page load time under 2 seconds for dashboard and list views on a standard connection.</li>
+          <li>GitHub webhook ingestion must be acknowledged within 500ms (processing can be async).</li>
+          <li>Trello sync must not block user-facing requests — runs as background jobs.</li>
+        </ul>
+
+        <h3>13.2 Security</h3>
+        <ul>
+          <li>All routes are authenticated — unauthenticated requests are redirected to login.</li>
+          <li>Feature array is validated server-side on every request — client-side checks alone are not sufficient.
+          </li>
+          <li>API keys (Trello, GitHub) stored only in GCP Secret Manager — never in client-side code or environment
+            files committed to version control.</li>
+          <li>Contract files and sensitive documents are served via signed, time-limited GCP Cloud Storage URLs.</li>
+          <li>All communication over HTTPS.</li>
+        </ul>
+
+        <h3>13.3 Scalability</h3>
+        <ul>
+          <li>Built on GCP Cloud Run — horizontally scalable as team grows.</li>
+          <li>Firestore scales automatically with data volume.</li>
+          <li>No hard-coded limits on number of employees, projects, leads, or clients.</li>
+        </ul>
+
+        <h3>13.4 Availability</h3>
+        <ul>
+          <li>Target uptime: 99.5% (internal tool, not customer-facing SLA).</li>
+          <li>GCP Cloud Run handles restarts automatically on failure.</li>
+        </ul>
+
+        <h3>13.5 Maintainability</h3>
+        <ul>
+          <li>Codebase maintained in the company GitHub org under a dedicated repository.</li>
+          <li>Environment separation: development, staging, production.</li>
+          <li>All third-party API integrations isolated in dedicated service modules for easy replacement.</li>
+        </ul>
+
+        <h3>13.6 Usability</h3>
+        <ul>
+          <li>English-only UI.</li>
+          <li>Responsive design — works on desktop and tablet. Mobile is secondary.</li>
+          <li>No onboarding tutorial required — UI must be self-explanatory for technical users.</li>
+        </ul>
+      </section>
+
+      <!-- 14. Future Scope -->
+      <section id="future">
+        <h2>14. Future Scope</h2>
+        <p>The following features are out of scope for Version 1.0 and are deferred to future iterations:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Role-Based Access Control (RBAC)</td>
+                <td>Currently using per-user feature arrays; roles may be layered on top later</td>
+              </tr>
+              <tr>
+                <td>Email Notifications</td>
+                <td>Deferred — in-app bell only in v1</td>
+              </tr>
+              <tr>
+                <td>Google Calendar Sync</td>
+                <td>Deferred — internal calendar only in v1</td>
+              </tr>
+              <tr>
+                <td>Client Portal (external login)</td>
+                <td>Not in scope — internal only in v1</td>
+              </tr>
+              <tr>
+                <td>Mobile App</td>
+                <td>Responsive web only in v1</td>
+              </tr>
+              <tr>
+                <td>Multi-currency Support</td>
+                <td>BDT only in v1</td>
+              </tr>
+              <tr>
+                <td>Payroll Automation</td>
+                <td>Salary tracking is manual in v1</td>
+              </tr>
+              <tr>
+                <td>Direct Trello Card Management</td>
+                <td>Trello remains the execution layer; portal may add write capabilities later</td>
+              </tr>
+              <tr>
+                <td>AI-assisted reporting</td>
+                <td>Auto-generated summaries and insights for finance and projects</td>
+              </tr>
+              <tr>
+                <td>Time Tracking</td>
+                <td>Hours logged per project per employee</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Highlight active sidebar link on scroll
+    const sections = document.querySelectorAll('section[id]');
+    const links = document.querySelectorAll('.sidebar nav a');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const active = document.querySelector(`.sidebar nav a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { threshold: 0.3 });
+    sections.forEach(s => observer.observe(s));
+  </script>
+</body>
+
+</html>

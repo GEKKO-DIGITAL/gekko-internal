@@ -5,6 +5,7 @@ import {
   createProject,
   updateProject,
   updateProjectStage,
+  updateProjectStatus,
 } from "../api/projects.api";
 
 /**
@@ -22,7 +23,7 @@ export function useCreateProject() {
 }
 
 /**
- * Updates project fields and invalidates list + detail caches.
+ * Updates project fields and invalidates list + detail + history caches.
  */
 export function useUpdateProject() {
   const queryClient = useQueryClient();
@@ -32,13 +33,16 @@ export function useUpdateProject() {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({ queryKey: ["projects", variables.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["projects", variables.id, "history"],
+      });
     },
   });
 }
 
 /**
- * Moves a project between SDLC stages with optimistic UI updates.
- * Immediately updates the ['projects'] and ['projects', id] caches on drop,
+ * Moves a project between exact SDLC stages with optimistic UI updates.
+ * Immediately updates ['projects'] and ['projects', id] caches on drop,
  * and reverts to the previous snapshot if the API returns an error.
  */
 export function useUpdateProjectStage() {
@@ -64,6 +68,60 @@ export function useUpdateProjectStage() {
 
       queryClient.setQueryData(["projects", id], (old) =>
         old ? { ...old, sdlcStage } : old,
+      );
+
+      return { previousProjects, previousProject, id };
+    },
+
+    onError: (_err, _variables, context) => {
+      if (!context) return;
+      if (context.previousProjects !== undefined) {
+        queryClient.setQueryData(["projects"], context.previousProjects);
+      }
+      if (context.previousProject !== undefined) {
+        queryClient.setQueryData(
+          ["projects", context.id],
+          context.previousProject,
+        );
+      }
+    },
+
+    onSettled: (_data, _err, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", variables.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["projects", variables.id, "history"],
+      });
+    },
+  });
+}
+
+/**
+ * Updates a project's operational status independently of sdlcStage with optimistic rollback.
+ */
+export function useUpdateProjectStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, status, note }) =>
+      updateProjectStatus(id, { status, note }),
+
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: ["projects"] });
+      await queryClient.cancelQueries({ queryKey: ["projects", id] });
+
+      const previousProjects = queryClient.getQueryData(["projects"]);
+      const previousProject = queryClient.getQueryData(["projects", id]);
+
+      queryClient.setQueryData(["projects"], (old) => {
+        if (!Array.isArray(old)) return old;
+        return old.map((project) =>
+          project.id === id ? { ...project, status } : project,
+        );
+      });
+
+      queryClient.setQueryData(["projects", id], (old) =>
+        old ? { ...old, status } : old,
       );
 
       return { previousProjects, previousProject, id };

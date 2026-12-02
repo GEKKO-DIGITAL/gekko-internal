@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
-import { PROJECT_STATUSES } from "@gekko/constants";
+import { PROJECT_STATUSES, SDLC_STAGES } from "@gekko/constants";
 import { ProjectCreateSchema, ProjectUpdateSchema } from "@gekko/schemas";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,11 @@ import {
   useCreateProject,
   useUpdateProject,
 } from "../hooks/useProjectMutations";
-import { PROJECT_STATUS_META, toDate } from "../utils/project-helpers";
+import {
+  PROJECT_STATUS_META,
+  SDLC_STAGE_META,
+  toDate,
+} from "../utils/project-helpers";
 
 /**
  * Formats an ISO string or Timestamp to YYYY-MM-DD for an <input type="date">.
@@ -60,9 +64,10 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
       techStack: [],
       budget: "",
       deadline: "",
+      sdlcStage: "requirement",
+      status: "active",
       trelloBoardId: "",
       githubRepoIds: [],
-      ...(isEdit ? { status: "active" } : {}),
     },
   });
 
@@ -80,9 +85,10 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
         techStack: project.techStack ?? [],
         budget: project.budget ?? "",
         deadline: toDateInputValue(project.deadline),
+        sdlcStage: project.sdlcStage ?? "requirement",
+        status: project.status ?? "active",
         trelloBoardId: project.trelloBoardId ?? "",
         githubRepoIds: project.githubRepoIds ?? [],
-        status: project.status ?? "active",
       });
     } else {
       form.reset({
@@ -93,6 +99,8 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
         techStack: [],
         budget: "",
         deadline: "",
+        sdlcStage: "requirement",
+        status: "active",
         trelloBoardId: "",
         githubRepoIds: [],
       });
@@ -154,8 +162,8 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
           <DialogTitle>{isEdit ? "Edit Project" : "New Project"}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Update project details, status, linked tools, or assigned team members."
-              : "Create a new project card in the Requirement column."}
+              ? "Update project metadata, operational status, SDLC stage, or team assignment."
+              : "Create a new project card. Status and SDLC stage are tracked independently."}
           </DialogDescription>
         </DialogHeader>
 
@@ -196,42 +204,56 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
             )}
           </div>
 
-          {/* Status (Edit only) + Client */}
+          {/* Status + SDLC Stage (independent properties) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {isEdit && (
-              <div className="space-y-1.5">
-                <Label htmlFor="project-status">Status</Label>
-                <select
-                  id="project-status"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  {...form.register("status")}
-                >
-                  {PROJECT_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {PROJECT_STATUS_META[status]?.label ?? status}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
             <div className="space-y-1.5">
-              <Label htmlFor="project-client">Client</Label>
+              <Label htmlFor="project-status">Project Status</Label>
               <select
-                id="project-client"
+                id="project-status"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                {...form.register("clientId", {
-                  setValueAs: (v) => (v === "" || v == null ? null : v),
-                })}
+                {...form.register("status")}
               >
-                <option value="">Internal / No client</option>
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.companyName}
+                {PROJECT_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {PROJECT_STATUS_META[status]?.label ?? status}
                   </option>
                 ))}
               </select>
             </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="project-stage">SDLC Stage</Label>
+              <select
+                id="project-stage"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                {...form.register("sdlcStage")}
+              >
+                {SDLC_STAGES.map((stage) => (
+                  <option key={stage} value={stage}>
+                    {SDLC_STAGE_META[stage]?.label ?? stage}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Client */}
+          <div className="space-y-1.5">
+            <Label htmlFor="project-client">Client</Label>
+            <select
+              id="project-client"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              {...form.register("clientId", {
+                setValueAs: (v) => (v === "" || v == null ? null : v),
+              })}
+            >
+              <option value="">Internal / No client</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.companyName}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Budget + Deadline */}
@@ -360,8 +382,10 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
             <div className="space-y-1.5">
               <Label>Linked GitHub Repositories</Label>
               <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto rounded-md border border-border p-2">
-                {repos.map((repo) => {
-                  const repoId = String(repo.id ?? repo.repoId ?? repo.name);
+                {repos.map((repo, index) => {
+                  const repoId = String(
+                    repo.id ?? repo.repoId ?? repo.name ?? `repo-${index}`,
+                  );
                   const selected = selectedRepos.includes(repoId);
                   return (
                     <button

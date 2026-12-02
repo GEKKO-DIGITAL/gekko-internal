@@ -11,21 +11,25 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-function renderCard(project, canDrag = true) {
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
+function renderCard(project, canEdit = true) {
   return render(
     <DndContext>
-      <ProjectCard project={project} canDrag={canDrag} />
+      <ProjectCard project={project} canEdit={canEdit} />
     </DndContext>,
   );
 }
 
 describe("ProjectCard", () => {
-  it("displays project name, status, client, Trello progress, member avatars, and deadline", () => {
+  it("displays project name, independent status & exact SDLC stage badges, client, Trello progress, avatars, and deadline", () => {
     renderCard({
       id: "proj-1",
       name: "Client CRM Portal",
-      status: "active",
-      sdlcStage: "development",
+      status: "on_hold",
+      sdlcStage: "maintenance",
       clientName: "Acme Corp",
       trelloCardsDone: 5,
       trelloCardTotal: 10,
@@ -38,10 +42,14 @@ describe("ProjectCard", () => {
 
     const link = screen.getByRole("link", { name: "Client CRM Portal" });
     expect(link).toHaveAttribute("href", "/projects/proj-1");
-    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByTestId("project-status-proj-1")).toHaveTextContent(
+      "On Hold",
+    );
+    expect(screen.getByTestId("project-stage-proj-1")).toHaveTextContent(
+      "Maintenance",
+    );
     expect(screen.getByText("Acme Corp")).toBeInTheDocument();
-    expect(screen.getByText("5/10 cards")).toBeInTheDocument();
-    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(screen.getByText("5/10 cards · 50%")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("value", "50");
     expect(screen.getByText("JD")).toBeInTheDocument();
     expect(screen.getByText("JS")).toBeInTheDocument();
@@ -52,16 +60,20 @@ describe("ProjectCard", () => {
     renderCard({
       id: "proj-2",
       name: "Zero Card Project",
-      status: "on_hold",
-      sdlcStage: "requirement",
+      status: "planned",
+      sdlcStage: "design",
       trelloCardsDone: 0,
       trelloCardTotal: 0,
       memberSnapshots: [],
     });
 
-    expect(screen.getByText("On Hold")).toBeInTheDocument();
-    expect(screen.getByText("0/0 cards")).toBeInTheDocument();
-    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByTestId("project-status-proj-2")).toHaveTextContent(
+      "Planned",
+    );
+    expect(screen.getByTestId("project-stage-proj-2")).toHaveTextContent(
+      "Design",
+    );
+    expect(screen.getByText("0/0 cards · 0%")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("value", "0");
     expect(screen.getByText("Unassigned")).toBeInTheDocument();
   });

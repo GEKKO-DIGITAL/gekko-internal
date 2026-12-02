@@ -10,6 +10,9 @@ const {
   mockClientUnlink,
   mockNotifyCreate,
   mockTrelloGet,
+  mockStorageSave,
+  mockStorageDelete,
+  mockStorageGetSignedUrl,
 } = vi.hoisted(() => ({
   mockBatchUpdate: vi.fn(),
   mockBatchSet: vi.fn(),
@@ -20,6 +23,11 @@ const {
   mockClientUnlink: vi.fn().mockResolvedValue(undefined),
   mockNotifyCreate: vi.fn().mockResolvedValue({}),
   mockTrelloGet: vi.fn(),
+  mockStorageSave: vi.fn().mockResolvedValue(undefined),
+  mockStorageDelete: vi.fn().mockResolvedValue(undefined),
+  mockStorageGetSignedUrl: vi
+    .fn()
+    .mockResolvedValue(["https://signed.example.com/file"]),
 }));
 
 vi.mock("../../../config/firebase.js", () => ({
@@ -29,6 +37,15 @@ vi.mock("../../../config/firebase.js", () => ({
       update: mockBatchUpdate,
       set: mockBatchSet,
       commit: mockBatchCommit,
+    })),
+  },
+  storage: {
+    bucket: vi.fn(() => ({
+      file: vi.fn(() => ({
+        save: mockStorageSave,
+        delete: mockStorageDelete,
+        getSignedUrl: mockStorageGetSignedUrl,
+      })),
     })),
   },
   FieldValue: {
@@ -64,9 +81,28 @@ import {
   createProject,
   updateProject,
   updateStage,
+  updateStatus,
+  getHistory,
   listProjects,
   getProject,
 } from "../projects.service.js";
+import {
+  createComment,
+  updateComment,
+  deleteComment,
+} from "../project-comments.service.js";
+import {
+  validateAttachmentFile,
+  uploadAttachment,
+  getAttachmentDownloadUrl,
+  deleteAttachment,
+  MAX_ATTACHMENT_BYTES,
+} from "../project-attachments.service.js";
+import {
+  createChecklistItem,
+  updateChecklistItem,
+  deleteChecklistItem,
+} from "../project-checklist.service.js";
 import { syncBoard } from "../../trello/trello.service.js";
 
 beforeEach(() => {
@@ -74,7 +110,7 @@ beforeEach(() => {
 });
 
 describe("projectsService", () => {
-  it("createProject sets sdlcStage to requirement, denormalizes client & members, links client, and syncs deadline", async () => {
+  it("createProject sets sdlcStage & status, denormalizes client & members, links client, and syncs deadline", async () => {
     const projectSet = vi.fn().mockResolvedValue(undefined);
     const projectDocRef = { id: "proj-1", set: projectSet };
 
@@ -105,9 +141,7 @@ describe("projectsService", () => {
         };
       }
       if (name === "projects") {
-        return {
-          doc: vi.fn(() => projectDocRef),
-        };
+        return { doc: vi.fn(() => projectDocRef) };
       }
       return { doc: vi.fn() };
     });
@@ -121,20 +155,25 @@ describe("projectsService", () => {
         techStack: ["Next.js", "Firestore"],
         budget: 150000,
         deadline: "2026-12-31",
+        status: "planned",
         trelloBoardId: "board-123",
       },
       "creator-uid",
     );
 
     expect(created.sdlcStage).toBe("requirement");
-    expect(created.status).toBe("active");
+    expect(created.status).toBe("planned");
     expect(created.clientName).toBe("Acme Corp");
     expect(created.memberSnapshots).toEqual([
       { uid: "u1", name: "Emp u1", photoUrl: "https://img/u1.png" },
       { uid: "u2", name: "Emp u2", photoUrl: "https://img/u2.png" },
     ]);
     expect(projectSet).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "proj-1", sdlcStage: "requirement" }),
+      expect.objectContaining({
+        id: "proj-1",
+        sdlcStage: "requirement",
+        status: "planned",
+      }),
     );
     expect(mockClientLink).toHaveBeenCalledWith("client-1", "proj-1");
     expect(mockCalendarUpsert).toHaveBeenCalledWith(
@@ -210,11 +249,12 @@ describe("projectsService", () => {
     );
   });
 
-  it("updateStage moves sdlcStage, logs a history entry in a batch, and notifies assigned members", async () => {
+  it("updateStage updates exact sdlcStage without overwriting status, logs stage_changed history, and notifies members", async () => {
     const existing = {
       id: "proj-1",
       name: "Portal Redesign",
       sdlcStage: "requirement",
+      status: "on_hold",
       memberIds: ["actor-uid", "dev-1", "dev-2"],
     };
     const historyDocRef = { id: "hist-1" };
@@ -226,12 +266,24 @@ describe("projectsService", () => {
           exists: true,
           data: () => ({ ...existing, sdlcStage: "development" }),
         }),
-      collection: vi.fn(() => ({
-        doc: vi.fn(() => historyDocRef),
-      })),
+      collection: vi.fn(() => ({ doc: vi.fn(() => historyDocRef) })),
     };
 
-    db.collection.mockReturnValue({ doc: vi.fn(() => projectRef) });
+    db.collection.mockImplementation((name) => {
+      if (name === "projects") return { doc: vi.fn(() => projectRef) };
+      if (name === "employees") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({
+              exists: true,
+              id: "actor-uid",
+              data: () => ({ uid: "actor-uid", fullName: "Lead Dev" }),
+            }),
+          })),
+        };
+      }
+      return { doc: vi.fn() };
+    });
 
     const updated = await updateStage(
       "proj-1",
@@ -240,6 +292,7 @@ describe("projectsService", () => {
     );
 
     expect(updated.sdlcStage).toBe("development");
+    expect(updated.status).toBe("on_hold");
     expect(mockBatchUpdate).toHaveBeenCalledWith(
       projectRef,
       expect.objectContaining({
@@ -251,21 +304,122 @@ describe("projectsService", () => {
       historyDocRef,
       expect.objectContaining({
         id: "hist-1",
-        fromStage: "requirement",
-        toStage: "development",
-        note: "Specs approved",
+        eventType: "stage_changed",
+        fromValue: "requirement",
+        toValue: "development",
         changedBy: "actor-uid",
+        changedByName: "Lead Dev",
+        note: "Specs approved",
       }),
     );
     expect(mockBatchCommit).toHaveBeenCalledTimes(1);
     expect(mockNotifyCreate).toHaveBeenCalledTimes(2);
-    expect(mockNotifyCreate).toHaveBeenCalledWith(
-      "dev-1",
-      "project_stage_changed",
-      "Project moved to development",
-      "Portal Redesign moved from requirement to development",
+  });
+
+  it("updateStatus changes status independently of sdlcStage and logs status_changed history", async () => {
+    const existing = {
+      id: "proj-1",
+      name: "Portal Redesign",
+      sdlcStage: "development",
+      status: "active",
+      memberIds: ["actor-uid", "dev-1"],
+    };
+    const historyDocRef = { id: "hist-status-1" };
+    const projectRef = {
+      get: vi
+        .fn()
+        .mockResolvedValueOnce({ exists: true, data: () => existing })
+        .mockResolvedValueOnce({
+          exists: true,
+          data: () => ({ ...existing, status: "on_hold" }),
+        }),
+      collection: vi.fn(() => ({ doc: vi.fn(() => historyDocRef) })),
+    };
+
+    db.collection.mockImplementation((name) => {
+      if (name === "projects") return { doc: vi.fn(() => projectRef) };
+      if (name === "employees") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({
+              exists: true,
+              id: "actor-uid",
+              data: () => ({ uid: "actor-uid", fullName: "Project Owner" }),
+            }),
+          })),
+        };
+      }
+      return { doc: vi.fn() };
+    });
+
+    const updated = await updateStatus(
       "proj-1",
+      { status: "on_hold", note: "Waiting on client feedback" },
+      "actor-uid",
     );
+
+    expect(updated.status).toBe("on_hold");
+    expect(updated.sdlcStage).toBe("development");
+    expect(mockBatchSet).toHaveBeenCalledWith(
+      historyDocRef,
+      expect.objectContaining({
+        eventType: "status_changed",
+        fromValue: "active",
+        toValue: "on_hold",
+        changedBy: "actor-uid",
+        changedByName: "Project Owner",
+      }),
+    );
+  });
+
+  it("getHistory normalizes legacy v2.0 and new v2.1 history documents", async () => {
+    const histDocs = [
+      {
+        id: "h2",
+        data: () => ({
+          id: "h2",
+          eventType: "status_changed",
+          fromValue: "active",
+          toValue: "on_hold",
+          changedBy: "u1",
+          changedByName: "Alice",
+        }),
+      },
+      {
+        id: "h1",
+        data: () => ({
+          id: "h1",
+          fromStage: "requirement",
+          toStage: "design",
+          changedBy: "u2",
+        }),
+      },
+    ];
+
+    db.collection.mockReturnValue({
+      doc: vi.fn(() => ({
+        get: vi.fn().mockResolvedValue({ exists: true }),
+        collection: vi.fn(() => ({
+          orderBy: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({ docs: histDocs }),
+          })),
+        })),
+      })),
+    });
+
+    const history = await getHistory("proj-1");
+    expect(history).toHaveLength(2);
+    expect(history[0]).toMatchObject({
+      eventType: "status_changed",
+      fromValue: "active",
+      toValue: "on_hold",
+    });
+    expect(history[1]).toMatchObject({
+      eventType: "stage_changed",
+      fromValue: "requirement",
+      toValue: "design",
+      changedByName: "u2",
+    });
   });
 
   it("listProjects returns normalized projects and applies filters", async () => {
@@ -290,9 +444,7 @@ describe("projectsService", () => {
       },
     ];
     db.collection.mockReturnValue({
-      orderBy: vi.fn(() => ({
-        get: vi.fn().mockResolvedValue({ docs }),
-      })),
+      orderBy: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ docs }) })),
     });
 
     const all = await listProjects();
@@ -313,6 +465,289 @@ describe("projectsService", () => {
       statusCode: 404,
       code: "NOT_FOUND",
     });
+  });
+});
+
+describe("projectCommentsService", () => {
+  it("creates a comment with author snapshot and enforces ownership on edit/delete", async () => {
+    const commentSet = vi.fn().mockResolvedValue(undefined);
+    const commentUpdate = vi.fn().mockResolvedValue(undefined);
+    const commentDelete = vi.fn().mockResolvedValue(undefined);
+
+    db.collection.mockImplementation((name) => {
+      if (name === "employees") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({
+              exists: true,
+              id: "author-1",
+              data: () => ({
+                uid: "author-1",
+                fullName: "Alice Dev",
+                photoUrl: "https://img/a.png",
+              }),
+            }),
+          })),
+        };
+      }
+      if (name === "projects") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({ exists: true }),
+            collection: vi.fn(() => ({
+              doc: vi.fn((cid) => ({
+                id: cid ?? "c-1",
+                set: commentSet,
+                update: commentUpdate,
+                delete: commentDelete,
+                get: vi.fn().mockResolvedValue({
+                  exists: true,
+                  data: () => ({
+                    id: "c-1",
+                    body: "Initial note",
+                    authorUid: "author-1",
+                    authorName: "Alice Dev",
+                  }),
+                }),
+              })),
+            })),
+          })),
+        };
+      }
+      return { doc: vi.fn() };
+    });
+
+    const created = await createComment(
+      "proj-1",
+      { body: "Initial note" },
+      "author-1",
+    );
+    expect(created).toMatchObject({
+      id: "c-1",
+      body: "Initial note",
+      authorUid: "author-1",
+      authorName: "Alice Dev",
+      authorPhotoUrl: "https://img/a.png",
+    });
+
+    // Non-owner edit rejected with 403
+    await expect(
+      updateComment("proj-1", "c-1", { body: "Hijacked" }, "other-user"),
+    ).rejects.toMatchObject({ statusCode: 403, code: "FORBIDDEN" });
+
+    // Non-owner delete rejected with 403
+    await expect(
+      deleteComment("proj-1", "c-1", "other-user"),
+    ).rejects.toMatchObject({
+      statusCode: 403,
+      code: "FORBIDDEN",
+    });
+
+    // Owner edit & delete succeed
+    await updateComment("proj-1", "c-1", { body: "Updated note" }, "author-1");
+    expect(commentUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ body: "Updated note" }),
+    );
+
+    await deleteComment("proj-1", "c-1", "author-1");
+    expect(commentDelete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("projectAttachmentsService", () => {
+  it("validates file size, extension, and magic-byte signatures server-side", () => {
+    const validPdf = Buffer.from("%PDF-1.7 sample content");
+    expect(
+      validateAttachmentFile({
+        originalname: "spec.pdf",
+        buffer: validPdf,
+        size: validPdf.length,
+      }),
+    ).toEqual({
+      originalName: "spec.pdf",
+      contentType: "application/pdf",
+      sizeBytes: validPdf.length,
+    });
+
+    // Spoofed extension (text bytes pretending to be PDF) rejected
+    const fakePdf = Buffer.from("not actually a pdf");
+    expect(() =>
+      validateAttachmentFile({
+        originalname: "spoof.pdf",
+        buffer: fakePdf,
+        size: fakePdf.length,
+      }),
+    ).toThrow(/do not match/i);
+
+    // Unsupported extension rejected
+    const exeBuf = Buffer.from("MZ executable");
+    expect(() =>
+      validateAttachmentFile({
+        originalname: "virus.exe",
+        buffer: exeBuf,
+        size: exeBuf.length,
+      }),
+    ).toThrow(/not allowed/i);
+
+    // Oversized file rejected
+    expect(() =>
+      validateAttachmentFile({
+        originalname: "huge.pdf",
+        buffer: validPdf,
+        size: MAX_ATTACHMENT_BYTES + 1,
+      }),
+    ).toThrow(/10 MB/i);
+  });
+
+  it("uploads to Cloud Storage, issues short-lived signed URL, and deletes consistently", async () => {
+    const attSet = vi.fn().mockResolvedValue(undefined);
+    const attDelete = vi.fn().mockResolvedValue(undefined);
+    const storedMeta = {
+      id: "att-1",
+      originalName: "architecture.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 24,
+      storagePath: "projects/proj-1/attachments/att-1-architecture.pdf",
+    };
+
+    db.collection.mockImplementation((name) => {
+      if (name === "employees") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({
+              exists: true,
+              id: "u1",
+              data: () => ({ uid: "u1", fullName: "Bob Architect" }),
+            }),
+          })),
+        };
+      }
+      if (name === "projects") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({ exists: true }),
+            collection: vi.fn(() => ({
+              doc: vi.fn((aid) => ({
+                id: aid ?? "att-1",
+                set: attSet,
+                delete: attDelete,
+                get: vi
+                  .fn()
+                  .mockResolvedValue({ exists: true, data: () => storedMeta }),
+              })),
+            })),
+          })),
+        };
+      }
+      return { doc: vi.fn() };
+    });
+
+    const pdfBuf = Buffer.from("%PDF-1.7 architecture doc");
+    const uploaded = await uploadAttachment(
+      "proj-1",
+      { originalname: "architecture.pdf", buffer: pdfBuf, size: pdfBuf.length },
+      "u1",
+    );
+
+    expect(mockStorageSave).toHaveBeenCalledTimes(1);
+    expect(attSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "att-1",
+        originalName: "architecture.pdf",
+        contentType: "application/pdf",
+        uploadedBy: "u1",
+        uploadedByName: "Bob Architect",
+      }),
+    );
+    expect(uploaded.storagePath).toContain(
+      "projects/proj-1/attachments/att-1-",
+    );
+
+    const signed = await getAttachmentDownloadUrl("proj-1", "att-1");
+    expect(signed.url).toBe("https://signed.example.com/file");
+    expect(signed.expiresInSeconds).toBe(900);
+
+    await deleteAttachment("proj-1", "att-1");
+    expect(mockStorageDelete).toHaveBeenCalledWith({ ignoreNotFound: true });
+    expect(attDelete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("projectChecklistService", () => {
+  it("creates, completes, and deletes lightweight milestone checklist items", async () => {
+    const itemSet = vi.fn().mockResolvedValue(undefined);
+    const itemUpdate = vi.fn().mockResolvedValue(undefined);
+    const itemDelete = vi.fn().mockResolvedValue(undefined);
+
+    db.collection.mockImplementation((name) => {
+      if (name === "employees") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({
+              exists: true,
+              id: "u1",
+              data: () => ({ uid: "u1", fullName: "Alice Dev" }),
+            }),
+          })),
+        };
+      }
+      if (name === "projects") {
+        return {
+          doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({ exists: true }),
+            collection: vi.fn(() => ({
+              doc: vi.fn((iid) => ({
+                id: iid ?? "chk-1",
+                set: itemSet,
+                update: itemUpdate,
+                delete: itemDelete,
+                get: vi.fn().mockResolvedValue({
+                  exists: true,
+                  data: () => ({
+                    id: "chk-1",
+                    title: "Client sign-off on wireframes",
+                    isCompleted: true,
+                    completedBy: "u2",
+                  }),
+                }),
+              })),
+            })),
+          })),
+        };
+      }
+      return { doc: vi.fn() };
+    });
+
+    const created = await createChecklistItem(
+      "proj-1",
+      {
+        title: "Client sign-off on wireframes",
+        assigneeUid: "u1",
+        dueDate: "2026-12-15",
+      },
+      "creator-1",
+    );
+
+    expect(created).toMatchObject({
+      id: "chk-1",
+      title: "Client sign-off on wireframes",
+      isCompleted: false,
+      assigneeUid: "u1",
+      assigneeName: "Alice Dev",
+      dueDate: "2026-12-15",
+    });
+
+    await updateChecklistItem("proj-1", "chk-1", { isCompleted: true }, "u2");
+    expect(itemUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isCompleted: true,
+        completedBy: "u2",
+        completedAt: "__ts__",
+      }),
+    );
+
+    await deleteChecklistItem("proj-1", "chk-1");
+    expect(itemDelete).toHaveBeenCalledTimes(1);
   });
 });
 

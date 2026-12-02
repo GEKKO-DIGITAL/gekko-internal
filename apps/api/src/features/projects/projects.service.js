@@ -5,21 +5,50 @@ import * as clientsService from "../clients/clients.service.js";
 import * as notificationsService from "../notifications/notifications.service.js";
 
 /**
- * Normalizes a project document so sdlcStage is always populated.
+ * Resolves an employee's display name and photo snapshot for audit/comment/attachment records.
+ * @param {string} uid
+ * @returns {Promise<{ uid: string, name: string, photoUrl: string | null }>}
+ */
+export async function resolveActorSnapshot(uid) {
+  if (!uid) return { uid: "", name: "Unknown", photoUrl: null };
+  const snap = await db.collection("employees").doc(uid).get();
+  if (!snap.exists) return { uid, name: uid, photoUrl: null };
+  const emp = snap.data();
+  return {
+    uid: emp.uid ?? snap.id,
+    name: emp.fullName ?? emp.name ?? emp.email ?? snap.id,
+    photoUrl: emp.photoUrl ?? null,
+  };
+}
+
+/**
+ * Normalizes a project document so sdlcStage, status, and Trello sync status are always consistent.
  * @param {object} data
  * @returns {object}
  */
 function normalizeProject(data) {
   if (!data) return data;
+  const trelloBoardId = data.trelloBoardId ?? null;
+  const trelloLastSynced = data.trelloLastSynced ?? null;
+  const trelloSyncStatus = !trelloBoardId
+    ? "not_linked"
+    : trelloLastSynced
+      ? "synced"
+      : "pending";
+
   return {
     ...data,
     sdlcStage: data.sdlcStage ?? data.stage ?? "requirement",
+    status: data.status ?? "active",
     memberIds: data.memberIds ?? [],
     memberSnapshots: data.memberSnapshots ?? [],
     techStack: data.techStack ?? [],
     githubRepoIds: data.githubRepoIds ?? [],
+    trelloBoardId,
     trelloCardTotal: data.trelloCardTotal ?? 0,
     trelloCardsDone: data.trelloCardsDone ?? 0,
+    trelloLastSynced,
+    trelloSyncStatus,
   };
 }
 
@@ -46,6 +75,50 @@ async function buildMemberSnapshots(memberIds = []) {
         photoUrl: emp.photoUrl ?? null,
       };
     });
+}
+
+/**
+ * Hydrates full team member details (photo, designation, department, email, githubHandle)
+ * for the Project Details Team section.
+ * @param {string[]} memberIds
+ * @param {Array<{ uid: string, name: string, photoUrl: string | null }>} snapshots
+ * @returns {Promise<object[]>}
+ */
+async function hydrateTeamMembers(memberIds = [], snapshots = []) {
+  const uniqueIds = [...new Set(memberIds.filter(Boolean))];
+  if (uniqueIds.length === 0) return snapshots;
+
+  const snaps = await Promise.all(
+    uniqueIds.map((uid) => db.collection("employees").doc(uid).get()),
+  );
+
+  return uniqueIds.map((uid, idx) => {
+    const snap = snaps[idx];
+    if (snap?.exists) {
+      const emp = snap.data();
+      return {
+        uid: emp.uid ?? snap.id,
+        name: emp.fullName ?? emp.name ?? emp.email ?? snap.id,
+        photoUrl: emp.photoUrl ?? null,
+        designation: emp.designation ?? emp.role ?? null,
+        department: emp.department ?? null,
+        email: emp.email ?? null,
+        githubHandle: emp.githubHandle ?? null,
+        status: emp.status ?? "active",
+      };
+    }
+    const fallback = snapshots.find((m) => m.uid === uid);
+    return {
+      uid,
+      name: fallback?.name ?? uid,
+      photoUrl: fallback?.photoUrl ?? null,
+      designation: null,
+      department: null,
+      email: null,
+      githubHandle: null,
+      status: "unknown",
+    };
+  });
 }
 
 /**
@@ -89,7 +162,8 @@ export async function listProjects(filters = {}) {
 }
 
 /**
- * Get a single project by ID, hydrated with linked GitHub repo snapshots.
+ * Get a single project by ID, hydrated with linked GitHub repo snapshots, team member details,
+ * and creator display name.
  * @param {string} id
  * @returns {Promise<object>}
  */
@@ -98,22 +172,33 @@ export async function getProject(id) {
   if (!snap.exists) throw new AppError(404, "NOT_FOUND", "Project not found");
 
   const project = normalizeProject(snap.data());
-  let githubRepos = [];
 
-  if (project.githubRepoIds.length > 0) {
-    const repoSnaps = await Promise.all(
-      project.githubRepoIds.map((repoId) =>
-        db.collection("githubRepos").doc(repoId).get(),
-      ),
-    );
-    githubRepos = repoSnaps.filter((s) => s.exists).map((s) => s.data());
-  }
+  const [repoSnaps, teamMembers, creator] = await Promise.all([
+    project.githubRepoIds.length > 0
+      ? Promise.all(
+          project.githubRepoIds.map((repoId) =>
+            db.collection("githubRepos").doc(repoId).get(),
+          ),
+        )
+      : Promise.resolve([]),
+    hydrateTeamMembers(project.memberIds, project.memberSnapshots),
+    project.createdBy
+      ? resolveActorSnapshot(project.createdBy)
+      : Promise.resolve(null),
+  ]);
 
-  return { ...project, githubRepos };
+  const githubRepos = repoSnaps.filter((s) => s.exists).map((s) => s.data());
+
+  return {
+    ...project,
+    createdByName: creator?.name ?? project.createdBy ?? null,
+    teamMembers,
+    githubRepos,
+  };
 }
 
 /**
- * Create a new project in the requirement SDLC stage.
+ * Create a new project.
  * Denormalizes clientName & memberSnapshots, links client.projectIds[], and syncs deadline to calendar.
  * @param {object} data
  * @param {string} createdBy
@@ -139,8 +224,8 @@ export async function createProject(data, createdBy) {
     techStack: data.techStack ?? [],
     budget: data.budget ?? null,
     deadline: data.deadline || null,
-    sdlcStage: "requirement",
-    status: "active",
+    sdlcStage: data.sdlcStage ?? "requirement",
+    status: data.status ?? "active",
     githubRepoIds: data.githubRepoIds ?? [],
     trelloBoardId: data.trelloBoardId || null,
     trelloCardTotal: 0,
@@ -172,11 +257,12 @@ export async function createProject(data, createdBy) {
     await Promise.all(sideEffects);
   }
 
-  return doc;
+  return normalizeProject(doc);
 }
 
 /**
- * Update a project's fields and synchronize denormalized data, client links, and calendar deadline.
+ * Update a project's fields and synchronize denormalized data, client links, calendar deadline,
+ * and stage/status audit entries when either field changes.
  * @param {string} id
  * @param {object} data
  * @param {string} updatedBy
@@ -215,7 +301,50 @@ export async function updateProject(id, data, updatedBy) {
     updates.trelloBoardId = data.trelloBoardId || null;
   }
 
-  await ref.update(updates);
+  const stageChanged =
+    data.sdlcStage !== undefined && data.sdlcStage !== existing.sdlcStage;
+  const statusChanged =
+    data.status !== undefined && data.status !== existing.status;
+
+  if (stageChanged || statusChanged) {
+    const actor = await resolveActorSnapshot(updatedBy);
+    const batch = db.batch();
+    batch.update(ref, updates);
+
+    if (stageChanged) {
+      const histRef = ref.collection("history").doc();
+      batch.set(histRef, {
+        id: histRef.id,
+        eventType: "stage_changed",
+        fromValue: existing.sdlcStage,
+        toValue: data.sdlcStage,
+        fromStage: existing.sdlcStage,
+        toStage: data.sdlcStage,
+        changedBy: updatedBy,
+        changedByName: actor.name,
+        changedAt: FieldValue.serverTimestamp(),
+        note: null,
+      });
+    }
+
+    if (statusChanged) {
+      const histRef = ref.collection("history").doc();
+      batch.set(histRef, {
+        id: histRef.id,
+        eventType: "status_changed",
+        fromValue: existing.status,
+        toValue: data.status,
+        changedBy: updatedBy,
+        changedByName: actor.name,
+        changedAt: FieldValue.serverTimestamp(),
+        note: null,
+      });
+    }
+
+    await batch.commit();
+  } else {
+    await ref.update(updates);
+  }
 
   const sideEffects = [];
   if (clientChanged) {
@@ -255,7 +384,8 @@ export async function updateProject(id, data, updatedBy) {
 }
 
 /**
- * Update project SDLC stage, log a history entry atomically, and notify assigned members.
+ * Update project exact SDLC stage independently of status, log a stage_changed history entry,
+ * and notify assigned members.
  * @param {string} id
  * @param {{ sdlcStage: string, note?: string }} body
  * @param {string} changedBy
@@ -269,6 +399,7 @@ export async function updateStage(id, body, changedBy) {
   const existing = normalizeProject(snap.data());
   const fromStage = existing.sdlcStage;
   const toStage = body.sdlcStage;
+  const actor = await resolveActorSnapshot(changedBy);
   const historyRef = ref.collection("history").doc();
 
   const batch = db.batch();
@@ -279,15 +410,18 @@ export async function updateStage(id, body, changedBy) {
   });
   batch.set(historyRef, {
     id: historyRef.id,
+    eventType: "stage_changed",
+    fromValue: fromStage,
+    toValue: toStage,
     fromStage,
     toStage,
     note: body.note ?? null,
     changedBy,
+    changedByName: actor.name,
     changedAt: FieldValue.serverTimestamp(),
   });
   await batch.commit();
 
-  // Notify assigned project members (excluding the actor who moved the card)
   const recipients = existing.memberIds.filter((uid) => uid !== changedBy);
   if (recipients.length > 0) {
     await Promise.all(
@@ -307,7 +441,63 @@ export async function updateStage(id, body, changedBy) {
 }
 
 /**
- * Get SDLC stage change history for a project (newest first).
+ * Update project operational status independently of SDLC stage, log a status_changed history entry,
+ * and notify assigned members.
+ * @param {string} id
+ * @param {{ status: string, note?: string }} body
+ * @param {string} changedBy
+ * @returns {Promise<object>}
+ */
+export async function updateStatus(id, body, changedBy) {
+  const ref = db.collection("projects").doc(id);
+  const snap = await ref.get();
+  if (!snap.exists) throw new AppError(404, "NOT_FOUND", "Project not found");
+
+  const existing = normalizeProject(snap.data());
+  const fromStatus = existing.status;
+  const toStatus = body.status;
+  const actor = await resolveActorSnapshot(changedBy);
+  const historyRef = ref.collection("history").doc();
+
+  const batch = db.batch();
+  batch.update(ref, {
+    status: toStatus,
+    updatedBy: changedBy,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  batch.set(historyRef, {
+    id: historyRef.id,
+    eventType: "status_changed",
+    fromValue: fromStatus,
+    toValue: toStatus,
+    note: body.note ?? null,
+    changedBy,
+    changedByName: actor.name,
+    changedAt: FieldValue.serverTimestamp(),
+  });
+  await batch.commit();
+
+  const recipients = existing.memberIds.filter((uid) => uid !== changedBy);
+  if (recipients.length > 0) {
+    await Promise.all(
+      recipients.map((uid) =>
+        notificationsService.create(
+          uid,
+          "project_stage_changed",
+          `Project status changed to ${toStatus}`,
+          `${existing.name} status changed from ${fromStatus} to ${toStatus}`,
+          id,
+        ),
+      ),
+    );
+  }
+
+  return normalizeProject((await ref.get()).data());
+}
+
+/**
+ * Get SDLC stage and status audit history for a project (newest first).
+ * Normalizes both v2.0 (fromStage/toStage) and v2.1 (eventType/fromValue/toValue) documents.
  * @param {string} id
  * @returns {Promise<object[]>}
  */
@@ -322,12 +512,22 @@ export async function getHistory(id) {
     .collection("history")
     .orderBy("changedAt", "desc")
     .get();
+
   return snap.docs.map((d) => {
     const data = d.data();
+    const eventType = data.eventType ?? "stage_changed";
+    const fromValue =
+      data.fromValue ?? data.fromStage ?? data.prevStage ?? null;
+    const toValue = data.toValue ?? data.toStage ?? data.newStage ?? null;
     return {
       ...data,
-      fromStage: data.fromStage ?? data.prevStage,
-      toStage: data.toStage ?? data.newStage,
+      id: data.id ?? d.id,
+      eventType,
+      fromValue,
+      toValue,
+      fromStage: eventType === "stage_changed" ? fromValue : undefined,
+      toStage: eventType === "stage_changed" ? toValue : undefined,
+      changedByName: data.changedByName ?? data.changedBy ?? "Unknown",
     };
   });
 }

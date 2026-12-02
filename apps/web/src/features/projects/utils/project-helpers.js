@@ -1,40 +1,145 @@
+import { KANBAN_COLUMNS, SDLC_STAGES } from "@gekko/constants";
+
 /**
- * Display metadata for each of the 7 SDLC Kanban columns.
+ * Display metadata for each of the 7 exact SDLC stages.
  */
 export const SDLC_STAGE_META = {
-  requirement: { label: "Requirement", dotClass: "bg-slate-500" },
-  design: { label: "Design", dotClass: "bg-violet-500" },
-  development: { label: "Development", dotClass: "bg-blue-500" },
-  testing: { label: "Testing", dotClass: "bg-amber-500" },
-  deployment: { label: "Deployment", dotClass: "bg-cyan-500" },
-  maintenance: { label: "Maintenance", dotClass: "bg-indigo-500" },
-  completed: { label: "Completed", dotClass: "bg-emerald-500" },
+  requirement: {
+    label: "Requirement",
+    dotClass: "bg-slate-400",
+    badgeClass:
+      "border-transparent bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  },
+  design: {
+    label: "Design",
+    dotClass: "bg-violet-500",
+    badgeClass:
+      "border-transparent bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
+  },
+  development: {
+    label: "Development",
+    dotClass: "bg-sky-500",
+    badgeClass:
+      "border-transparent bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+  },
+  testing: {
+    label: "Testing",
+    dotClass: "bg-amber-500",
+    badgeClass:
+      "border-transparent bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+  },
+  deployment: {
+    label: "Deployment",
+    dotClass: "bg-cyan-500",
+    badgeClass:
+      "border-transparent bg-cyan-50 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300",
+  },
+  maintenance: {
+    label: "Maintenance",
+    dotClass: "bg-indigo-500",
+    badgeClass:
+      "border-transparent bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+  },
+  completed: {
+    label: "Completed",
+    dotClass: "bg-emerald-500",
+    badgeClass:
+      "border-transparent bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  },
 };
 
 /**
- * Display metadata for project operational status badges.
+ * Display metadata for the 4 presentation-only Kanban columns.
+ */
+export const KANBAN_COLUMN_ACCENTS = {
+  planned: "bg-slate-400",
+  in_progress: "bg-sky-500",
+  quality_release: "bg-amber-500",
+  completed: "bg-emerald-500",
+};
+
+/**
+ * Display metadata for project operational status badges (independent of sdlcStage).
  */
 export const PROJECT_STATUS_META = {
+  planned: {
+    label: "Planned",
+    className:
+      "border-transparent bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  },
   active: {
     label: "Active",
     className:
-      "bg-emerald-500/10 text-emerald-700 border-emerald-200 dark:text-emerald-400 dark:border-emerald-800",
+      "border-transparent bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
   },
   on_hold: {
     label: "On Hold",
     className:
-      "bg-amber-500/10 text-amber-700 border-amber-200 dark:text-amber-400 dark:border-amber-800",
+      "border-transparent bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
   },
   cancelled: {
     label: "Cancelled",
-    className: "bg-destructive/10 text-destructive border-destructive/30",
+    className:
+      "border-transparent bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
   },
   completed: {
     label: "Completed",
     className:
-      "bg-blue-500/10 text-blue-700 border-blue-200 dark:text-blue-400 dark:border-blue-800",
+      "border-transparent bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
   },
 };
+
+/**
+ * Display metadata for Trello synchronization status.
+ */
+export const TRELLO_SYNC_STATUS_META = {
+  synced: {
+    label: "Synced",
+    className:
+      "bg-emerald-500/10 text-emerald-700 border-emerald-200 dark:text-emerald-400 dark:border-emerald-800",
+  },
+  pending: {
+    label: "Pending Sync",
+    className:
+      "bg-amber-500/10 text-amber-700 border-amber-200 dark:text-amber-400 dark:border-amber-800",
+  },
+  not_linked: {
+    label: "Not Linked",
+    className: "bg-muted text-muted-foreground border-border",
+  },
+};
+
+/**
+ * Maps an exact SDLC stage to its presentation Kanban column ID.
+ * @param {string} [sdlcStage]
+ * @returns {string}
+ */
+export function getKanbanColumnForStage(sdlcStage) {
+  const match = KANBAN_COLUMNS.find((col) => col.stages.includes(sdlcStage));
+  return match ? match.id : "planned";
+}
+
+/**
+ * Resolves a drop target ID (either an exact stage ID like "stage:design" / "design"
+ * or a grouped column ID like "in_progress") to the exact SDLC stage to save.
+ * @param {string} overId
+ * @returns {string | null}
+ */
+export function resolveTargetStageFromDrop(overId) {
+  if (!overId) return null;
+  const raw = String(overId);
+
+  if (raw.startsWith("stage:")) {
+    const exactStage = raw.slice("stage:".length);
+    return SDLC_STAGES.includes(exactStage) ? exactStage : null;
+  }
+
+  const col = KANBAN_COLUMNS.find((c) => c.id === raw);
+  if (col) return col.defaultStage;
+
+  if (SDLC_STAGES.includes(raw)) return raw;
+  return null;
+}
 
 /**
  * Safely computes Trello task completion progress, handling division by zero.
@@ -61,6 +166,22 @@ export function getInitials(name) {
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+/**
+ * Formats byte count into a human-readable file size string.
+ * @param {number} [bytes]
+ * @returns {string}
+ */
+export function formatFileSize(bytes = 0) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const idx = Math.min(
+    units.length - 1,
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+  );
+  const value = bytes / 1024 ** idx;
+  return `${idx === 0 ? value : value.toFixed(1)} ${units[idx]}`;
 }
 
 /**
