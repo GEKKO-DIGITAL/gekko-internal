@@ -32,7 +32,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  opacity: 0.32;
+  opacity: 0.5;
   transition: opacity 0.425s ease;
 }
 
@@ -124,7 +124,8 @@
 
 .story-step[data-phase="before"] .story-line-new,
 .story-step[data-phase="after"] .story-line-old {
-  opacity: 0.36;
+  /* Dimmed to show it is not the current state, but kept readable (about 7:1). */
+  opacity: 0.6;
 }
 
 .story-step[data-state="active"][data-phase="after"] .story-line-new {
