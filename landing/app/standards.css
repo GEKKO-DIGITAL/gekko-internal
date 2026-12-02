@@ -1,0 +1,994 @@
+/* =========================================================
+   Engineering Standards: principles + commitment explorer
+   The stage reuses .story-stage / .story-canvas / .sx from
+   shift-story.css (560 x 440 canvas, scaled to fit).
+   Scene classes are prefixed sd- to avoid collisions.
+   ========================================================= */
+
+/* ---------- Principles ---------- */
+.sd-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 44px;
+}
+
+.sd-principle {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.2s ease;
+}
+
+.sd-principle:hover {
+  border-color: var(--border-strong);
+}
+
+.sd-principle-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  color: var(--text);
+}
+
+.sd-principle h3 {
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.sd-principle p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* ---------- Explorer layout ---------- */
+.sd {
+  margin-top: 48px;
+}
+
+.sd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sd-head-note {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.sd-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.sd-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-self: start;
+  min-width: 0;
+}
+
+.sd-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sd-tab {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.sd-tab:hover {
+  color: var(--text-2);
+}
+
+.sd-tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.sd-tab[aria-selected="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--specular);
+  color: var(--text);
+}
+
+.sd-tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: -1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+
+.sd-tab-code {
+  min-width: 46px;
+  padding-top: 3px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.sd-tab-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.sd-t-short {
+  display: none;
+}
+
+/* Progress line on the active tab: it doubles as the auto-play timer. */
+.sd-tab-track {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  left: 76px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.sd-tab-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation-name: sd-progress;
+  animation-duration: var(--dwell, 5.472s);
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-play-state: paused;
+}
+
+.sd[data-running="true"] .sd-tab-fill {
+  animation-play-state: running;
+}
+
+@keyframes sd-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.sd-auto {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-left: 16px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sd-auto:hover {
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
+.sd-auto:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ---------- Panel ---------- */
+.sd-panel {
+  min-width: 0;
+}
+
+.sd-panel .story-canvas {
+  top: 18px;
+}
+
+.sd-detail {
+  min-height: 230px;
+  margin-top: 22px;
+}
+
+.sd-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.sd-detail-text {
+  margin-top: 8px;
+  max-width: 640px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.sd-receive {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.sd-receive ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sd-receive li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.sd-receive svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--text);
+}
+
+/* =========================================================
+   Scenes (design canvas 560 x 440)
+   Each example plays once when its commitment becomes active,
+   then holds its finished state.
+   ========================================================= */
+.sd-a {
+  opacity: 0;
+}
+
+.sx[data-on="true"] .sd-a {
+  animation-name: sd-rise;
+  animation-duration: 0.365s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: calc(var(--d, 0) * 0.608s);
+  animation-fill-mode: both;
+}
+
+@keyframes sd-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes sd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sd-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sd-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Shared pieces */
+.sd-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-alt);
+  color: var(--text);
+}
+
+.sd-own-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sd-own-text strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sd-own-text span {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.sd-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* ---------- STD-01: ownership ---------- */
+.sd-own-head {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.sd-own-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sd-own-list {
+  position: absolute;
+  top: 80px;
+  right: 22px;
+  left: 22px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.sd-own-list > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  border-top: 1px dashed var(--border);
+}
+
+.sd-own-list > li:first-child {
+  border-top: 0;
+}
+
+.sd-own-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--brand);
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sd-own-stats {
+  position: absolute;
+  top: 334px;
+  right: 22px;
+  left: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sd-tile {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.sd-tile strong {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.sd-tile span {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+/* ---------- STD-02: weekly software ---------- */
+.sd-weeks {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  left: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sd-week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-3);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+}
+
+.sx[data-on="true"] .sd-week {
+  animation-name: sd-week;
+  animation-duration: 0.243s;
+  animation-delay: calc(var(--d, 0) * 0.608s);
+  animation-fill-mode: both;
+}
+
+@keyframes sd-week {
+  to {
+    border-color: var(--brand);
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+  }
+}
+
+/* The current week is outlined rather than filled. */
+.sx[data-on="true"] .sd-week[data-done="false"] {
+  animation-name: sd-week-now;
+}
+
+@keyframes sd-week-now {
+  to {
+    border-color: var(--brand);
+    color: var(--text);
+  }
+}
+
+.sd-update {
+  position: absolute;
+  top: 66px;
+  right: 22px;
+  left: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.sd-update-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.sd-update ul {
+  margin-top: 4px;
+}
+
+.sd-update li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.sd-update li svg {
+  color: var(--text);
+}
+
+.sd-build {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.sd-decision {
+  position: absolute;
+  top: 304px;
+  right: 22px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px dashed var(--text-3);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.sd-decision p {
+  margin-top: 3px;
+  font-size: 13px;
+}
+
+.sd-approve {
+  position: relative;
+  flex-shrink: 0;
+  width: 94px;
+  height: 30px;
+}
+
+.sd-approve-off,
+.sd-approve-on {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sd-approve-off {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+}
+
+.sd-approve-on {
+  border: 1px solid var(--brand);
+  opacity: 0;
+}
+
+.sx[data-on="true"] .sd-approve-off {
+  animation-name: sd-fade-out;
+  animation-duration: 0.182s;
+  animation-delay: 2.675s;
+  animation-fill-mode: both;
+}
+
+.sx[data-on="true"] .sd-approve-on {
+  animation-name: sd-fade-in;
+  animation-duration: 0.243s;
+  animation-delay: 2.675s;
+  animation-fill-mode: both;
+}
+
+/* ---------- STD-03: clear scope ---------- */
+.sd-scope-card {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  left: 22px;
+  height: 306px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--specular), 0 22px 44px -22px rgba(0, 0, 0, 0.5);
+}
+
+.sd-scope-title {
+  position: absolute;
+  top: 36px;
+  left: 40px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sd-arch {
+  position: absolute;
+  top: 78px;
+  right: 40px;
+  left: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.sd-arch-item {
+  display: flex;
+  align-items: center;
+}
+
+.sd-arch-item:not(:last-child) {
+  flex: 1;
+}
+
+.sd-arch-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 104px;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  box-shadow: var(--specular);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.sd-arch-link {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin: 0 8px;
+  background: var(--border);
+}
+
+.sd-arch-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.sx[data-on="true"] .sd-arch-link::after {
+  animation-name: sd-grow;
+  animation-duration: 0.243s;
+  animation-timing-function: ease;
+  animation-delay: calc(var(--d, 0) * 0.608s);
+  animation-fill-mode: both;
+}
+
+.sd-miles {
+  position: absolute;
+  top: 144px;
+  right: 40px;
+  left: 40px;
+}
+
+.sd-miles > li {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  align-items: center;
+  height: 40px;
+  border-top: 1px dashed var(--border);
+}
+
+.sd-miles > li:first-child {
+  border-top: 0;
+}
+
+.sd-miles-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.sd-miles-lane {
+  position: relative;
+  height: 14px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
+}
+
+.sd-miles-bar {
+  position: absolute;
+  top: 0;
+  height: 14px;
+  border-radius: 5px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.sx[data-on="true"] .sd-miles-bar {
+  animation-name: sd-grow;
+  animation-duration: 0.365s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: calc(var(--d, 0) * 0.608s);
+  animation-fill-mode: both;
+}
+
+.sd-agreed {
+  position: absolute;
+  top: 344px;
+  right: 22px;
+  left: 22px;
+  display: flex;
+  gap: 10px;
+}
+
+/* ---------- STD-04: security & scale ---------- */
+.sd-layers {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  left: 22px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.sd-layers > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  border-top: 1px dashed var(--border);
+}
+
+.sd-layers > li:first-child {
+  border-top: 0;
+}
+
+.sd-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border-strong);
+}
+
+.sd-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.sx[data-on="true"] .sd-switch {
+  animation-name: sd-switch;
+  animation-duration: 0.182s;
+  animation-delay: calc(var(--d, 0) * 0.608s);
+  animation-fill-mode: both;
+}
+
+.sx[data-on="true"] .sd-switch i {
+  animation-name: sd-knob;
+  animation-duration: 0.182s;
+  animation-timing-function: var(--spring, ease);
+  animation-delay: calc(var(--d, 0) * 0.608s);
+  animation-fill-mode: both;
+}
+
+@keyframes sd-switch {
+  to {
+    background: var(--brand);
+  }
+}
+
+@keyframes sd-knob {
+  to {
+    translate: 16px 0;
+    background: var(--btn-ink);
+  }
+}
+
+.sd-log {
+  position: absolute;
+  top: 252px;
+  right: 22px;
+  left: 22px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.sd-log-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sd-log li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.sd-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* ---------- Reduced motion: show every example finished ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sd-a,
+  .sd-approve-on {
+    opacity: 1;
+  }
+
+  .sd-approve-off {
+    opacity: 0;
+  }
+
+  .sd-arch-link::after,
+  .sd-miles-bar {
+    transform: scaleX(1);
+  }
+
+  .sd-week {
+    border-color: var(--brand);
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+  }
+
+  .sd-week[data-done="false"] {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .sd-switch {
+    background: var(--brand);
+  }
+
+  .sd-switch i {
+    translate: 16px 0;
+    background: var(--btn-ink);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .sd-principles {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px;
+  }
+
+  .sd {
+    margin-top: 36px;
+  }
+
+  .sd-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .sd-nav {
+    gap: 10px;
+  }
+
+  .sd-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sd-auto {
+    margin-left: 0;
+  }
+
+  .sd-tab {
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px 18px;
+    border-color: var(--border);
+  }
+
+  .sd-tab[aria-selected="true"]::before {
+    display: none;
+  }
+
+  .sd-tab-track {
+    right: 14px;
+    left: 14px;
+  }
+
+  .sd-t-full {
+    display: none;
+  }
+
+  .sd-t-short {
+    display: inline;
+  }
+
+  .sd-detail {
+    min-height: 0;
+  }
+}

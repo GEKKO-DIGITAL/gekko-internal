@@ -1,0 +1,963 @@
+/* =========================================================
+   The Shift: scroll story
+   Left: chapters scroll past. Right: a sticky stage whose
+   scene flips from "before" (analog) to "after" (automated).
+   Canvas design size: 560 x 440, scaled to fit its column.
+   ========================================================= */
+
+.story {
+  --expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 56px;
+  margin-top: 40px;
+}
+
+/* ---------- Text column ---------- */
+.story-steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.story-step {
+  display: flex;
+  align-items: center;
+  /* Tall on purpose: the "before" half needs room so it is not scrolled past. */
+  min-height: calc(120vh / var(--z, 1));
+}
+
+.story-step-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  opacity: 0.32;
+  transition: opacity 0.425s ease;
+}
+
+.story-step[data-state="active"] .story-step-inner {
+  opacity: 1;
+}
+
+.story-step-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.story-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.story-tag {
+  padding: 3px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+
+.story-line {
+  padding: 18px 20px;
+  border-radius: 12px;
+  transition: opacity 0.425s ease,
+    border-color 0.425s ease,
+    background-color 0.425s ease;
+}
+
+.story-line p {
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.story-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.story-line-old {
+  border: 1px dashed var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.story-line-old p {
+  color: var(--text-2);
+}
+
+.story-line-new {
+  border: 1px solid var(--success-border);
+  border-left: 3px solid var(--brand);
+  background: var(--success-soft);
+}
+
+.story-line-new p {
+  color: var(--text);
+}
+
+.story-step[data-phase="before"] .story-line-new,
+.story-step[data-phase="after"] .story-line-old {
+  opacity: 0.36;
+}
+
+.story-step[data-state="active"][data-phase="after"] .story-line-new {
+  border-color: var(--text-3);
+  border-left-color: var(--text);
+}
+
+/* ---------- Sticky stage ---------- */
+.story-stage-wrap {
+  position: sticky;
+  top: max(calc(88px / var(--z, 1)), calc(50vh / var(--z, 1) - 260px));
+  align-self: start;
+}
+
+.story-stage {
+  --sc: 1;
+  position: relative;
+  height: calc(440px * var(--sc) + 36px);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--surface);
+  box-shadow: var(--specular), var(--shadow-soft);
+}
+
+.story-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 55%, var(--surface) 100%);
+  pointer-events: none;
+}
+
+.story-caption {
+  margin-top: 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.story-hud {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.story-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.story-pill i {
+  width: 7px;
+  height: 7px;
+  border: 1.5px dashed var(--text-3);
+  border-radius: 50%;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.story-pill[data-phase="after"] {
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
+.story-pill[data-phase="after"] i {
+  border: 1.5px solid var(--brand);
+  background: var(--brand);
+}
+
+.story-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.story-dots i {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  transition: background-color 0.3s ease;
+}
+
+.story-dots i[data-on="true"] {
+  background: var(--brand);
+}
+
+.story-canvas {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  width: 560px;
+  height: 440px;
+  margin-left: -280px;
+  transform: scale(var(--sc));
+  transform-origin: 50% 0;
+}
+
+/* ---------- Scene layers ---------- */
+.sx {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  transition: opacity 0.383s ease,
+    visibility 0s linear 0.383s;
+}
+
+.sx[data-on="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* ---------- Scene 1: paper -> data ---------- */
+.sx-paper-wrap {
+  position: absolute;
+  top: 50px;
+  left: 140px;
+  width: 280px;
+  height: 340px;
+  rotate: -4deg;
+  transition: translate 0.85s var(--expo),
+    rotate 0.85s var(--expo),
+    scale 0.85s var(--expo),
+    opacity 0.51s ease;
+}
+
+.sx-paper {
+  position: relative;
+  height: 100%;
+  padding: 22px 22px 0;
+  border-radius: 4px;
+  background: #f1f3f5;
+  box-shadow: 0 26px 50px -12px rgba(0, 0, 0, 0.55);
+  color: #212529;
+}
+
+.sx-paper-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #212529;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sx-paper-head .mono-tag {
+  color: #6c757d;
+}
+
+.sx-ink {
+  margin-top: 14px;
+}
+
+.sx-ink li {
+  padding: 7px 0 3px;
+  border-bottom: 1px solid #ced4da;
+  font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.6;
+  color: #343a40;
+}
+
+.sx-ink li:nth-child(2) {
+  padding-left: 6px;
+}
+
+.sx-ink li:nth-child(3) {
+  padding-left: 2px;
+  letter-spacing: 0.02em;
+}
+
+.sx-paper-sign {
+  position: absolute;
+  right: 26px;
+  bottom: 34px;
+  width: 96px;
+  height: 26px;
+  border-bottom: 2px solid #343a40;
+  border-radius: 0 0 60% 40%;
+  rotate: -6deg;
+}
+
+.sx-beam {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: #212529;
+  box-shadow: 0 0 14px 4px rgba(33, 37, 41, 0.28);
+  opacity: 0;
+}
+
+.sx-extract {
+  position: absolute;
+  top: 96px;
+  left: 300px;
+  width: 236px;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular), 0 22px 44px -16px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  translate: 36px 0;
+  scale: 0.94;
+  transition: opacity 0.3s ease,
+    translate 0.3s ease,
+    scale 0.3s ease;
+}
+
+.sx-extract-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sx-extract-head > * {
+  white-space: nowrap;
+}
+
+.sx-extract-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sx-extract ul li {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.sx-field-k {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.sx-field-v {
+  font-weight: 500;
+}
+
+.sx-synced {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sx[data-phase="after"] .sx-paper-wrap {
+  translate: -112px 0;
+  rotate: 0deg;
+  scale: 0.9;
+  opacity: 0.62;
+}
+
+.sx[data-phase="after"] .sx-beam {
+  animation: sx-scan 1.275s ease-in-out 0.17s both;
+}
+
+.sx[data-phase="after"] .sx-extract {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition: opacity 0.51s ease 0.765s,
+    translate 0.765s var(--expo) 0.765s,
+    scale 0.765s var(--expo) 0.765s;
+}
+
+.sx[data-phase="after"] .sx-extract ul li {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.4s ease calc(1.02s + var(--i) * 0.16s),
+    translate 0.425s var(--expo) calc(1.02s + var(--i) * 0.16s);
+}
+
+.sx[data-phase="after"] .sx-synced {
+  opacity: 1;
+  transition: opacity 0.4s ease 1.7s;
+}
+
+/* ---------- Scene 2: chat chaos -> routed pipeline ---------- */
+.sx-bubble {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 232px;
+  padding: 10px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px 14px 14px 3px;
+  background: var(--surface-elevated);
+  box-shadow: var(--specular);
+  color: var(--text-2);
+  rotate: var(--r);
+  transition: opacity 0.425s ease calc(var(--i) * 0.06s),
+    translate 0.595s var(--expo) calc(var(--i) * 0.06s),
+    scale 0.595s var(--expo) calc(var(--i) * 0.06s);
+}
+
+.sx-bubble-avatar {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--text-3), var(--border-strong));
+}
+
+.sx-pipe {
+  position: absolute;
+  top: 66px;
+  right: 44px;
+  left: 44px;
+  display: flex;
+  justify-content: space-between;
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 0.3s ease,
+    translate 0.3s ease;
+}
+
+.sx-pipe-line {
+  position: absolute;
+  top: 21px;
+  right: 22px;
+  left: 22px;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.sx-pipe-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.3s ease;
+}
+
+.sx-pipe-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sx-pipe-dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: transparent;
+  transition: background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.sx-pipe-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.sx-audit {
+  position: absolute;
+  top: 196px;
+  right: 44px;
+  left: 44px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 0.3s ease,
+    translate 0.3s ease;
+}
+
+.sx-audit-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sx-audit ul li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--text-2);
+  opacity: 0;
+  translate: -10px 0;
+  transition: opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.sx-audit ul li:last-child {
+  border-bottom: 0;
+}
+
+.sx-audit-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.sx[data-phase="after"] .sx-bubble {
+  opacity: 0;
+  translate: 0 -34px;
+  scale: 0.5;
+}
+
+.sx[data-phase="after"] .sx-pipe {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.425s ease 0.35s,
+    translate 0.68s var(--expo) 0.35s;
+}
+
+.sx[data-phase="after"] .sx-pipe-line::after {
+  transform: scaleX(1);
+  transition: transform 1.02s var(--expo) 0.595s;
+}
+
+.sx[data-phase="after"] .sx-pipe-dot {
+  border-color: var(--brand);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  transition-delay: calc(0.68s + var(--i) * 0.238s);
+}
+
+.sx[data-phase="after"] .sx-audit {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.425s ease 0.765s,
+    translate 0.68s var(--expo) 0.765s;
+}
+
+.sx[data-phase="after"] .sx-audit ul li {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.4s ease calc(1.105s + var(--i) * 0.18s),
+    translate 0.425s var(--expo) calc(1.105s + var(--i) * 0.18s);
+}
+
+/* ---------- Scene 3: scattered tools -> one hub ---------- */
+.sx-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 560px;
+  height: 440px;
+  overflow: visible;
+}
+
+.sx-links line {
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+.sx-hub {
+  position: absolute;
+  top: 168px;
+  left: 228px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  box-shadow: 0 0 0 10px var(--accent-soft), 0 0 0 1px var(--border-strong);
+  color: var(--btn-ink);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 0.25s ease,
+    scale 0.25s ease;
+}
+
+.sx-tool {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 44px;
+  margin: -22px 0 0 -52px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  box-shadow: var(--specular);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  translate: var(--bx) var(--by);
+  rotate: var(--br);
+  transition: translate 0.85s var(--expo) calc(var(--i) * 0.07s),
+    rotate 0.85s var(--expo) calc(var(--i) * 0.07s),
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.sx-live {
+  position: absolute;
+  top: 396px;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-2);
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.sx[data-phase="after"] .sx-tool {
+  translate: var(--ax) var(--ay);
+  rotate: 0deg;
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
+.sx[data-phase="after"] .sx-links line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.765s var(--expo) calc(0.595s + var(--i) * 0.1s);
+}
+
+.sx[data-phase="after"] .sx-hub {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 0.4s ease 0.35s,
+    scale 0.68s var(--spring) 0.35s;
+}
+
+.sx[data-phase="after"] .sx-live {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.4s ease 1.275s,
+    translate 0.51s var(--expo) 1.275s;
+}
+
+/* ---------- Scene 4: a wall of hires -> same small team ---------- */
+.sx-vol {
+  position: absolute;
+  top: 26px;
+  left: 52px;
+}
+
+.sx-vol strong {
+  display: block;
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.sx-mult {
+  position: absolute;
+  top: 44px;
+  right: 52px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0;
+  scale: 0.8;
+  transition: opacity 0.25s ease,
+    scale 0.25s ease;
+}
+
+.sx-people {
+  position: absolute;
+  top: 122px;
+  left: 52px;
+  display: grid;
+  grid-template-columns: repeat(10, 36px);
+  gap: 10px;
+}
+
+.sx-people li {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-3);
+  transition: opacity 0.4s ease,
+    scale 0.4s ease,
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.sx-load {
+  position: absolute;
+  top: 214px;
+  right: 52px;
+  left: 52px;
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.sx-load-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sx-load-head strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sx-load-track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--border-strong);
+}
+
+.sx-load-fill {
+  display: block;
+  width: 96%;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.3s ease;
+}
+
+.sx[data-phase="after"] .sx-load {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.425s ease 0.765s,
+    translate 0.595s var(--expo) 0.765s;
+}
+
+.sx[data-phase="after"] .sx-load-fill {
+  transform: scaleX(1);
+  transition: transform 1.105s var(--expo) 0.935s;
+}
+
+.sx-readout {
+  position: absolute;
+  top: 326px;
+  right: 52px;
+  left: 52px;
+  height: 80px;
+}
+
+.sx-readout > div {
+  position: absolute;
+  inset: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  transition: opacity 0.4s ease,
+    translate 0.425s var(--expo);
+}
+
+.sx-readout strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.sx-readout-b {
+  opacity: 0;
+  translate: 0 12px;
+}
+
+.sx[data-phase="after"] .sx-mult {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 0.4s ease 0.935s,
+    scale 0.595s var(--spring) 0.935s;
+}
+
+.sx[data-phase="after"] .sx-people li:not(.is-core) {
+  opacity: 0.1;
+  scale: 0.6;
+  transition-delay: calc(0.128s + var(--i) * 0.021s);
+}
+
+.sx[data-phase="after"] .sx-people li.is-core {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  transition-delay: 0.425s;
+}
+
+.sx[data-phase="after"] .sx-readout-a {
+  opacity: 0;
+  translate: 0 -12px;
+}
+
+.sx[data-phase="after"] .sx-readout-b {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.595s;
+}
+
+/* ---------- Motion ---------- */
+@keyframes sx-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 2px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx *,
+  .story-step-inner,
+  .story-line {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .story {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 28px;
+  }
+
+  .story-stage-wrap {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    order: -1;
+    align-self: stretch;
+    padding: 12px 0 8px;
+    background: var(--bg-alt);
+  }
+
+  .story-step {
+    align-items: flex-start;
+    min-height: 95vh;
+    padding-top: 24px;
+  }
+
+  .story-line p {
+    font-size: 16px;
+  }
+}

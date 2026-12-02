@@ -1,0 +1,60 @@
+import { site } from "@/content/site";
+import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
+import Icon from "./hero/icons";
+
+export default function Footer() {
+  const year = new Date().getFullYear();
+  const { footer } = site;
+
+  return (
+    <footer className="footer">
+      <div className="container footer-inner">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Logo />
+            <p className="footer-tagline">{site.tagline}</p>
+            <a className="footer-mail" href={`mailto:${site.email}`}>
+              <Icon name="mail" size={15} />
+              {site.email}
+            </a>
+          </div>
+
+          <nav className="footer-col" aria-label="Footer">
+            <span className="footer-title">{footer.navTitle}</span>
+            {site.nav.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.label}
+              </a>
+            ))}
+            <a href="#contact">Contact</a>
+          </nav>
+
+          <div className="footer-col">
+            <span className="footer-title">{footer.contactTitle}</span>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <span className="footer-plain">
+              <Icon name="pin" size={14} />
+              {site.location}
+            </span>
+            <span className="footer-theme">
+              {footer.themeLabel}
+              <ThemeToggle />
+            </span>
+          </div>
+        </div>
+
+        <p className="footer-wordmark" aria-hidden="true">
+          {footer.wordmark}
+        </p>
+
+        <div className="footer-bottom">
+          <span>
+            © {year} {site.name}
+          </span>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
