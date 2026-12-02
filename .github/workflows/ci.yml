@@ -67,7 +67,7 @@ jobs:
             --platform managed \
             --allow-unauthenticated \
             --set-secrets="FIREBASE_PROJECT_ID=FIREBASE_PROJECT_ID:latest,FIREBASE_PRIVATE_KEY=FIREBASE_PRIVATE_KEY:latest,FIREBASE_CLIENT_EMAIL=FIREBASE_CLIENT_EMAIL:latest,TRELLO_API_KEY=TRELLO_API_KEY:latest,TRELLO_TOKEN=TRELLO_TOKEN:latest,GITHUB_APP_TOKEN=GITHUB_APP_TOKEN:latest,GITHUB_WEBHOOK_SECRET=GITHUB_WEBHOOK_SECRET:latest,SUPERUSER_UID=SUPERUSER_UID:latest" \
-            --set-env-vars="^;^WEB_URL=${{ vars.WEB_URL || 'https://app.qbitkernels.com,https://dev--qbitkernels-app.netlify.app' }}"
+            --set-env-vars="^;^WEB_URL=${{ vars.WEB_URL || 'https://app.qbitkernels.com,https://qbitkernels-app-git-dev-qbitkernels.vercel.app' }}"
 
       - name: Show API URL
         run: gcloud run services describe gekko-internal-api --region asia-south1 --format='value(status.url)'
