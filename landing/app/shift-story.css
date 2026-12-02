@@ -40,6 +40,22 @@
   opacity: 1;
 }
 
+/* Two-column layout: pin each step's text beside the middle of the pinned
+   stage, so the copy and the demo line up instead of the text scrolling past
+   an empty column. The next step's text pushes the previous one up. */
+@media (min-width: 961px) and (min-height: 561px) {
+  .story-step {
+    align-items: flex-start;
+  }
+
+  .story-step-inner {
+    position: sticky;
+    top: calc(
+      max(calc(88px / var(--z, 1)), calc(50vh / var(--z, 1) - 260px)) + 146px
+    );
+  }
+}
+
 .story-step-meta {
   display: flex;
   align-items: center;
