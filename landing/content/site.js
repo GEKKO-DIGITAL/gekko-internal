@@ -437,6 +437,9 @@ export const site = {
       usedHint:
         "Choose a capability above to see the tools it usually brings together.",
       usedSr: "used in this capability",
+      // Phones only: the full list is folded away behind this button.
+      showAll: "Show every technology",
+      hideAll: "Hide the full list",
       note: "Logos are trademarks of their respective owners and shown only to indicate the technologies we work with. No partnership is implied.",
       layers: [
         {
