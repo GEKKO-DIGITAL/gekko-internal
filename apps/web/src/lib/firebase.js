@@ -1,7 +1,7 @@
-import { initializeApp, getApps }                             from 'firebase/app'
+import { initializeApp, getApps } from 'firebase/app'
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth'
-import { getFirestore }                                        from 'firebase/firestore'
-import { getStorage }                                          from 'firebase/storage'
+import { getFirestore } from 'firebase/firestore'
+import { getStorage } from 'firebase/storage'
 
 /**
  * Firebase is a client-only SDK.
@@ -37,8 +37,8 @@ if (isBrowser) {
   })()
 
   const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
-  auth    = getAuth(app)
-  db      = getFirestore(app)
+  auth = getAuth(app)
+  db = getFirestore(app)
   storage = getStorage(app)
 }
 

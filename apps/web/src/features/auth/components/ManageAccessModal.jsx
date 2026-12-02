@@ -21,24 +21,24 @@ import { Avatar, AvatarFallback, AvatarImage } from '../../../components/ui/avat
  * @type {{ group: string, key: string, label: string }[]}
  */
 const ALL_FEATURES = [
-  { group: 'Projects',   key: FEATURES.PROJECTS_VIEW,          label: 'View Projects' },
-  { group: 'Projects',   key: FEATURES.PROJECTS_CREATE,        label: 'Create Projects' },
-  { group: 'Projects',   key: FEATURES.PROJECTS_EDIT,          label: 'Edit Projects' },
-  { group: 'Employees',  key: FEATURES.EMPLOYEES_VIEW,         label: 'View Employees' },
-  { group: 'Employees',  key: FEATURES.EMPLOYEES_CREATE,       label: 'Create/Edit Employees' },
-  { group: 'Employees',  key: FEATURES.EMPLOYEES_APPROVE,      label: 'Approve Employees & Leave' },
-  { group: 'Employees',  key: FEATURES.EMPLOYEES_DEACTIVATE,   label: 'Deactivate Employees' },
-  { group: 'Leads',      key: FEATURES.LEADS_VIEW,             label: 'View Leads' },
-  { group: 'Leads',      key: FEATURES.LEADS_CREATE,           label: 'Create Leads' },
-  { group: 'Leads',      key: FEATURES.LEADS_EDIT,             label: 'Edit Leads' },
-  { group: 'Clients',    key: FEATURES.CLIENTS_VIEW,           label: 'View Clients' },
-  { group: 'Clients',    key: FEATURES.CLIENTS_EDIT,           label: 'Edit Clients' },
-  { group: 'Finance',    key: FEATURES.FINANCE_VIEW,           label: 'View Finance' },
-  { group: 'Finance',    key: FEATURES.FINANCE_MANAGE,         label: 'Manage Finance' },
-  { group: 'Calendar',   key: FEATURES.CALENDAR_VIEW,          label: 'View Calendar' },
-  { group: 'Calendar',   key: FEATURES.CALENDAR_CREATE,        label: 'Create Calendar Events' },
-  { group: 'GitHub',     key: FEATURES.GITHUB_VIEW,            label: 'View GitHub Activity' },
-  { group: 'Dashboard',  key: FEATURES.DASHBOARD_VIEW,         label: 'View Dashboard' },
+  { group: 'Projects', key: FEATURES.PROJECTS_VIEW, label: 'View Projects' },
+  { group: 'Projects', key: FEATURES.PROJECTS_CREATE, label: 'Create Projects' },
+  { group: 'Projects', key: FEATURES.PROJECTS_EDIT, label: 'Edit Projects' },
+  { group: 'Employees', key: FEATURES.EMPLOYEES_VIEW, label: 'View Employees' },
+  { group: 'Employees', key: FEATURES.EMPLOYEES_CREATE, label: 'Create/Edit Employees' },
+  { group: 'Employees', key: FEATURES.EMPLOYEES_APPROVE, label: 'Approve Employees & Leave' },
+  { group: 'Employees', key: FEATURES.EMPLOYEES_DEACTIVATE, label: 'Deactivate Employees' },
+  { group: 'Leads', key: FEATURES.LEADS_VIEW, label: 'View Leads' },
+  { group: 'Leads', key: FEATURES.LEADS_CREATE, label: 'Create Leads' },
+  { group: 'Leads', key: FEATURES.LEADS_EDIT, label: 'Edit Leads' },
+  { group: 'Clients', key: FEATURES.CLIENTS_VIEW, label: 'View Clients' },
+  { group: 'Clients', key: FEATURES.CLIENTS_EDIT, label: 'Edit Clients' },
+  { group: 'Finance', key: FEATURES.FINANCE_VIEW, label: 'View Finance' },
+  { group: 'Finance', key: FEATURES.FINANCE_MANAGE, label: 'Manage Finance' },
+  { group: 'Calendar', key: FEATURES.CALENDAR_VIEW, label: 'View Calendar' },
+  { group: 'Calendar', key: FEATURES.CALENDAR_CREATE, label: 'Create Calendar Events' },
+  { group: 'GitHub', key: FEATURES.GITHUB_VIEW, label: 'View GitHub Activity' },
+  { group: 'Dashboard', key: FEATURES.DASHBOARD_VIEW, label: 'View Dashboard' },
 ]
 
 /** Unique feature groups for the UI */
@@ -59,16 +59,16 @@ async function fetchAllEmployees() {
  */
 export function ManageAccessModal() {
   const { activeModal, closeModal } = useUIStore()
-  const queryClient                 = useQueryClient()
-  const [selected, setSelected]     = useState(null) // { uid, fullName, photoUrl, features[] }
+  const queryClient = useQueryClient()
+  const [selected, setSelected] = useState(null) // { uid, fullName, photoUrl, features[] }
   const [localFeatures, setLocalFeatures] = useState([])
 
   const isOpen = activeModal === 'manage-access'
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ['employees', 'list'],
-    queryFn:  fetchAllEmployees,
-    enabled:  isOpen,
+    queryFn: fetchAllEmployees,
+    enabled: isOpen,
   })
 
   const mutation = useMutation({
@@ -85,7 +85,7 @@ export function ManageAccessModal() {
 
   function toggleFeature(key) {
     setLocalFeatures((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     )
   }
 

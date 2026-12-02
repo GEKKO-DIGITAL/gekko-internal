@@ -2,7 +2,12 @@ import { db, FieldValue } from '../../config/firebase.js'
 import { AppError } from '../../lib/errors.js'
 
 export async function listIncome() {
-  const snap = await db.collection('finance').doc('income').collection('items').orderBy('date', 'desc').get()
+  const snap = await db
+    .collection('finance')
+    .doc('income')
+    .collection('items')
+    .orderBy('date', 'desc')
+    .get()
   return snap.docs.map((d) => d.data())
 }
 
@@ -14,7 +19,12 @@ export async function addIncome(data, createdBy) {
 }
 
 export async function listExpenses() {
-  const snap = await db.collection('finance').doc('expenses').collection('items').orderBy('date', 'desc').get()
+  const snap = await db
+    .collection('finance')
+    .doc('expenses')
+    .collection('items')
+    .orderBy('date', 'desc')
+    .get()
   return snap.docs.map((d) => d.data())
 }
 
@@ -26,7 +36,12 @@ export async function addExpense(data, createdBy) {
 }
 
 export async function listInvoices() {
-  const snap = await db.collection('finance').doc('invoices').collection('items').orderBy('createdAt', 'desc').get()
+  const snap = await db
+    .collection('finance')
+    .doc('invoices')
+    .collection('items')
+    .orderBy('createdAt', 'desc')
+    .get()
   return snap.docs.map((d) => d.data())
 }
 
@@ -40,7 +55,7 @@ export async function createInvoice(data, createdBy) {
   let invoiceNumber
   const result = await db.runTransaction(async (t) => {
     const counter = await t.get(counterRef)
-    const next    = (counter.data()?.count ?? 0) + 1
+    const next = (counter.data()?.count ?? 0) + 1
     t.set(counterRef, { count: next }, { merge: true })
     return next
   })
@@ -71,7 +86,12 @@ export async function updateInvoiceStatus(id, status, updatedBy) {
 }
 
 export async function getSalaries(uid) {
-  const snap = await db.collection('finance').doc('salaries').collection(uid).orderBy('monthId', 'desc').get()
+  const snap = await db
+    .collection('finance')
+    .doc('salaries')
+    .collection(uid)
+    .orderBy('monthId', 'desc')
+    .get()
   return snap.docs.map((d) => d.data())
 }
 
@@ -86,11 +106,23 @@ export async function monthlyReport(month) {
   if (!month) throw new AppError(400, 'MISSING_PARAM', 'month query param is required (YYYY-MM)')
 
   const [income, expenses] = await Promise.all([
-    db.collection('finance').doc('income').collection('items').where('date', '>=', `${month}-01`).where('date', '<=', `${month}-31`).get(),
-    db.collection('finance').doc('expenses').collection('items').where('date', '>=', `${month}-01`).where('date', '<=', `${month}-31`).get(),
+    db
+      .collection('finance')
+      .doc('income')
+      .collection('items')
+      .where('date', '>=', `${month}-01`)
+      .where('date', '<=', `${month}-31`)
+      .get(),
+    db
+      .collection('finance')
+      .doc('expenses')
+      .collection('items')
+      .where('date', '>=', `${month}-01`)
+      .where('date', '<=', `${month}-31`)
+      .get(),
   ])
 
-  const totalIncome   = income.docs.reduce((s, d) => s + d.data().amount, 0)
+  const totalIncome = income.docs.reduce((s, d) => s + d.data().amount, 0)
   const totalExpenses = expenses.docs.reduce((s, d) => s + d.data().amount, 0)
 
   return { month, totalIncome, totalExpenses, net: totalIncome - totalExpenses }
@@ -98,10 +130,20 @@ export async function monthlyReport(month) {
 
 export async function projectReport(projectId) {
   const [income, expenses] = await Promise.all([
-    db.collection('finance').doc('income').collection('items').where('projectId', '==', projectId).get(),
-    db.collection('finance').doc('expenses').collection('items').where('projectId', '==', projectId).get(),
+    db
+      .collection('finance')
+      .doc('income')
+      .collection('items')
+      .where('projectId', '==', projectId)
+      .get(),
+    db
+      .collection('finance')
+      .doc('expenses')
+      .collection('items')
+      .where('projectId', '==', projectId)
+      .get(),
   ])
-  const totalIncome   = income.docs.reduce((s, d) => s + d.data().amount, 0)
+  const totalIncome = income.docs.reduce((s, d) => s + d.data().amount, 0)
   const totalExpenses = expenses.docs.reduce((s, d) => s + d.data().amount, 0)
   return { projectId, totalIncome, totalExpenses, net: totalIncome - totalExpenses }
 }

@@ -13,12 +13,13 @@ const APPROVAL_THRESHOLD = 3
  * @param {object} [onActivate] - extra fields to set on activation
  */
 export async function addApproval(collection, docId, uid, threshold, onActivate = {}) {
-  const ref  = db.collection(collection).doc(docId)
+  const ref = db.collection(collection).doc(docId)
   const snap = await ref.get()
   if (!snap.exists) throw new AppError(404, 'NOT_FOUND', `${collection} document not found`)
 
   const approvals = snap.data().approvals ?? []
-  if (approvals.includes(uid)) throw new AppError(409, 'ALREADY_APPROVED', 'Already approved by this user')
+  if (approvals.includes(uid))
+    throw new AppError(409, 'ALREADY_APPROVED', 'Already approved by this user')
 
   const newApprovals = [...approvals, uid]
   const update = { approvals: newApprovals, updatedAt: FieldValue.serverTimestamp() }
@@ -74,13 +75,18 @@ export async function deactivateEmployee(uid, deactivatedBy) {
   if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
 
   // Remove from active projects
-  const projectsSnap = await db.collection('projects')
+  const projectsSnap = await db
+    .collection('projects')
     .where('status', '==', 'active')
     .where('memberIds', 'array-contains', uid)
     .get()
 
   const batch = db.batch()
-  batch.update(ref, { status: 'deactivated', deactivatedBy, updatedAt: FieldValue.serverTimestamp() })
+  batch.update(ref, {
+    status: 'deactivated',
+    deactivatedBy,
+    updatedAt: FieldValue.serverTimestamp(),
+  })
   projectsSnap.docs.forEach((p) => {
     batch.update(p.ref, {
       memberIds: p.data().memberIds.filter((id) => id !== uid),
@@ -116,8 +122,12 @@ export async function applyLeave(uid, data, requestedBy) {
 }
 
 export async function listLeaveRequests(uid) {
-  const snap = await db.collection('employees').doc(uid)
-    .collection('leaveRequests').orderBy('createdAt', 'desc').get()
+  const snap = await db
+    .collection('employees')
+    .doc(uid)
+    .collection('leaveRequests')
+    .orderBy('createdAt', 'desc')
+    .get()
   return snap.docs.map((d) => d.data())
 }
 

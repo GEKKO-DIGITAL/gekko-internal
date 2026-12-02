@@ -5,7 +5,7 @@ vi.mock('../../../config/firebase.js', () => ({
   db: {
     collection: vi.fn(() => ({
       doc: vi.fn(() => ({
-        get:    vi.fn(),
+        get: vi.fn(),
         update: vi.fn(),
       })),
     })),
@@ -16,20 +16,26 @@ vi.mock('../../../config/firebase.js', () => ({
 
 // Note: env.SUPERUSER_UID = 'test-superuser-uid' (set by vitest.setup.js before module load)
 import { db, FieldValue } from '../../../config/firebase.js'
-import { authRouter }     from '../auth.router.js'
+import { authRouter } from '../auth.router.js'
 
 /** Minimal Express-like mock objects */
 function makeReqRes(uid = 'user-1') {
   const req = {
-    user:   { uid, email: 'test@gekko.com', features: ['dashboard.view'] },
-    body:   {},
+    user: { uid, email: 'test@gekko.com', features: ['dashboard.view'] },
+    body: {},
     params: {},
   }
   const res = {
     _status: 200,
-    _body:   null,
-    status(code) { this._status = code; return this },
-    json(body)   { this._body   = body; return this },
+    _body: null,
+    status(code) {
+      this._status = code
+      return this
+    },
+    json(body) {
+      this._body = body
+      return this
+    },
   }
   const next = vi.fn()
   return { req, res, next }
@@ -49,9 +55,8 @@ describe('GET /api/auth/me', () => {
 
     const { req, res, next } = makeReqRes('user-1')
     // Find the GET /me handler in the router's stack
-    const handler = authRouter.stack.find(
-      (l) => l.route?.path === '/me' && l.route?.methods?.get,
-    )?.route?.stack?.[0]?.handle
+    const handler = authRouter.stack.find((l) => l.route?.path === '/me' && l.route?.methods?.get)
+      ?.route?.stack?.[0]?.handle
 
     expect(handler).toBeDefined()
     await handler(req, res, next)
@@ -68,12 +73,13 @@ describe('GET /api/auth/me', () => {
     })
 
     const { req, res, next } = makeReqRes('ghost-uid')
-    const handler = authRouter.stack.find(
-      (l) => l.route?.path === '/me' && l.route?.methods?.get,
-    )?.route?.stack?.[0]?.handle
+    const handler = authRouter.stack.find((l) => l.route?.path === '/me' && l.route?.methods?.get)
+      ?.route?.stack?.[0]?.handle
 
     await handler(req, res, next)
-    expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 404, code: 'NOT_FOUND' }))
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: 404, code: 'NOT_FOUND' })
+    )
   })
 })
 
@@ -88,7 +94,7 @@ describe('PATCH /api/auth/features', () => {
     req.body = { uid: 'target-user', features: ['projects.view', 'leads.view'] }
 
     const handler = authRouter.stack.find(
-      (l) => l.route?.path === '/features' && l.route?.methods?.patch,
+      (l) => l.route?.path === '/features' && l.route?.methods?.patch
     )?.route?.stack?.[0]?.handle
 
     await handler(req, res, next)
@@ -108,7 +114,7 @@ describe('PATCH /api/auth/features', () => {
     req.body = { uid: 'target-user', features: ['projects.view'] }
 
     const handler = authRouter.stack.find(
-      (l) => l.route?.path === '/features' && l.route?.methods?.patch,
+      (l) => l.route?.path === '/features' && l.route?.methods?.patch
     )?.route?.stack?.[0]?.handle
 
     await handler(req, res, next)
@@ -120,10 +126,12 @@ describe('PATCH /api/auth/features', () => {
     req.body = {} // missing uid + features
 
     const handler = authRouter.stack.find(
-      (l) => l.route?.path === '/features' && l.route?.methods?.patch,
+      (l) => l.route?.path === '/features' && l.route?.methods?.patch
     )?.route?.stack?.[0]?.handle
 
     await handler(req, res, next)
-    expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 400, code: 'INVALID_BODY' }))
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: 400, code: 'INVALID_BODY' })
+    )
   })
 })

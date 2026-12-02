@@ -16,10 +16,10 @@ import { test, expect } from '@playwright/test'
  * Run: pnpm --filter @gekko/web exec playwright test src/e2e/auth.spec.js
  */
 
-const BASE_URL       = process.env.E2E_BASE_URL ?? 'http://localhost:3000'
-const TEST_EMAIL     = 'e2e-user@gekko-test.com'
-const TEST_PASSWORD  = 'Test1234!'
-const TEST_UID       = 'e2e-test-uid-001'
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3000'
+const TEST_EMAIL = 'e2e-user@gekko-test.com'
+const TEST_PASSWORD = 'Test1234!'
+const TEST_UID = 'e2e-test-uid-001'
 
 /**
  * Signs in a test user via the Firebase Auth Emulator REST API.
@@ -30,10 +30,10 @@ async function signInViaEmulator() {
   const res = await fetch(
     `http://localhost:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key`,
     {
-      method:  'POST',
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ email: TEST_EMAIL, password: TEST_PASSWORD, returnSecureToken: true }),
-    },
+      body: JSON.stringify({ email: TEST_EMAIL, password: TEST_PASSWORD, returnSecureToken: true }),
+    }
   )
   const json = await res.json()
   return json.idToken
@@ -47,7 +47,7 @@ test.describe('Authentication', () => {
       {
         data: { email: TEST_EMAIL, password: TEST_PASSWORD, returnSecureToken: true },
         headers: { 'Content-Type': 'application/json' },
-      },
+      }
     )
   })
 
@@ -74,18 +74,18 @@ test.describe('Authentication', () => {
   test('authenticated user is redirected away from /login to /dashboard', async ({ page }) => {
     // Set a valid auth-token cookie using the emulator token
     const token = await signInViaEmulator()
-    await page.context().addCookies([
-      { name: 'auth-token', value: token, domain: 'localhost', path: '/' },
-    ])
+    await page
+      .context()
+      .addCookies([{ name: 'auth-token', value: token, domain: 'localhost', path: '/' }])
     await page.goto(`${BASE_URL}/login`)
     await expect(page).toHaveURL(`${BASE_URL}/dashboard`)
   })
 
   test('portal layout shows sidebar and topnav after auth', async ({ page }) => {
     const token = await signInViaEmulator()
-    await page.context().addCookies([
-      { name: 'auth-token', value: token, domain: 'localhost', path: '/' },
-    ])
+    await page
+      .context()
+      .addCookies([{ name: 'auth-token', value: token, domain: 'localhost', path: '/' }])
     await page.goto(`${BASE_URL}/dashboard`)
 
     // AppSidebar
@@ -96,9 +96,9 @@ test.describe('Authentication', () => {
 
   test('sidebar collapse toggles the sidebar width', async ({ page }) => {
     const token = await signInViaEmulator()
-    await page.context().addCookies([
-      { name: 'auth-token', value: token, domain: 'localhost', path: '/' },
-    ])
+    await page
+      .context()
+      .addCookies([{ name: 'auth-token', value: token, domain: 'localhost', path: '/' }])
     await page.goto(`${BASE_URL}/dashboard`)
 
     const sidebar = page.getByTestId('app-sidebar')

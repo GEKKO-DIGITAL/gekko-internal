@@ -90,7 +90,11 @@ export async function updateStage(id, body, changedBy) {
  * @param {string} id
  */
 export async function getHistory(id) {
-  const snap = await db.collection('projects').doc(id).collection('history')
-    .orderBy('changedAt', 'desc').get()
+  const snap = await db
+    .collection('projects')
+    .doc(id)
+    .collection('history')
+    .orderBy('changedAt', 'desc')
+    .get()
   return snap.docs.map((d) => d.data())
 }

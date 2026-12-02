@@ -1,5 +1,5 @@
 import { AppError } from '../lib/errors.js'
-import { env }      from '../config/env.js'
+import { env } from '../config/env.js'
 
 /**
  * Middleware factory — checks user's feature array.

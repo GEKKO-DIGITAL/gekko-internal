@@ -22,9 +22,13 @@ import { apiClient } from '../../../lib/api-client.js'
  * }}
  */
 export function useNotifications() {
-  const { user }                                   = useAuthStore()
-  const { notifications, unreadCount, setNotifications, markRead: markReadLocal } =
-    useNotificationsStore()
+  const { user } = useAuthStore()
+  const {
+    notifications,
+    unreadCount,
+    setNotifications,
+    markRead: markReadLocal,
+  } = useNotificationsStore()
 
   useEffect(() => {
     // Only subscribe once Firebase is initialized in browser and user is loaded
@@ -32,7 +36,7 @@ export function useNotifications() {
 
     const q = query(
       collection(db, 'notifications', user.uid, 'items'),
-      orderBy('createdAt', 'desc'),
+      orderBy('createdAt', 'desc')
     )
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
