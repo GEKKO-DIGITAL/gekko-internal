@@ -35,8 +35,9 @@ Thumbs.db
 .vscode/settings.json
 .idea/
 
-# Cursor agent skills (project-local, not committed)
-.cursor/skills/
+# AI assistant folders (local to each developer, not committed)
+.claude/
+.cursor/
 
 # Logs
 *.log
