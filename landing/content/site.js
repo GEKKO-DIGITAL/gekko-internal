@@ -6,6 +6,11 @@ export const site = {
   title: "QbitKernels — Turn Analog Workflows Into Automated Systems",
   description:
     "QbitKernels is a technology-agnostic software firm. We transform slow, manual, analog business workflows into fast, automated, modern digital systems — across web, mobile, cloud, AI, and connected hardware.",
+  // Production address, used for canonical links, the sitemap and social previews.
+  url: "https://qbitkernels.com",
+  // Short description for link previews (Slack, LinkedIn, X, WhatsApp).
+  shareDescription:
+    "We turn slow, manual business workflows into fast, automated software — across web, mobile, cloud, AI, and connected hardware.",
   email: "qbitkernels@gmail.com",
   location: "Chattogram, Bangladesh · Working globally",
 
