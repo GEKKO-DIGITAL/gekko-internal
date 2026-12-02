@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/vitest.setup.js'],
     globals: true,
+    // src/e2e holds Playwright specs (run with `playwright test`), not Vitest tests.
+    exclude: ['**/node_modules/**', 'src/e2e/**'],
+    passWithNoTests: true,
   },
   resolve: {
     alias: {

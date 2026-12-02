@@ -1,49 +1,46 @@
-"use client";
+'use client'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
-import { useState, useRef, useCallback } from "react";
-import { useAuth } from "../../../features/auth/hooks/useAuth.js";
-import logo from "../../../../public/logo.jpg";
+import { useState, useRef, useCallback } from 'react'
+import { useAuth } from '../../../features/auth/hooks/useAuth.js'
+import logo from '../../../../public/logo.jpg'
 
 export default function LoginPage() {
-  const { login } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { login } = useAuth()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   // Mouse spotlight on the white panel
-  const leftPanelRef = useRef(null);
-  const spotlightRef = useRef(null);
+  const leftPanelRef = useRef(null)
+  const spotlightRef = useRef(null)
 
   const handleMouseMove = useCallback((e) => {
-    if (!leftPanelRef.current || !spotlightRef.current) return;
-    const rect = leftPanelRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    spotlightRef.current.style.background = `radial-gradient(350px circle at ${x}px ${y}px, rgba(0,200,255,0.06) 0%, transparent 75%)`;
-  }, []);
+    if (!leftPanelRef.current || !spotlightRef.current) return
+    const rect = leftPanelRef.current.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    spotlightRef.current.style.background = `radial-gradient(350px circle at ${x}px ${y}px, rgba(0,200,255,0.06) 0%, transparent 75%)`
+  }, [])
 
   const handleMouseLeave = useCallback(() => {
-    if (!spotlightRef.current) return;
-    spotlightRef.current.style.background = "transparent";
-  }, []);
+    if (!spotlightRef.current) return
+    spotlightRef.current.style.background = 'transparent'
+  }, [])
 
   async function handleGoogleLogin() {
-    setLoading(true);
-    setError(null);
+    setLoading(true)
+    setError(null)
     try {
-      await login();
+      await login()
     } catch (err) {
       // User closed the popup — silently re-enable the button, no error shown
-      if (
-        err.code === "auth/popup-closed-by-user" ||
-        err.code === "auth/cancelled-popup-request"
-      ) {
-        setLoading(false);
-        return;
+      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+        setLoading(false)
+        return
       }
-      setError(err.message ?? "Sign-in failed. Please try again.");
-      setLoading(false);
+      setError(err.message ?? 'Sign-in failed. Please try again.')
+      setLoading(false)
     }
   }
 
@@ -60,9 +57,8 @@ export default function LoginPage() {
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, rgba(0,0,0,0.12) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
+            backgroundImage: 'radial-gradient(circle, rgba(0,0,0,0.12) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
           }}
         />
         {/* Mouse spotlight layer */}
@@ -73,11 +69,10 @@ export default function LoginPage() {
 
         {/* Logo — top left */}
         <div className="relative z-10 p-8">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logo.src ?? logo}
             alt="Gekko Digital"
-            style={{ height: "36px", width: "auto", objectFit: "contain" }}
+            style={{ height: '36px', width: 'auto', objectFit: 'contain' }}
           />
         </div>
 
@@ -105,18 +100,17 @@ export default function LoginPage() {
               disabled={loading}
               className="group flex w-full items-center justify-center gap-3 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
-                background: "#06080f",
-                color: "#fff",
-                boxShadow:
-                  "0 0 0 1px rgba(0,229,255,0.3), 0 0 20px rgba(0,229,255,0.08)",
+                background: '#06080f',
+                color: '#fff',
+                boxShadow: '0 0 0 1px rgba(0,229,255,0.3), 0 0 20px rgba(0,229,255,0.08)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.boxShadow =
-                  "0 0 0 1.5px rgba(0,229,255,0.7), 0 0 28px rgba(0,229,255,0.2)";
+                  '0 0 0 1.5px rgba(0,229,255,0.7), 0 0 28px rgba(0,229,255,0.2)'
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.boxShadow =
-                  "0 0 0 1px rgba(0,229,255,0.3), 0 0 20px rgba(0,229,255,0.08)";
+                  '0 0 0 1px rgba(0,229,255,0.3), 0 0 20px rgba(0,229,255,0.08)'
               }}
             >
               {loading ? (
@@ -168,60 +162,59 @@ export default function LoginPage() {
       {/* ── RIGHT — Dark neon panel ── */}
       <div
         className="relative hidden overflow-hidden lg:flex lg:flex-1"
-        style={{ background: "#06080f" }}
+        style={{ background: '#06080f' }}
       >
         {/* Neon boxy shapes */}
         <div
           className="absolute -top-10 -right-10 h-72 w-72 rounded-2xl"
           style={{
-            border: "1.5px solid rgba(0,229,255,0.25)",
-            boxShadow:
-              "0 0 40px rgba(0,229,255,0.12), inset 0 0 40px rgba(0,229,255,0.04)",
-            transform: "rotate(18deg)",
+            border: '1.5px solid rgba(0,229,255,0.25)',
+            boxShadow: '0 0 40px rgba(0,229,255,0.12), inset 0 0 40px rgba(0,229,255,0.04)',
+            transform: 'rotate(18deg)',
           }}
         />
         <div
           className="absolute top-16 right-10 h-48 w-48 rounded-xl"
           style={{
-            background: "rgba(0,229,255,0.03)",
-            border: "1px solid rgba(0,229,255,0.15)",
-            boxShadow: "0 0 24px rgba(0,229,255,0.08)",
-            transform: "rotate(10deg)",
+            background: 'rgba(0,229,255,0.03)',
+            border: '1px solid rgba(0,229,255,0.15)',
+            boxShadow: '0 0 24px rgba(0,229,255,0.08)',
+            transform: 'rotate(10deg)',
           }}
         />
         <div
           className="absolute -bottom-16 -left-16 h-80 w-80 rounded-2xl"
           style={{
-            border: "1.5px solid rgba(30,100,255,0.2)",
-            boxShadow: "0 0 50px rgba(30,100,255,0.1)",
-            transform: "rotate(-15deg)",
+            border: '1.5px solid rgba(30,100,255,0.2)',
+            boxShadow: '0 0 50px rgba(30,100,255,0.1)',
+            transform: 'rotate(-15deg)',
           }}
         />
         <div
           className="absolute top-1/3 left-10 h-24 w-24 rounded-xl"
           style={{
-            background: "rgba(0,229,255,0.04)",
-            border: "1px solid rgba(0,229,255,0.2)",
-            boxShadow: "0 0 20px rgba(0,229,255,0.1)",
-            transform: "rotate(-8deg)",
+            background: 'rgba(0,229,255,0.04)',
+            border: '1px solid rgba(0,229,255,0.2)',
+            boxShadow: '0 0 20px rgba(0,229,255,0.1)',
+            transform: 'rotate(-8deg)',
           }}
         />
         <div
           className="absolute bottom-1/3 left-1/4 h-12 w-52 rounded-lg"
           style={{
-            background: "rgba(0,229,255,0.03)",
-            border: "1px solid rgba(0,229,255,0.12)",
-            boxShadow: "0 0 16px rgba(0,229,255,0.07)",
-            transform: "rotate(6deg)",
+            background: 'rgba(0,229,255,0.03)',
+            border: '1px solid rgba(0,229,255,0.12)',
+            boxShadow: '0 0 16px rgba(0,229,255,0.07)',
+            transform: 'rotate(6deg)',
           }}
         />
         <div
           className="absolute top-1/2 right-20 h-20 w-20 rounded-xl"
           style={{
-            background: "rgba(0,229,255,0.05)",
-            border: "1px solid rgba(0,229,255,0.3)",
-            boxShadow: "0 0 30px rgba(0,229,255,0.15)",
-            transform: "rotate(30deg)",
+            background: 'rgba(0,229,255,0.05)',
+            border: '1px solid rgba(0,229,255,0.3)',
+            boxShadow: '0 0 30px rgba(0,229,255,0.15)',
+            transform: 'rotate(30deg)',
           }}
         />
 
@@ -229,9 +222,8 @@ export default function LoginPage() {
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, rgba(0,229,255,0.12) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+            backgroundImage: 'radial-gradient(circle, rgba(0,229,255,0.12) 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
           }}
         />
 
@@ -239,9 +231,8 @@ export default function LoginPage() {
         <div
           className="absolute top-1/4 left-1/2 -translate-x-1/2 h-96 w-96 rounded-full"
           style={{
-            background:
-              "radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%)",
-            filter: "blur(40px)",
+            background: 'radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%)',
+            filter: 'blur(40px)',
           }}
         />
 
@@ -257,8 +248,8 @@ export default function LoginPage() {
               <br />
               <span
                 style={{
-                  color: "#00e5ff",
-                  textShadow: "0 0 20px rgba(0,229,255,0.4)",
+                  color: '#00e5ff',
+                  textShadow: '0 0 20px rgba(0,229,255,0.4)',
                 }}
               >
                 one place.
@@ -266,10 +257,10 @@ export default function LoginPage() {
             </h2>
             <p
               className="max-w-xs text-sm leading-relaxed"
-              style={{ color: "rgba(255,255,255,0.45)" }}
+              style={{ color: 'rgba(255,255,255,0.45)' }}
             >
-              Projects, people, leads, finance and GitHub — all in one hub built
-              exclusively for the Gekko Digital team.
+              Projects, people, leads, finance and GitHub — all in one hub built exclusively for the
+              Gekko Digital team.
             </p>
           </div>
 
@@ -277,38 +268,33 @@ export default function LoginPage() {
           <div
             className="rounded-2xl p-5"
             style={{
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(0,229,255,0.12)",
-              boxShadow: "0 0 30px rgba(0,229,255,0.05)",
-              backdropFilter: "blur(12px)",
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(0,229,255,0.12)',
+              boxShadow: '0 0 30px rgba(0,229,255,0.05)',
+              backdropFilter: 'blur(12px)',
             }}
           >
             <div className="mb-3 flex items-center gap-2">
               <div
                 className="h-px w-8"
                 style={{
-                  background: "linear-gradient(90deg, #00e5ff, transparent)",
+                  background: 'linear-gradient(90deg, #00e5ff, transparent)',
                 }}
               />
               <span
                 className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: "rgba(0,229,255,0.6)" }}
+                style={{ color: 'rgba(0,229,255,0.6)' }}
               >
                 Gekko Digital
               </span>
             </div>
-            <p className="text-sm font-semibold text-white">
-              A Gekko Group Company
-            </p>
-            <p
-              className="mt-1 text-xs"
-              style={{ color: "rgba(255,255,255,0.35)" }}
-            >
+            <p className="text-sm font-semibold text-white">A Gekko Group Company</p>
+            <p className="mt-1 text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
               Secure · Google SSO · Internal use only
             </p>
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }

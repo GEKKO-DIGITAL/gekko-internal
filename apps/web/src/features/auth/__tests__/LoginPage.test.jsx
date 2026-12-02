@@ -15,12 +15,12 @@ beforeEach(() => vi.clearAllMocks())
 describe('LoginPage', () => {
   it('renders sign-in button', () => {
     render(<LoginPage />)
-    expect(screen.getByText('Sign in with Google')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument()
   })
 
-  it('renders Gekko Internal heading', () => {
+  it('renders the welcome heading', () => {
     render(<LoginPage />)
-    expect(screen.getByText('Gekko Internal')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back, Gekko.' })).toBeInTheDocument()
   })
 
   it('shows loading state while signing in', async () => {
@@ -28,29 +28,42 @@ describe('LoginPage', () => {
     mockLogin.mockReturnValue(new Promise(() => {}))
 
     render(<LoginPage />)
-    fireEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
 
     await waitFor(() => {
-      expect(screen.getByText('Signing in…')).toBeInTheDocument()
+      expect(screen.getByText('Signing you in…')).toBeInTheDocument()
     })
   })
 
   it('shows error message on login failure', async () => {
-    mockLogin.mockRejectedValue(new Error('auth/popup-closed-by-user'))
+    mockLogin.mockRejectedValue(new Error('Network error'))
 
     render(<LoginPage />)
-    fireEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
 
     await waitFor(() => {
-      expect(screen.getByText(/auth\/popup-closed-by-user/i)).toBeInTheDocument()
+      expect(screen.getByText('Network error')).toBeInTheDocument()
     })
+  })
+
+  it('shows no error when the user closes the popup', async () => {
+    mockLogin.mockRejectedValue(
+      Object.assign(new Error('closed'), { code: 'auth/popup-closed-by-user' })
+    )
+
+    render(<LoginPage />)
+    const btn = screen.getByRole('button', { name: /continue with google/i })
+    fireEvent.click(btn)
+
+    await waitFor(() => expect(btn).not.toBeDisabled())
+    expect(screen.queryByText('closed')).not.toBeInTheDocument()
   })
 
   it('button is disabled while loading', async () => {
     mockLogin.mockReturnValue(new Promise(() => {}))
 
     render(<LoginPage />)
-    const btn = screen.getByRole('button', { name: /sign in/i })
+    const btn = screen.getByRole('button', { name: /continue with google/i })
     fireEvent.click(btn)
 
     await waitFor(() => {
