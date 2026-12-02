@@ -23,8 +23,9 @@
 .story-step {
   display: flex;
   align-items: center;
-  /* Tall on purpose: the "before" half needs room so it is not scrolled past. */
-  min-height: calc(120vh / var(--z, 1));
+  /* Tall enough that the "before" and "after" halves each get a comfortable
+     stretch of scrolling. The text is pinned beside the stage (see below). */
+  min-height: calc(80vh / var(--z, 1));
 }
 
 .story-step-inner {
@@ -974,7 +975,7 @@
 
   .story-step {
     align-items: flex-start;
-    min-height: 95vh;
+    min-height: 75vh;
     padding-top: 24px;
   }
 
