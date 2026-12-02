@@ -1,0 +1,1443 @@
+/* =========================================================
+   Capabilities: explorer + linked tech spectrum
+   The stage reuses .story-stage / .story-canvas / .sx from
+   shift-story.css (560 x 440 canvas, scaled to fit).
+   Scene classes are prefixed cx- to avoid collisions.
+   ========================================================= */
+
+/* ---------- Explorer layout ---------- */
+.cap {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 44px;
+}
+
+.cap-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-self: start;
+  min-width: 0;
+}
+
+.cap-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* First in the DOM so it is reached first, but shown below the tabs. */
+.cap-auto {
+  order: 2;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-left: 16px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.cap-auto:hover {
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
+.cap-auto:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Progress line on the active tab: it doubles as the auto-play timer. */
+.cap-tab-track {
+  position: absolute;
+  right: 16px;
+  bottom: 7px;
+  left: 44px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.cap-tab-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: cap-progress var(--dwell, 5.472s) linear forwards;
+  animation-play-state: paused;
+}
+
+.cap[data-running="true"] .cap-tab-fill {
+  animation-play-state: running;
+}
+
+@keyframes cap-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cap-tab {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cap-tab:hover {
+  color: var(--text-2);
+}
+
+.cap-tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.cap-tab[aria-selected="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--specular);
+  color: var(--text);
+}
+
+.cap-tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: -1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+
+.cap-tab-num {
+  padding-top: 3px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.cap-tab-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.cap-t-short {
+  display: none;
+}
+
+.cap-panel {
+  min-width: 0;
+}
+
+/* The stage has no HUD here, so centre the canvas in its frame. */
+.cap-panel .story-canvas {
+  top: 18px;
+}
+
+.cap-detail {
+  min-height: 230px;
+  margin-top: 22px;
+}
+
+.cap-detail-title {
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.cap-detail-text {
+  margin-top: 8px;
+  max-width: 640px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.cap-detail .card-tags {
+  margin-top: 0;
+}
+
+.cap-uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.cap-uses ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.cap-uses li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.cap-uses svg {
+  color: var(--text);
+}
+
+/* ---------- Tech spectrum ---------- */
+.spectrum {
+  margin-top: 36px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.spectrum-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.spectrum-desc {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.spectrum-for {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 150px;
+}
+
+.spectrum-for strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.spectrum-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 32px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.spectrum-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spectrum-layer {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.spectrum-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-alt);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  color: var(--text-3);
+  transition: color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    translate 0.3s ease;
+}
+
+.tech svg {
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.tech[data-on="true"] {
+  border-color: var(--text-3);
+  background: var(--surface-elevated);
+  box-shadow: var(--specular);
+  color: var(--text);
+  translate: 0 -1px;
+}
+
+.tech[data-on="true"] svg {
+  opacity: 1;
+}
+
+.spectrum-note {
+  margin-top: 22px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+/* ---------- Shared scene pieces ---------- */
+.cx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.cx-chip-dim {
+  color: var(--text-3);
+}
+
+.cx-wires {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 560px;
+  height: 440px;
+  overflow: visible;
+}
+
+.cx-wires line {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+/* Travelling data packets, shared by the integrations and IoT demos. */
+.cx-bit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand);
+  offset-path: var(--path);
+  offset-rotate: 0deg;
+  opacity: 0;
+}
+
+/* ---------- Demo 1: ops board ---------- */
+.cx-frame {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  width: 500px;
+  height: 380px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular), 0 22px 44px -16px rgba(0, 0, 0, 0.5);
+}
+
+.cx-frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  background: var(--surface-elevated);
+}
+
+.cx-frame-bar strong {
+  margin-right: auto;
+  font-size: 13px;
+}
+
+.cx-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 14px 16px;
+}
+
+.cx-col-head {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.cx-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 54px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-alt);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.cx-card-ghost {
+  border: 1.5px dashed var(--border-strong);
+  background: transparent;
+}
+
+.cx-card-live {
+  position: absolute;
+  top: 50px;
+  left: 16px;
+  z-index: 2;
+  width: calc((100% - 50px) / 3);
+  margin: 0;
+  border-color: var(--text-3);
+  background: var(--surface-elevated);
+  box-shadow: var(--specular), 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+}
+
+.cx-toast {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+}
+
+.sx[data-on="true"] .cx-move {
+  animation: cx-move 5.472s ease-in-out infinite;
+}
+
+.sx[data-on="true"] .cx-toast {
+  animation: cx-toast 5.472s ease-in-out infinite;
+}
+
+/* ---------- Demo 2: AI pipeline ---------- */
+.cx-flow-line {
+  position: absolute;
+  top: 120px;
+  left: 70px;
+  width: 420px;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.cx-node {
+  position: absolute;
+  top: 88px;
+  left: calc(var(--nx) - 56px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 112px;
+  height: 64px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.cx-packet {
+  position: absolute;
+  top: 44px;
+  left: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 104px;
+  height: 26px;
+  border: 1px solid var(--text-3);
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--text);
+}
+
+.cx-human {
+  position: absolute;
+  top: 162px;
+  left: 350px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px dashed var(--text-3);
+  border-radius: 7px;
+  translate: -50% 0;
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.cx-log {
+  position: absolute;
+  top: 222px;
+  right: 30px;
+  left: 30px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.cx-log-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cx-log li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.cx-log li:last-child {
+  border-bottom: 0;
+}
+
+.sx[data-on="true"] .cx-node {
+  animation: cx-lit 4.864s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 1.216s);
+}
+
+.sx[data-on="true"] .cx-packet {
+  animation: cx-packet 4.864s ease-in-out infinite;
+}
+
+.sx[data-on="true"] .cx-log li {
+  opacity: 0;
+  animation-duration: 4.864s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.sx[data-on="true"] .cx-log li:nth-child(1) {
+  animation-name: cx-l0;
+}
+.sx[data-on="true"] .cx-log li:nth-child(2) {
+  animation-name: cx-l1;
+}
+.sx[data-on="true"] .cx-log li:nth-child(3) {
+  animation-name: cx-l2;
+}
+.sx[data-on="true"] .cx-log li:nth-child(4) {
+  animation-name: cx-l3;
+}
+
+/* ---------- Demo 3: apps on every screen ---------- */
+.cx-device {
+  position: absolute;
+  top: 28px;
+  left: calc(20px + var(--i) * 180px);
+  width: 160px;
+}
+
+.cx-device-2 {
+  left: 405px;
+  width: 110px;
+}
+
+.cx-device::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 46px;
+  margin-left: -1px;
+  background: var(--border-strong);
+}
+
+.cx-device-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.cx-device-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 230px;
+  padding: 12px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.cx-device-2 .cx-device-body {
+  padding-top: 18px;
+  border-radius: 20px;
+}
+
+.cx-device-bar {
+  width: 40%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border-strong);
+}
+
+.cx-line {
+  height: 14px;
+  border-radius: 5px;
+  background: var(--surface-elevated);
+}
+
+.cx-line-short {
+  width: 68%;
+}
+
+.cx-row-hl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-alt);
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--text-2);
+}
+
+.cx-row-hl svg {
+  flex-shrink: 0;
+}
+
+.cx-sync-line {
+  position: absolute;
+  top: 330px;
+  left: 100px;
+  width: 360px;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.cx-sync-line::before,
+.cx-sync-line::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--text-3);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.cx-sync-line::before {
+  left: -5px;
+}
+
+.cx-sync-line::after {
+  right: -5px;
+}
+
+.cx-sync-dot {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0;
+}
+
+.cx-sync-title {
+  position: absolute;
+  top: 352px;
+  right: 0;
+  left: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.cx-sync-note {
+  position: absolute;
+  top: 392px;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.sx[data-on="true"] .cx-row-hl {
+  animation: cx-hl 2.432s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.182s);
+}
+
+.sx[data-on="true"] .cx-sync-dot {
+  animation: cx-sync 2.432s linear infinite;
+}
+
+/* ---------- Demo 4: integrations ---------- */
+.cx-system {
+  position: absolute;
+  left: 30px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 124px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.cx-api-hub {
+  position: absolute;
+  top: 152px;
+  left: 248px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  box-shadow: 0 0 0 10px var(--accent-soft), 0 0 0 1px var(--border-strong);
+  color: var(--btn-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cx-dash {
+  position: absolute;
+  top: 156px;
+  left: 420px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 110px;
+  height: 96px;
+  border: 1px solid var(--text-3);
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  box-shadow: var(--specular);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cx-metric {
+  position: absolute;
+  top: 384px;
+  left: 30px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.cx-metric strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sx[data-on="true"] .cx-bit {
+  animation: cx-travel var(--t, 1.824s) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* ---------- Demo 5: cloud ---------- */
+.cx-stage-line {
+  position: absolute;
+  top: 56px;
+  left: 85px;
+  width: 390px;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.cx-stage {
+  position: absolute;
+  top: 34px;
+  left: var(--sx);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 110px;
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.cx-panel {
+  position: absolute;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  height: 200px;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.cx-panel-scale {
+  left: 30px;
+}
+
+.cx-panel-up {
+  left: 290px;
+}
+
+.cx-panel strong {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.cx-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 92px;
+  margin-top: auto;
+}
+
+.cx-bars span {
+  flex: 1;
+  height: 100%;
+  border-radius: 5px 5px 0 0;
+  background: var(--brand);
+  transform-origin: 50% 100%;
+}
+
+.cx-ticks {
+  display: flex;
+  gap: 3px;
+  height: 44px;
+  margin-top: auto;
+}
+
+.cx-ticks span {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--brand);
+}
+
+.cx-ticks .is-dim {
+  opacity: 0.25;
+}
+
+.cx-backup {
+  position: absolute;
+  top: 338px;
+  right: 30px;
+  left: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.cx-backup svg:last-child {
+  margin-left: auto;
+  color: var(--text);
+}
+
+.sx[data-on="true"] .cx-stage {
+  animation: cx-lit 4.864s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 1.216s);
+}
+
+.sx[data-on="true"] .cx-bars span {
+  animation: cx-bar 5.472s ease-in-out infinite both;
+  animation-delay: calc(var(--i) * 0.274s);
+}
+
+/* ---------- Demo 6: IoT ---------- */
+.cx-iot {
+  position: absolute;
+  top: 60px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 120px;
+  height: 76px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.cx-iot-device {
+  left: 30px;
+}
+
+.cx-iot-gateway {
+  left: 220px;
+}
+
+.cx-iot-cloud {
+  left: 410px;
+}
+
+.cx-scanbeam {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  left: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--brand);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand) 55%, transparent);
+  opacity: 0.8;
+}
+
+.cx-buffer {
+  position: absolute;
+  top: 150px;
+  left: 280px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  translate: -50% 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.cx-chart {
+  position: absolute;
+  top: 200px;
+  right: 30px;
+  left: 30px;
+  height: 210px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+}
+
+.cx-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cx-chart-head strong {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.cx-chart svg {
+  display: block;
+  width: 100%;
+  height: 134px;
+  margin-top: 12px;
+}
+
+.cx-threshold {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.cx-trace {
+  stroke: var(--brand);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cx-threshold-label {
+  position: absolute;
+  top: 60px;
+  right: 18px;
+}
+
+.sx[data-on="true"] .cx-scanbeam {
+  animation: cx-beam 1.338s ease-in-out infinite alternate;
+}
+
+.sx[data-on="true"] .cx-trace {
+  stroke-dasharray: 1;
+  animation: cx-draw 3.648s ease-in-out infinite;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes cx-move {
+  0%,
+  14% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  24%,
+  48% {
+    translate: calc(100% + 9px) 62px;
+  }
+  58%,
+  82% {
+    translate: calc(200% + 18px) 62px;
+  }
+  90% {
+    translate: calc(200% + 18px) 62px;
+    opacity: 1;
+  }
+  95% {
+    translate: calc(200% + 18px) 62px;
+    opacity: 0;
+  }
+  96% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes cx-toast {
+  0%,
+  58% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  64%,
+  86% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes cx-lit {
+  0%,
+  3%,
+  28%,
+  100% {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--text-2);
+    scale: 1;
+  }
+  8%,
+  22% {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+    scale: 1.04;
+  }
+}
+
+@keyframes cx-packet {
+  0%,
+  18% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  25%,
+  43% {
+    translate: 140px 0;
+  }
+  50%,
+  68% {
+    translate: 280px 0;
+  }
+  75%,
+  94% {
+    translate: 420px 0;
+    opacity: 1;
+  }
+  98% {
+    translate: 420px 0;
+    opacity: 0;
+  }
+  99% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes cx-l0 {
+  0%,
+  3% {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes cx-l1 {
+  0%,
+  25% {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  31%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes cx-l2 {
+  0%,
+  47% {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  53%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes cx-l3 {
+  0%,
+  69% {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  75%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes cx-hl {
+  0%,
+  8%,
+  72%,
+  100% {
+    border-color: var(--border-strong);
+    background: var(--bg-alt);
+    color: var(--text-2);
+  }
+  16%,
+  60% {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+  }
+}
+
+@keyframes cx-sync {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 10px);
+    opacity: 0;
+  }
+}
+
+@keyframes cx-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes cx-bar {
+  0%,
+  100% {
+    scale: 1 0.3;
+    opacity: 0.15;
+  }
+  8%,
+  88% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  96% {
+    scale: 1 0.3;
+    opacity: 0.15;
+  }
+}
+
+@keyframes cx-beam {
+  from {
+    top: 8px;
+  }
+  to {
+    top: calc(100% - 10px);
+  }
+}
+
+@keyframes cx-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  60%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* With motion off, show every demo in its finished state instead of blank. */
+@media (prefers-reduced-motion: reduce) {
+  .cx-toast,
+  .cx-log li {
+    opacity: 1;
+  }
+
+  .cx-bit,
+  .cx-sync-dot {
+    opacity: 0;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .cap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 32px;
+  }
+
+  .cap-nav {
+    gap: 10px;
+  }
+
+  .cap-auto {
+    order: 0;
+    margin-left: 0;
+  }
+
+  .cap-tabs {
+    flex-direction: row;
+    gap: 8px;
+    margin: 0 calc(var(--gutter, 24px) * -1);
+    padding: 2px var(--gutter, 24px) 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .cap-tab-track {
+    left: 14px;
+  }
+
+  .cap-tab {
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 10px 14px;
+    border-color: var(--border);
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  .cap-tab[aria-selected="true"]::before {
+    display: none;
+  }
+
+  .cap-t-full {
+    display: none;
+  }
+
+  .cap-t-short {
+    display: inline;
+  }
+
+  .cap-detail {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .spectrum-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spectrum-for {
+    align-items: flex-start;
+  }
+}
