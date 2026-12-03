@@ -72,19 +72,26 @@ export default function ShiftStory() {
     };
   }, []);
 
-  // Fit the fixed-size canvas to the stage width.
+  // Fit the fixed-size canvas to the stage width, and publish the pinned
+  // stage's height so phone layouts can pin the step text just below it.
   useEffect(() => {
     const el = stageRef.current;
-    if (!el) return undefined;
+    const wrap = wrapRef.current;
+    if (!el || !wrap) return undefined;
     const update = () => {
       el.style.setProperty(
         "--sc",
         String(clamp(el.clientWidth / CANVAS_WIDTH, 0.5, 1.2)),
       );
+      wrap.parentElement.style.setProperty(
+        "--stage-h",
+        `${wrap.offsetHeight}px`,
+      );
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    observer.observe(wrap);
     return () => observer.disconnect();
   }, []);
 

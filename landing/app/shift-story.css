@@ -23,8 +23,9 @@
 .story-step {
   display: flex;
   align-items: center;
-  /* Tall on purpose: the "before" half needs room so it is not scrolled past. */
-  min-height: calc(120vh / var(--z, 1));
+  /* Tall enough that the "before" and "after" halves each get a comfortable
+     stretch of scrolling. The text is pinned beside the stage (see below). */
+  min-height: calc(80vh / var(--z, 1));
 }
 
 .story-step-inner {
@@ -32,12 +33,28 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  opacity: 0.32;
+  opacity: 0.5;
   transition: opacity 0.425s ease;
 }
 
 .story-step[data-state="active"] .story-step-inner {
   opacity: 1;
+}
+
+/* Two-column layout: pin each step's text beside the middle of the pinned
+   stage, so the copy and the demo line up instead of the text scrolling past
+   an empty column. The next step's text pushes the previous one up. */
+@media (min-width: 961px) and (min-height: 561px) {
+  .story-step {
+    align-items: flex-start;
+  }
+
+  .story-step-inner {
+    position: sticky;
+    top: calc(
+      max(calc(88px / var(--z, 1)), calc(50vh / var(--z, 1) - 260px)) + 146px
+    );
+  }
 }
 
 .story-step-meta {
@@ -108,7 +125,8 @@
 
 .story-step[data-phase="before"] .story-line-new,
 .story-step[data-phase="after"] .story-line-old {
-  opacity: 0.36;
+  /* Dimmed to show it is not the current state, but kept readable (about 7:1). */
+  opacity: 0.6;
 }
 
 .story-step[data-state="active"][data-phase="after"] .story-line-new {
@@ -236,14 +254,18 @@
   color: var(--text);
   font-size: 12px;
   line-height: 1.4;
-  transition: opacity 0.383s ease,
-    visibility 0s linear 0.383s;
+  /* Leaving scene fades out quickly... */
+  transition: opacity 0.18s ease,
+    visibility 0s linear 0.18s;
 }
 
+/* ...and the next scene only fades in once it is gone, so two scenes never
+   show on top of each other mid-transition. Used by every demo stage. */
 .sx[data-on="true"] {
   visibility: visible;
   opacity: 1;
-  transition-delay: 0s;
+  transition: opacity 0.32s ease 0.18s,
+    visibility 0s linear 0.18s;
 }
 
 /* ---------- Scene 1: paper -> data ---------- */
@@ -953,11 +975,30 @@
 
   .story-step {
     align-items: flex-start;
-    min-height: 95vh;
+    min-height: 75vh;
     padding-top: 24px;
   }
 
   .story-line p {
     font-size: 16px;
+  }
+}
+
+/* Phones and tablets: the stage is pinned at the top (top: 64px), so pin each
+   step's text just below it. Otherwise the text scrolls up behind the stage
+   and the visitor sees the card with an empty area underneath. --stage-h is
+   measured in ShiftStory.js. Sideways phones (short screens) do not pin. */
+@media (max-width: 960px) and (min-height: 561px) {
+  .story-step-inner {
+    position: sticky;
+    top: calc(64px + var(--stage-h, 0px) + 12px);
+  }
+}
+
+@media (max-width: 960px) and (min-height: 561px) {
+  /* Fill the gap between the pinned stage and the top of the screen, so the
+     previous step's text does not show above the stage. */
+  .story-stage-wrap {
+    box-shadow: 0 -64px 0 var(--bg-alt);
   }
 }

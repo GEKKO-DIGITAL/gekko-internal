@@ -81,6 +81,8 @@ export default function CapabilityExplorer() {
   const [cycle, setCycle] = useState(0);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
+  // Phones only: whether the full technology list is unfolded.
+  const [stackOpen, setStackOpen] = useState(false);
 
   const running = inView && !hovered && stopReason === null;
 
@@ -273,32 +275,36 @@ export default function CapabilityExplorer() {
               })}
             </div>
           </div>
-          <div className="cap-detail">
-            <h3 className="cap-detail-title">{current.title}</h3>
-            <p className="cap-detail-text">{current.text}</p>
-            <div className="card-tags">
-              {current.tags.map((tag) => (
-                <span className="chip" key={tag}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="cap-uses">
-              <span className="mono-tag">{explorer.builtWith}</span>
-              <ul>
-                {current.uses.map((tool) => (
-                  <li key={tool}>
-                    <TechLogo tool={tool} />
-                    {tool}
-                  </li>
+          {/* Every capability is in the HTML so search engines can read them
+              all. Only the selected one is shown. */}
+          {items.map((item, i) => (
+            <div className="cap-detail" key={item.scene} hidden={i !== active}>
+              <h3 className="cap-detail-title">{item.title}</h3>
+              <p className="cap-detail-text">{item.text}</p>
+              <div className="card-tags">
+                {item.tags.map((tag) => (
+                  <span className="chip" key={tag}>
+                    {tag}
+                  </span>
                 ))}
-              </ul>
+              </div>
+              <div className="cap-uses">
+                <span className="mono-tag">{explorer.builtWith}</span>
+                <ul>
+                  {item.uses.map((tool) => (
+                    <li key={tool}>
+                      <TechLogo tool={tool} />
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      <div className="spectrum">
+      <div className="spectrum" data-open={stackOpen}>
         <div className="spectrum-head">
           <div>
             <span className="mono-label">{spectrum.label}</span>
@@ -310,7 +316,18 @@ export default function CapabilityExplorer() {
           </p>
         </div>
 
-        <div className="spectrum-grid">
+        <button
+          type="button"
+          className="spectrum-toggle"
+          aria-expanded={stackOpen}
+          aria-controls="spectrum-grid"
+          onClick={() => setStackOpen((open) => !open)}
+        >
+          {stackOpen ? spectrum.hideAll : spectrum.showAll}
+          <span className="spectrum-toggle-icon" aria-hidden="true" />
+        </button>
+
+        <div className="spectrum-grid" id="spectrum-grid">
           {spectrum.layers.map((layer) => (
             <div className="spectrum-row" key={layer.name}>
               <span className="spectrum-layer">{layer.name}</span>

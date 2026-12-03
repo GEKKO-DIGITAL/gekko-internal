@@ -6,10 +6,12 @@ import Process from "@/components/Process";
 import Why from "@/components/Why";
 import Cta from "@/components/Cta";
 import Footer from "@/components/Footer";
+import StructuredData from "@/components/StructuredData";
 
 export default function Home() {
   return (
     <>
+      <StructuredData />
       <Navbar />
       <main>
         <Hero />
