@@ -171,36 +171,40 @@ export default function ProcessJourney() {
           </div>
         </div>
 
-        <div className="pj-detail">
-          <span className="mono-tag">
-            Phase {current.num} / {String(steps.length).padStart(2, "0")}
-          </span>
-          <h3 className="pj-detail-title">{current.title}</h3>
-          <p className="pj-detail-text">{current.text}</p>
+        {/* Every phase is in the HTML so search engines can read them all.
+            Only the selected one is shown. */}
+        {steps.map((step, i) => (
+          <div className="pj-detail" key={step.scene} hidden={i !== active}>
+            <span className="mono-tag">
+              Phase {step.num} / {String(steps.length).padStart(2, "0")}
+            </span>
+            <h3 className="pj-detail-title">{step.title}</h3>
+            <p className="pj-detail-text">{step.text}</p>
 
-          <div className="pj-block">
-            <span className="mono-tag">{journey.whatHappens}</span>
-            <ul className="pj-list">
-              {current.bullets.map((bullet) => (
-                <li key={bullet}>
-                  <Icon name="check" size={14} strokeWidth={2.4} />
-                  {bullet}
-                </li>
-              ))}
-            </ul>
-          </div>
+            <div className="pj-block">
+              <span className="mono-tag">{journey.whatHappens}</span>
+              <ul className="pj-list">
+                {step.bullets.map((bullet) => (
+                  <li key={bullet}>
+                    <Icon name="check" size={14} strokeWidth={2.4} />
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="pj-foot">
-            <div className="pj-foot-item">
-              <span className="mono-tag">{journey.deliverableLabel}</span>
-              <p>{current.deliverable}</p>
-            </div>
-            <div className="pj-foot-item">
-              <span className="mono-tag">{journey.involvesYou}</span>
-              <p>{current.involve}</p>
+            <div className="pj-foot">
+              <div className="pj-foot-item">
+                <span className="mono-tag">{journey.deliverableLabel}</span>
+                <p>{step.deliverable}</p>
+              </div>
+              <div className="pj-foot-item">
+                <span className="mono-tag">{journey.involvesYou}</span>
+                <p>{step.involve}</p>
+              </div>
             </div>
           </div>
-        </div>
+        ))}
       </div>
 
       <div className="pj-timeline">

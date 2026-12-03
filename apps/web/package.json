@@ -48,7 +48,7 @@
   "devDependencies": {
     "@gekko/config": "workspace:*",
     "@mswjs/data": "latest",
-    "@playwright/test": "latest",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "latest",
     "@testing-library/react": "latest",
@@ -57,6 +57,7 @@
     "eslint": "latest",
     "eslint-plugin-react": "latest",
     "eslint-plugin-react-hooks": "latest",
+    "jsdom": "^31.0.1",
     "msw": "latest",
     "postcss": "latest",
     "tailwindcss": "latest",

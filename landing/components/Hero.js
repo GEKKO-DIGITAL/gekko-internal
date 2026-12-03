@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="hero-rings" aria-hidden="true" />
       <div className="container hero-inner">
         <h1 className="hero-title">
-          {hero.titleStart}
+          {hero.titleStart}{" "}
           <em>
             {hero.titleAccent}{" "}
             <span className="hero-brand">

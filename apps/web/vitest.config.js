@@ -5,9 +5,7 @@ import path from 'path'
 export default defineConfig({
   plugins: [react()],
   test: {
-    // No component tests yet. When adding them, add `jsdom` as a devDependency
-    // and set this back to 'jsdom' (Vitest checks for it at startup).
-    environment: 'node',
+    environment: 'jsdom',
     setupFiles: ['./src/vitest.setup.js'],
     globals: true,
     // src/e2e holds Playwright specs (run with `playwright test`), not Vitest tests.

@@ -1441,3 +1441,46 @@
     align-items: flex-start;
   }
 }
+
+/* ---------- Tech spectrum: folded on phones ---------- */
+/* Each capability already lists its own tools, so on phones the full list is
+   folded behind a button to keep the section short. */
+.spectrum-toggle {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .spectrum-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 0 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .spectrum-toggle-icon {
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .spectrum[data-open="true"] .spectrum-toggle-icon {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .spectrum[data-open="false"] .spectrum-grid,
+  .spectrum[data-open="false"] .spectrum-note {
+    display: none;
+  }
+}
