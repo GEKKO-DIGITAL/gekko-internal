@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// Note: process.env.SUPERUSER_UID is already set to 'test-superuser-uid' by vitest.setup.js
-// env.js captures it at import time — using the same value here keeps the test consistent.
 import { authorize } from '../authorize.middleware.js'
+// SUPERUSER_UID comes from src/vitest.setup.js. Assigning process.env here would be
+// too late: ESM imports are hoisted, so env.js has already read the value.
+import { env } from '../../config/env.js'
 
 const next = vi.fn()
 beforeEach(() => vi.clearAllMocks())
@@ -23,8 +24,7 @@ describe('authorize middleware', () => {
   })
 
   it('calls next() for superuser regardless of features', () => {
-    // 'test-superuser-uid' matches the SUPERUSER_UID set in vitest.setup.js
-    const req = { user: { uid: 'test-superuser-uid', features: [] } }
+    const req = { user: { uid: env.SUPERUSER_UID, features: [] } }
     authorize('finance.manage')(req, {}, next)
     expect(next).toHaveBeenCalledWith()
   })
