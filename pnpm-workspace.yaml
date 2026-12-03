@@ -9,3 +9,14 @@ permissions:
   '@tanstack/react-table':
     build: true
     skills: true
+# Security: pin patched versions of nested packages whose parents have not
+# updated yet. Remove an entry once its parent ships the fix itself.
+overrides:
+  # GHSA: command injection on Windows when spawning batch files (via eslint)
+  cross-spawn: ^7.1.0
+  # GHSA-m9gg-hp2v-232j, GHSA-f596-whhp-79r4 (via the firebase web SDK)
+  '@grpc/grpc-js': ^1.13.6
+  # GHSA-j7r2-xppq-m353: memory exhaustion (via firebase realtime database)
+  websocket-driver: ^0.8.2
+  # GHSA-w5hq-g745-h8pq: missing buffer bounds check (via @mswjs/data)
+  '@mswjs/data>uuid': ^11.1.1
