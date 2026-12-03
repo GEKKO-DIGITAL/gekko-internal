@@ -36,6 +36,10 @@ export default function StructuredData() {
       description: site.description,
       slogan: site.tagline,
       email: site.email,
+      parentOrganization: {
+        "@type": "Organization",
+        name: site.parentCompany,
+      },
       address: {
         "@type": "PostalAddress",
         addressLocality: site.address.locality,
@@ -49,7 +53,9 @@ export default function StructuredData() {
         availableLanguage: "English",
       },
       knowsAbout: [...site.surfacesStrip.items, ...technologies],
-      ...(site.profiles.length > 0 ? { sameAs: site.profiles } : {}),
+      ...(site.profiles.length > 0
+        ? { sameAs: site.profiles.map((profile) => profile.href) }
+        : {}),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Software engineering services",
