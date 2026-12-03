@@ -36,6 +36,10 @@ export default function StructuredData() {
       description: site.description,
       slogan: site.tagline,
       email: site.email,
+      parentOrganization: {
+        "@type": "Organization",
+        name: site.parentCompany,
+      },
       address: {
         "@type": "PostalAddress",
         addressLocality: site.address.locality,

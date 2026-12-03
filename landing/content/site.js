@@ -12,9 +12,16 @@ export const site = {
   alternateNames: ["Qbit Kernels", "QbitKernels Software"],
   // Used in structured data for search engines.
   address: { locality: "Chattogram", country: "BD" },
-  // Public profile links (LinkedIn, GitHub, X, Facebook). Add them here and
-  // search engines will connect those profiles to this site.
-  profiles: [],
+  // Public profile links. Search engines use these to connect the profiles
+  // to this site.
+  profiles: [
+    "https://www.linkedin.com/company/qbit-kernels",
+    "https://www.facebook.com/profile.php?id=61597206987700",
+    "https://www.instagram.com/qbitkernels/",
+    "https://www.upwork.com/agencies/2124132179565958277/",
+  ],
+  // The group this company belongs to.
+  parentCompany: "Gekko Group",
   // Production address, used for canonical links, the sitemap and social previews.
   url: "https://qbitkernels.com",
   // Short description for link previews (Slack, LinkedIn, X, WhatsApp).
