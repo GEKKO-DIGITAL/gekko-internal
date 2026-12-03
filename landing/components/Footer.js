@@ -30,6 +30,21 @@ export default function Footer() {
             <a href="#contact">Contact</a>
           </nav>
 
+          <nav className="footer-col" aria-label={footer.profilesTitle}>
+            <span className="footer-title">{footer.profilesTitle}</span>
+            {site.profiles.map((profile) => (
+              <a
+                key={profile.href}
+                href={profile.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {profile.label}
+                <span className="sr-only"> ({footer.newTabHint})</span>
+              </a>
+            ))}
+          </nav>
+
           <div className="footer-col">
             <span className="footer-title">{footer.contactTitle}</span>
             <a href={`mailto:${site.email}`}>{site.email}</a>

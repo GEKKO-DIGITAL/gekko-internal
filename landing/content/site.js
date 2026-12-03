@@ -12,13 +12,22 @@ export const site = {
   alternateNames: ["Qbit Kernels", "QbitKernels Software"],
   // Used in structured data for search engines.
   address: { locality: "Chattogram", country: "BD" },
-  // Public profile links. Search engines use these to connect the profiles
-  // to this site.
+  // Public profiles. Shown in the footer, and given to search engines so they
+  // connect the profiles to this site.
   profiles: [
-    "https://www.linkedin.com/company/qbit-kernels",
-    "https://www.facebook.com/profile.php?id=61597206987700",
-    "https://www.instagram.com/qbitkernels/",
-    "https://www.upwork.com/agencies/2124132179565958277/",
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/company/qbit-kernels",
+    },
+    {
+      label: "Facebook",
+      href: "https://www.facebook.com/profile.php?id=61597206987700",
+    },
+    { label: "Instagram", href: "https://www.instagram.com/qbitkernels/" },
+    {
+      label: "Upwork",
+      href: "https://www.upwork.com/agencies/2124132179565958277/",
+    },
   ],
   // The group this company belongs to.
   parentCompany: "Gekko Group",
@@ -887,6 +896,9 @@ export const site = {
   footer: {
     navTitle: "Explore",
     contactTitle: "Contact",
+    profilesTitle: "Follow",
+    // Read by screen readers after each profile name.
+    newTabHint: "opens in a new tab",
     themeLabel: "Theme",
     wordmark: "QbitKernels",
   },

@@ -53,7 +53,9 @@ export default function StructuredData() {
         availableLanguage: "English",
       },
       knowsAbout: [...site.surfacesStrip.items, ...technologies],
-      ...(site.profiles.length > 0 ? { sameAs: site.profiles } : {}),
+      ...(site.profiles.length > 0
+        ? { sameAs: site.profiles.map((profile) => profile.href) }
+        : {}),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Software engineering services",
