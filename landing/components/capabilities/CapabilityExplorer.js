@@ -275,28 +275,32 @@ export default function CapabilityExplorer() {
               })}
             </div>
           </div>
-          <div className="cap-detail">
-            <h3 className="cap-detail-title">{current.title}</h3>
-            <p className="cap-detail-text">{current.text}</p>
-            <div className="card-tags">
-              {current.tags.map((tag) => (
-                <span className="chip" key={tag}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="cap-uses">
-              <span className="mono-tag">{explorer.builtWith}</span>
-              <ul>
-                {current.uses.map((tool) => (
-                  <li key={tool}>
-                    <TechLogo tool={tool} />
-                    {tool}
-                  </li>
+          {/* Every capability is in the HTML so search engines can read them
+              all. Only the selected one is shown. */}
+          {items.map((item, i) => (
+            <div className="cap-detail" key={item.scene} hidden={i !== active}>
+              <h3 className="cap-detail-title">{item.title}</h3>
+              <p className="cap-detail-text">{item.text}</p>
+              <div className="card-tags">
+                {item.tags.map((tag) => (
+                  <span className="chip" key={tag}>
+                    {tag}
+                  </span>
                 ))}
-              </ul>
+              </div>
+              <div className="cap-uses">
+                <span className="mono-tag">{explorer.builtWith}</span>
+                <ul>
+                  {item.uses.map((tool) => (
+                    <li key={tool}>
+                      <TechLogo tool={tool} />
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 

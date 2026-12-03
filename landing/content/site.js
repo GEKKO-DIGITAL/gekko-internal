@@ -3,9 +3,18 @@
 export const site = {
   name: "QbitKernels",
   tagline: "Engineering automated digital systems across every layer of tech.",
-  title: "QbitKernels — Turn Analog Workflows Into Automated Systems",
+  // Shown as the blue link in search results. Keep it under 60 characters.
+  title: "Custom Software & Workflow Automation | QbitKernels",
+  // Shown under the link in search results. Keep it under 160 characters.
   description:
-    "QbitKernels is a technology-agnostic software firm. We transform slow, manual, analog business workflows into fast, automated, modern digital systems — across web, mobile, cloud, AI, and connected hardware.",
+    "QbitKernels builds custom software that automates manual business workflows: web and mobile apps, AI agents, system integrations, cloud and IoT.",
+  // Other spellings people may search for.
+  alternateNames: ["Qbit Kernels", "QbitKernels Software"],
+  // Used in structured data for search engines.
+  address: { locality: "Chattogram", country: "BD" },
+  // Public profile links (LinkedIn, GitHub, X, Facebook). Add them here and
+  // search engines will connect those profiles to this site.
+  profiles: [],
   // Production address, used for canonical links, the sitemap and social previews.
   url: "https://qbitkernels.com",
   // Short description for link previews (Slack, LinkedIn, X, WhatsApp).

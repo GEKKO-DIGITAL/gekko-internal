@@ -167,24 +167,28 @@ export default function StandardsExplorer() {
               })}
             </div>
           </div>
-          <div className="sd-detail">
-            <h3 className="sd-detail-title">
-              <Icon name={current.icon} size={20} />
-              {current.clause}
-            </h3>
-            <p className="sd-detail-text">{current.detail}</p>
-            <div className="sd-receive">
-              <span className="mono-tag">{explorer.receiveLabel}</span>
-              <ul>
-                {current.receive.map((line) => (
-                  <li key={line}>
-                    <Icon name="check" size={14} strokeWidth={2.4} />
-                    {line}
-                  </li>
-                ))}
-              </ul>
+          {/* Every commitment is in the HTML so search engines can read them
+              all. Only the selected one is shown. */}
+          {commitments.map((item, i) => (
+            <div className="sd-detail" key={item.scene} hidden={i !== active}>
+              <h3 className="sd-detail-title">
+                <Icon name={item.icon} size={20} />
+                {item.clause}
+              </h3>
+              <p className="sd-detail-text">{item.detail}</p>
+              <div className="sd-receive">
+                <span className="mono-tag">{explorer.receiveLabel}</span>
+                <ul>
+                  {item.receive.map((line) => (
+                    <li key={line}>
+                      <Icon name="check" size={14} strokeWidth={2.4} />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>

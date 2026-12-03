@@ -50,12 +50,39 @@ const spaceGrotesk = Space_Grotesk({
 
 // The social preview image comes from app/opengraph-image.js, and Next.js adds
 // it to both the Open Graph and X (Twitter) tags.
+//
+// Site ownership codes for Google Search Console and Bing Webmaster Tools are
+// read from the GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION
+// environment variables at build time. Without them the tags are left out.
+const bingVerification = process.env.BING_SITE_VERIFICATION;
+
 export const metadata = {
   metadataBase: new URL(site.url),
   title: site.title,
   description: site.description,
   applicationName: site.name,
+  creator: site.name,
+  publisher: site.name,
+  category: "technology",
   alternates: { canonical: "/" },
+  // Let Google show long text snippets and the large preview image.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(bingVerification
+      ? { other: { "msvalidate.01": bingVerification } }
+      : {}),
+  },
   openGraph: {
     type: "website",
     url: "/",
