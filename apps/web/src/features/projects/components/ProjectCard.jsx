@@ -1,13 +1,13 @@
-"use client";
+'use client'
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useDraggable } from "@dnd-kit/core";
-import { Check, GripVertical, MoreHorizontal } from "lucide-react";
-import { PROJECT_STATUSES, SDLC_STAGES } from "@gekko/constants";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useDraggable } from '@dnd-kit/core'
+import { Check, GripVertical, MoreHorizontal } from 'lucide-react'
+import { PROJECT_STATUSES, SDLC_STAGES } from '@gekko/constants'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,8 +15,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
 import {
   PROJECT_STATUS_META,
   SDLC_STAGE_META,
@@ -24,7 +24,7 @@ import {
   getInitials,
   getTrelloProgress,
   isDeadlineOverdue,
-} from "../utils/project-helpers";
+} from '../utils/project-helpers'
 
 /**
  * Minimal, clean Kanban project card (shared between board card and DragOverlay).
@@ -50,24 +50,22 @@ export function ProjectCardContent({
   dragAttributes,
   dragListeners,
 }) {
-  const router = useRouter();
-  const statusMeta =
-    PROJECT_STATUS_META[project.status] ?? PROJECT_STATUS_META.active;
-  const stageMeta =
-    SDLC_STAGE_META[project.sdlcStage] ?? SDLC_STAGE_META.requirement;
+  const router = useRouter()
+  const statusMeta = PROJECT_STATUS_META[project.status] ?? PROJECT_STATUS_META.active
+  const stageMeta = SDLC_STAGE_META[project.sdlcStage] ?? SDLC_STAGE_META.requirement
   const { done, total, percentage } = getTrelloProgress(
     project.trelloCardsDone,
-    project.trelloCardTotal,
-  );
-  const overdue = isDeadlineOverdue(project.deadline, project.status);
-  const members = project.memberSnapshots ?? [];
-  const visibleMembers = members.slice(0, 3);
-  const extraCount = Math.max(0, members.length - visibleMembers.length);
+    project.trelloCardTotal
+  )
+  const overdue = isDeadlineOverdue(project.deadline, project.status)
+  const members = project.memberSnapshots ?? []
+  const visibleMembers = members.slice(0, 3)
+  const extraCount = Math.max(0, members.length - visibleMembers.length)
 
   function handleCardClick(e) {
-    if (isOverlay) return;
-    if (e.target.closest('a, button, [role="menuitem"]')) return;
-    router.push(`/projects/${project.id}`);
+    if (isOverlay) return
+    if (e.target.closest('a, button, [role="menuitem"]')) return
+    router.push(`/projects/${project.id}`)
   }
 
   return (
@@ -75,10 +73,10 @@ export function ProjectCardContent({
       data-testid={`project-card-${project.id}`}
       onClick={handleCardClick}
       className={cn(
-        "group rounded-xl border border-border/60 bg-card p-3.5 text-card-foreground transition-all",
-        !isOverlay && "cursor-pointer hover:border-border hover:shadow-sm",
-        isDragging && "opacity-40",
-        isOverlay && "shadow-lg ring-1 ring-primary/25",
+        'group rounded-xl border border-border/60 bg-card p-3.5 text-card-foreground transition-all',
+        !isOverlay && 'cursor-pointer hover:border-border hover:shadow-sm',
+        isDragging && 'opacity-40',
+        isOverlay && 'shadow-lg ring-1 ring-primary/25'
       )}
     >
       {/* Header: title + client + subtle hover actions */}
@@ -91,9 +89,7 @@ export function ProjectCardContent({
             {project.name}
           </Link>
           {project.clientName && (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {project.clientName}
-            </p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">{project.clientName}</p>
           )}
         </div>
 
@@ -131,27 +127,20 @@ export function ProjectCardContent({
                         Move SDLC Stage
                       </DropdownMenuLabel>
                       {SDLC_STAGES.map((stage) => {
-                        const meta = SDLC_STAGE_META[stage];
-                        const active = project.sdlcStage === stage;
+                        const meta = SDLC_STAGE_META[stage]
+                        const active = project.sdlcStage === stage
                         return (
                           <DropdownMenuItem
                             key={stage}
                             onSelect={() => {
-                              if (!active) onSelectStage(project.id, stage);
+                              if (!active) onSelectStage(project.id, stage)
                             }}
                           >
-                            <span
-                              className={cn(
-                                "h-2 w-2 rounded-full",
-                                meta.dotClass,
-                              )}
-                            />
+                            <span className={cn('h-2 w-2 rounded-full', meta.dotClass)} />
                             <span className="flex-1">{meta.label}</span>
-                            {active && (
-                              <Check className="h-3.5 w-3.5 text-primary" />
-                            )}
+                            {active && <Check className="h-3.5 w-3.5 text-primary" />}
                           </DropdownMenuItem>
-                        );
+                        )
                       })}
                     </>
                   )}
@@ -164,21 +153,19 @@ export function ProjectCardContent({
                         Change Status
                       </DropdownMenuLabel>
                       {PROJECT_STATUSES.map((status) => {
-                        const meta = PROJECT_STATUS_META[status];
-                        const active = project.status === status;
+                        const meta = PROJECT_STATUS_META[status]
+                        const active = project.status === status
                         return (
                           <DropdownMenuItem
                             key={status}
                             onSelect={() => {
-                              if (!active) onSelectStatus(project.id, status);
+                              if (!active) onSelectStatus(project.id, status)
                             }}
                           >
                             <span className="flex-1">{meta.label}</span>
-                            {active && (
-                              <Check className="h-3.5 w-3.5 text-primary" />
-                            )}
+                            {active && <Check className="h-3.5 w-3.5 text-primary" />}
                           </DropdownMenuItem>
-                        );
+                        )
                       })}
                     </>
                   )}
@@ -194,20 +181,14 @@ export function ProjectCardContent({
         <Badge
           variant="outline"
           data-testid={`project-status-${project.id}`}
-          className={cn(
-            "px-2 py-0.5 text-[11px] font-medium",
-            statusMeta.className,
-          )}
+          className={cn('px-2 py-0.5 text-[11px] font-medium', statusMeta.className)}
         >
           {statusMeta.label}
         </Badge>
         <Badge
           variant="outline"
           data-testid={`project-stage-${project.id}`}
-          className={cn(
-            "px-2 py-0.5 text-[11px] font-medium",
-            stageMeta.badgeClass,
-          )}
+          className={cn('px-2 py-0.5 text-[11px] font-medium', stageMeta.badgeClass)}
         >
           {stageMeta.label}
         </Badge>
@@ -228,14 +209,9 @@ export function ProjectCardContent({
 
       {/* Minimal footer: tiny avatars + clean date */}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <div
-          className="flex items-center -space-x-1.5"
-          aria-label="Assigned members"
-        >
+        <div className="flex items-center -space-x-1.5" aria-label="Assigned members">
           {visibleMembers.length === 0 ? (
-            <span className="text-[11px] text-muted-foreground/80">
-              Unassigned
-            </span>
+            <span className="text-[11px] text-muted-foreground/80">Unassigned</span>
           ) : (
             <>
               {visibleMembers.map((member) => (
@@ -244,9 +220,7 @@ export function ProjectCardContent({
                   title={member.name}
                   className="h-5 w-5 border border-card text-[9px]"
                 >
-                  {member.photoUrl && (
-                    <AvatarImage src={member.photoUrl} alt={member.name} />
-                  )}
+                  {member.photoUrl && <AvatarImage src={member.photoUrl} alt={member.name} />}
                   <AvatarFallback className="text-[9px] font-medium">
                     {getInitials(member.name)}
                   </AvatarFallback>
@@ -264,10 +238,8 @@ export function ProjectCardContent({
         {project.deadline && (
           <span
             className={cn(
-              "shrink-0 text-[11px]",
-              overdue
-                ? "font-medium text-rose-600 dark:text-rose-400"
-                : "text-muted-foreground",
+              'shrink-0 text-[11px]',
+              overdue ? 'font-medium text-rose-600 dark:text-rose-400' : 'text-muted-foreground'
             )}
           >
             {formatProjectDate(project.deadline)}
@@ -275,7 +247,7 @@ export function ProjectCardContent({
         )}
       </div>
     </article>
-  );
+  )
 }
 
 /**
@@ -287,17 +259,12 @@ export function ProjectCardContent({
  *   onSelectStatus?: (projectId: string, status: string) => void,
  * }} props
  */
-export function ProjectCard({
-  project,
-  canEdit = false,
-  onSelectStage,
-  onSelectStatus,
-}) {
+export function ProjectCard({ project, canEdit = false, onSelectStage, onSelectStatus }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: project.id,
     disabled: !canEdit,
     data: { project },
-  });
+  })
 
   return (
     <div ref={setNodeRef}>
@@ -311,5 +278,5 @@ export function ProjectCard({
         dragListeners={listeners}
       />
     </div>
-  );
+  )
 }

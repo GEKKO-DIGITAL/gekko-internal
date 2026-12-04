@@ -8,7 +8,7 @@ import { db } from '../../config/firebase.js'
 export async function getStats() {
   const now = new Date()
   const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
-  const monthEnd   = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-31`
+  const monthEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-31`
 
   const [
     activeProjectsSnap,
@@ -24,13 +24,23 @@ export async function getStats() {
     db.collection('leads').where('status', 'not-in', ['won', 'lost']).get(),
     db.collection('clients').where('status', '==', 'active').get(),
     db.collection('employees').where('status', '==', 'pending').get(),
-    db.collection('finance').doc('income').collection('items')
-      .where('date', '>=', monthStart).where('date', '<=', monthEnd).get(),
-    db.collection('finance').doc('expenses').collection('items')
-      .where('date', '>=', monthStart).where('date', '<=', monthEnd).get(),
+    db
+      .collection('finance')
+      .doc('income')
+      .collection('items')
+      .where('date', '>=', monthStart)
+      .where('date', '<=', monthEnd)
+      .get(),
+    db
+      .collection('finance')
+      .doc('expenses')
+      .collection('items')
+      .where('date', '>=', monthStart)
+      .where('date', '<=', monthEnd)
+      .get(),
   ])
 
-  const totalIncome   = incomeSnap.docs.reduce((s, d) => s + (d.data().amount ?? 0), 0)
+  const totalIncome = incomeSnap.docs.reduce((s, d) => s + (d.data().amount ?? 0), 0)
   const totalExpenses = expensesSnap.docs.reduce((s, d) => s + (d.data().amount ?? 0), 0)
 
   // SDLC stage breakdown
@@ -41,16 +51,16 @@ export async function getStats() {
   })
 
   return {
-    activeProjects:   activeProjectsSnap.size,
-    activeEmployees:  activeEmployeesSnap.size,
-    openLeads:        openLeadsSnap.size,
-    totalClients:     totalClientsSnap.size,
+    activeProjects: activeProjectsSnap.size,
+    activeEmployees: activeEmployeesSnap.size,
+    openLeads: openLeadsSnap.size,
+    totalClients: totalClientsSnap.size,
     pendingApprovals: pendingProfilesSnap.size,
     stageBreakdown,
     currentMonth: {
-      income:   totalIncome,
+      income: totalIncome,
       expenses: totalExpenses,
-      net:      totalIncome - totalExpenses,
+      net: totalIncome - totalExpenses,
     },
   }
 }

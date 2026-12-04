@@ -28,19 +28,19 @@ pnpm lint
 
 ## Apps
 
-| App | Description | Port |
-| --- | --- | --- |
+| App        | Description      | Port |
+| ---------- | ---------------- | ---- |
 | `apps/web` | Next.js frontend | 3000 |
-| `apps/api` | Express backend | 4000 |
+| `apps/api` | Express backend  | 4000 |
 
 ## Packages
 
-| Package | Description |
-| --- | --- |
-| `packages/schemas` | Shared Zod validation schemas |
-| `packages/constants` | Feature keys, status enums |
-| `packages/ui` | shadcn/ui primitives |
-| `packages/config` | Shared ESLint, Prettier, Tailwind config |
+| Package              | Description                              |
+| -------------------- | ---------------------------------------- |
+| `packages/schemas`   | Shared Zod validation schemas            |
+| `packages/constants` | Feature keys, status enums               |
+| `packages/ui`        | shadcn/ui primitives                     |
+| `packages/config`    | Shared ESLint, Prettier, Tailwind config |
 
 ## Docs
 

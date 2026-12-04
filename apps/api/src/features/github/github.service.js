@@ -41,7 +41,8 @@ export async function handlePushEvent(payload) {
     if (!username) continue
 
     // Check if employee exists with this handle
-    const empSnap = await db.collection('employees')
+    const empSnap = await db
+      .collection('employees')
       .where('githubHandle', '==', username)
       .limit(1)
       .get()
@@ -49,10 +50,14 @@ export async function handlePushEvent(payload) {
     if (empSnap.empty) continue
 
     const activityRef = db.collection('githubActivity').doc(username)
-    batch.set(activityRef, {
-      handle: username,
-      commits: FieldValue.increment(1),
-    }, { merge: true })
+    batch.set(
+      activityRef,
+      {
+        handle: username,
+        commits: FieldValue.increment(1),
+      },
+      { merge: true }
+    )
   }
 
   batch.set(deliveryRef, { processedAt: FieldValue.serverTimestamp() })

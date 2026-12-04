@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api-client";
+import { apiClient } from '@/lib/api-client'
 
 /**
  * List employees with optional status/department filters.
@@ -6,8 +6,8 @@ import { apiClient } from "@/lib/api-client";
  * @returns {Promise<object[]>}
  */
 export async function listEmployees(params = {}) {
-  const { data } = await apiClient.get("/api/employees", { params });
-  return data.data ?? [];
+  const { data } = await apiClient.get('/api/employees', { params })
+  return data.data ?? []
 }
 
 /**
@@ -16,8 +16,8 @@ export async function listEmployees(params = {}) {
  * @returns {Promise<object>}
  */
 export async function getEmployee(uid) {
-  const { data } = await apiClient.get(`/api/employees/${uid}`);
-  return data.data;
+  const { data } = await apiClient.get(`/api/employees/${uid}`)
+  return data.data
 }
 
 /**
@@ -26,8 +26,8 @@ export async function getEmployee(uid) {
  * @returns {Promise<object>}
  */
 export async function createEmployee(payload) {
-  const { data } = await apiClient.post("/api/employees", payload);
-  return data.data;
+  const { data } = await apiClient.post('/api/employees', payload)
+  return data.data
 }
 
 /**
@@ -37,8 +37,8 @@ export async function createEmployee(payload) {
  * @returns {Promise<object>}
  */
 export async function updateEmployee(uid, payload) {
-  const { data } = await apiClient.patch(`/api/employees/${uid}`, payload);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}`, payload)
+  return data.data
 }
 
 /**
@@ -47,8 +47,8 @@ export async function updateEmployee(uid, payload) {
  * @returns {Promise<object>}
  */
 export async function approveEmployee(uid) {
-  const { data } = await apiClient.patch(`/api/employees/${uid}/approve`);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/approve`)
+  return data.data
 }
 
 /**
@@ -57,8 +57,8 @@ export async function approveEmployee(uid) {
  * @returns {Promise<object>}
  */
 export async function deactivateEmployee(uid) {
-  const { data } = await apiClient.patch(`/api/employees/${uid}/deactivate`);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/deactivate`)
+  return data.data
 }
 
 /**
@@ -67,8 +67,8 @@ export async function deactivateEmployee(uid) {
  * @returns {Promise<object>}
  */
 export async function reactivateEmployee(uid) {
-  const { data } = await apiClient.patch(`/api/employees/${uid}/reactivate`);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/reactivate`)
+  return data.data
 }
 
 /**
@@ -78,11 +78,8 @@ export async function reactivateEmployee(uid) {
  * @returns {Promise<object>}
  */
 export async function toggleOnboardingItem(uid, payload) {
-  const { data } = await apiClient.patch(
-    `/api/employees/${uid}/onboarding`,
-    payload,
-  );
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/onboarding`, payload)
+  return data.data
 }
 
 /**
@@ -91,8 +88,8 @@ export async function toggleOnboardingItem(uid, payload) {
  * @returns {Promise<object[]>}
  */
 export async function listLeaveRequests(uid) {
-  const { data } = await apiClient.get(`/api/employees/${uid}/leave`);
-  return data.data ?? [];
+  const { data } = await apiClient.get(`/api/employees/${uid}/leave`)
+  return data.data ?? []
 }
 
 /**
@@ -102,8 +99,8 @@ export async function listLeaveRequests(uid) {
  * @returns {Promise<object>}
  */
 export async function applyLeave(uid, payload) {
-  const { data } = await apiClient.post(`/api/employees/${uid}/leave`, payload);
-  return data.data;
+  const { data } = await apiClient.post(`/api/employees/${uid}/leave`, payload)
+  return data.data
 }
 
 /**
@@ -113,10 +110,8 @@ export async function applyLeave(uid, payload) {
  * @returns {Promise<object>}
  */
 export async function approveLeave(uid, leaveId) {
-  const { data } = await apiClient.patch(
-    `/api/employees/${uid}/leave/${leaveId}/approve`,
-  );
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/leave/${leaveId}/approve`)
+  return data.data
 }
 
 /**
@@ -126,10 +121,8 @@ export async function approveLeave(uid, leaveId) {
  * @returns {Promise<object>}
  */
 export async function rejectLeave(uid, leaveId) {
-  const { data } = await apiClient.patch(
-    `/api/employees/${uid}/leave/${leaveId}/reject`,
-  );
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/leave/${leaveId}/reject`)
+  return data.data
 }
 
 /**
@@ -139,10 +132,8 @@ export async function rejectLeave(uid, leaveId) {
  * @returns {Promise<object>}
  */
 export async function cancelLeave(uid, leaveId) {
-  const { data } = await apiClient.patch(
-    `/api/employees/${uid}/leave/${leaveId}/cancel`,
-  );
-  return data.data;
+  const { data } = await apiClient.patch(`/api/employees/${uid}/leave/${leaveId}/cancel`)
+  return data.data
 }
 
 /**
@@ -152,9 +143,9 @@ export async function cancelLeave(uid, leaveId) {
  * @returns {Promise<{ uid: string, features: string[] }>}
  */
 export async function updateEmployeeFeatures(uid, features) {
-  const { data } = await apiClient.patch("/api/auth/features", {
+  const { data } = await apiClient.patch('/api/auth/features', {
     uid,
     features,
-  });
-  return data.data;
+  })
+  return data.data
 }

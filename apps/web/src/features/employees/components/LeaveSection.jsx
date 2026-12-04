@@ -1,14 +1,14 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Check, CheckCircle2, Clock, X, Ban } from "lucide-react";
-import { FEATURES } from "@gekko/constants";
-import { LeaveRequestSchema } from "@gekko/schemas";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { CalendarDays, Check, CheckCircle2, Clock, X, Ban } from 'lucide-react'
+import { FEATURES } from '@gekko/constants'
+import { LeaveRequestSchema } from '@gekko/schemas'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import {
   Dialog,
   DialogContent,
@@ -16,17 +16,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/stores/auth.store";
-import { useFeature } from "../hooks/useFeature";
-import { useEmployeeLeaves } from "../hooks/useEmployeeLeaves";
+} from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth.store'
+import { useFeature } from '../hooks/useFeature'
+import { useEmployeeLeaves } from '../hooks/useEmployeeLeaves'
 import {
   useApplyLeave,
   useApproveLeave,
   useCancelLeave,
   useRejectLeave,
-} from "../hooks/useEmployeeMutations";
+} from '../hooks/useEmployeeMutations'
 import {
   APPROVAL_THRESHOLD,
   LEAVE_STATUS_META,
@@ -35,7 +35,7 @@ import {
   getMinLeaveDateInputValue,
   isValidLeaveStartDate,
   parseLocalOrIsoDate,
-} from "../utils/employee-helpers";
+} from '../utils/employee-helpers'
 
 /**
  * Compute inclusive calendar day count for a leave request.
@@ -44,15 +44,11 @@ import {
  * @returns {number|null}
  */
 function getLeaveDays(startDate, endDate) {
-  const s = parseLocalOrIsoDate(
-    typeof startDate === "string" ? startDate : undefined,
-  );
-  const e = parseLocalOrIsoDate(
-    typeof endDate === "string" ? endDate : undefined,
-  );
-  if (!s || !e) return null;
-  const diff = Math.round((e.getTime() - s.getTime()) / 86_400_000) + 1;
-  return diff > 0 ? diff : 1;
+  const s = parseLocalOrIsoDate(typeof startDate === 'string' ? startDate : undefined)
+  const e = parseLocalOrIsoDate(typeof endDate === 'string' ? endDate : undefined)
+  if (!s || !e) return null
+  const diff = Math.round((e.getTime() - s.getTime()) / 86_400_000) + 1
+  return diff > 0 ? diff : 1
 }
 
 /**
@@ -60,27 +56,23 @@ function getLeaveDays(startDate, endDate) {
  * @param {{ employee: object }} props
  */
 export function LeaveSection({ employee }) {
-  const currentUser = useAuthStore((s) => s.user);
-  const canApprove = useFeature(FEATURES.EMPLOYEES_APPROVE);
-  const isOwnProfile = currentUser?.uid === employee?.uid;
-  const canApply = isOwnProfile && employee?.status === "active";
+  const currentUser = useAuthStore((s) => s.user)
+  const canApprove = useFeature(FEATURES.EMPLOYEES_APPROVE)
+  const isOwnProfile = currentUser?.uid === employee?.uid
+  const canApply = isOwnProfile && employee?.status === 'active'
 
-  const {
-    data: leaves = [],
-    isLoading,
-    error,
-  } = useEmployeeLeaves(employee?.uid);
-  const applyMutation = useApplyLeave(employee?.uid);
-  const approveMutation = useApproveLeave(employee?.uid);
-  const rejectMutation = useRejectLeave(employee?.uid);
-  const cancelMutation = useCancelLeave(employee?.uid);
+  const { data: leaves = [], isLoading, error } = useEmployeeLeaves(employee?.uid)
+  const applyMutation = useApplyLeave(employee?.uid)
+  const approveMutation = useApproveLeave(employee?.uid)
+  const rejectMutation = useRejectLeave(employee?.uid)
+  const cancelMutation = useCancelLeave(employee?.uid)
 
-  const [formError, setFormError] = useState(null);
-  const [formSuccess, setFormSuccess] = useState(null);
-  const [actionError, setActionError] = useState(null);
-  const [confirmCancelLeave, setConfirmCancelLeave] = useState(null);
+  const [formError, setFormError] = useState(null)
+  const [formSuccess, setFormSuccess] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  const [confirmCancelLeave, setConfirmCancelLeave] = useState(null)
 
-  const minLeaveDate = getMinLeaveDateInputValue();
+  const minLeaveDate = getMinLeaveDateInputValue()
 
   const {
     register,
@@ -93,61 +85,61 @@ export function LeaveSection({ employee }) {
     defaultValues: {
       startDate: minLeaveDate,
       endDate: minLeaveDate,
-      reason: "",
+      reason: '',
     },
-  });
+  })
 
   async function onApplyLeave(values) {
-    setFormError(null);
-    setFormSuccess(null);
+    setFormError(null)
+    setFormSuccess(null)
 
     if (!isValidLeaveStartDate(values.startDate)) {
-      setError("startDate", {
-        type: "manual",
-        message: "Leave must be requested at least 3 days in advance.",
-      });
-      return;
+      setError('startDate', {
+        type: 'manual',
+        message: 'Leave must be requested at least 3 days in advance.',
+      })
+      return
     }
 
     try {
-      await applyMutation.mutateAsync(values);
-      setFormSuccess("Leave request submitted. Approvers have been notified.");
+      await applyMutation.mutateAsync(values)
+      setFormSuccess('Leave request submitted. Approvers have been notified.')
       reset({
         startDate: getMinLeaveDateInputValue(),
         endDate: getMinLeaveDateInputValue(),
-        reason: "",
-      });
+        reason: '',
+      })
     } catch (err) {
-      setFormError(extractApiError(err, "Failed to submit leave request"));
+      setFormError(extractApiError(err, 'Failed to submit leave request'))
     }
   }
 
   async function handleApprove(leaveId) {
-    setActionError(null);
+    setActionError(null)
     try {
-      await approveMutation.mutateAsync(leaveId);
+      await approveMutation.mutateAsync(leaveId)
     } catch (err) {
-      setActionError(extractApiError(err, "Failed to approve leave request"));
+      setActionError(extractApiError(err, 'Failed to approve leave request'))
     }
   }
 
   async function handleReject(leaveId) {
-    setActionError(null);
+    setActionError(null)
     try {
-      await rejectMutation.mutateAsync(leaveId);
+      await rejectMutation.mutateAsync(leaveId)
     } catch (err) {
-      setActionError(extractApiError(err, "Failed to reject leave request"));
+      setActionError(extractApiError(err, 'Failed to reject leave request'))
     }
   }
 
   async function handleConfirmCancel() {
-    if (!confirmCancelLeave) return;
-    setActionError(null);
+    if (!confirmCancelLeave) return
+    setActionError(null)
     try {
-      await cancelMutation.mutateAsync(confirmCancelLeave.id);
-      setConfirmCancelLeave(null);
+      await cancelMutation.mutateAsync(confirmCancelLeave.id)
+      setConfirmCancelLeave(null)
     } catch (err) {
-      setActionError(extractApiError(err, "Failed to cancel leave request"));
+      setActionError(extractApiError(err, 'Failed to cancel leave request'))
     }
   }
 
@@ -158,25 +150,16 @@ export function LeaveSection({ employee }) {
         <section className="rounded-xl border border-border/70 bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold text-foreground">
-              Apply for Leave
-            </h2>
+            <h2 className="text-sm font-semibold text-foreground">Apply for Leave</h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Requests require at least 3 days advance notice and 3 approvals
-            before appearing on the company calendar.
+            Requests require at least 3 days advance notice and 3 approvals before appearing on the
+            company calendar.
           </p>
 
-          <form
-            onSubmit={handleSubmit(onApplyLeave)}
-            className="mt-4 space-y-4"
-            noValidate
-          >
+          <form onSubmit={handleSubmit(onApplyLeave)} className="mt-4 space-y-4" noValidate>
             {formError && (
-              <div
-                role="alert"
-                className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700"
-              >
+              <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
                 {formError}
               </div>
             )}
@@ -196,27 +179,18 @@ export function LeaveSection({ employee }) {
                   id="leave-startDate"
                   type="date"
                   min={minLeaveDate}
-                  {...register("startDate")}
+                  {...register('startDate')}
                 />
                 {errors.startDate && (
-                  <p className="text-xs text-rose-600">
-                    {errors.startDate.message}
-                  </p>
+                  <p className="text-xs text-rose-600">{errors.startDate.message}</p>
                 )}
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="leave-endDate">End Date *</Label>
-                <Input
-                  id="leave-endDate"
-                  type="date"
-                  min={minLeaveDate}
-                  {...register("endDate")}
-                />
+                <Input id="leave-endDate" type="date" min={minLeaveDate} {...register('endDate')} />
                 {errors.endDate && (
-                  <p className="text-xs text-rose-600">
-                    {errors.endDate.message}
-                  </p>
+                  <p className="text-xs text-rose-600">{errors.endDate.message}</p>
                 )}
               </div>
             </div>
@@ -227,23 +201,15 @@ export function LeaveSection({ employee }) {
                 id="leave-reason"
                 rows={3}
                 placeholder="Briefly describe your leave dates or coverage plan (min 10 characters)..."
-                {...register("reason")}
+                {...register('reason')}
                 className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              {errors.reason && (
-                <p className="text-xs text-rose-600">{errors.reason.message}</p>
-              )}
+              {errors.reason && <p className="text-xs text-rose-600">{errors.reason.message}</p>}
             </div>
 
             <div className="flex justify-end">
-              <Button
-                type="submit"
-                size="sm"
-                disabled={isSubmitting || applyMutation.isPending}
-              >
-                {isSubmitting || applyMutation.isPending
-                  ? "Submitting..."
-                  : "Submit Leave Request"}
+              <Button type="submit" size="sm" disabled={isSubmitting || applyMutation.isPending}>
+                {isSubmitting || applyMutation.isPending ? 'Submitting...' : 'Submit Leave Request'}
               </Button>
             </div>
           </form>
@@ -255,31 +221,24 @@ export function LeaveSection({ employee }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold text-foreground">
-              Leave History
-            </h2>
+            <h2 className="text-sm font-semibold text-foreground">Leave History</h2>
           </div>
           <span className="text-xs text-muted-foreground">
-            {leaves.length} {leaves.length === 1 ? "request" : "requests"}
+            {leaves.length} {leaves.length === 1 ? 'request' : 'requests'}
           </span>
         </div>
 
         {actionError && (
-          <div
-            role="alert"
-            className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700"
-          >
+          <div role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
             {actionError}
           </div>
         )}
 
         {isLoading ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Loading leave history…
-          </p>
+          <p className="mt-4 text-sm text-muted-foreground">Loading leave history…</p>
         ) : error ? (
           <p className="mt-4 text-sm text-rose-600">
-            {extractApiError(error, "Unable to load leave history")}
+            {extractApiError(error, 'Unable to load leave history')}
           </p>
         ) : leaves.length === 0 ? (
           <p className="mt-4 rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">
@@ -288,20 +247,14 @@ export function LeaveSection({ employee }) {
         ) : (
           <div className="mt-4 divide-y divide-border/50">
             {leaves.map((leave) => {
-              const meta =
-                LEAVE_STATUS_META[leave.status] ?? LEAVE_STATUS_META.pending;
-              const approvalCount = Array.isArray(leave.approvals)
-                ? leave.approvals.length
-                : 0;
-              const alreadyApproved = (leave.approvals ?? []).includes(
-                currentUser?.uid,
-              );
-              const days = getLeaveDays(leave.startDate, leave.endDate);
-              const showApproveReject =
-                leave.status === "pending" && canApprove && !isOwnProfile;
+              const meta = LEAVE_STATUS_META[leave.status] ?? LEAVE_STATUS_META.pending
+              const approvalCount = Array.isArray(leave.approvals) ? leave.approvals.length : 0
+              const alreadyApproved = (leave.approvals ?? []).includes(currentUser?.uid)
+              const days = getLeaveDays(leave.startDate, leave.endDate)
+              const showApproveReject = leave.status === 'pending' && canApprove && !isOwnProfile
               const showCancel =
-                (leave.status === "pending" || leave.status === "approved") &&
-                (isOwnProfile || canApprove);
+                (leave.status === 'pending' || leave.status === 'approved') &&
+                (isOwnProfile || canApprove)
 
               return (
                 <div
@@ -311,32 +264,28 @@ export function LeaveSection({ employee }) {
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-foreground">
-                        {formatEmployeeDate(leave.startDate)} –{" "}
-                        {formatEmployeeDate(leave.endDate)}
+                        {formatEmployeeDate(leave.startDate)} – {formatEmployeeDate(leave.endDate)}
                       </span>
                       {days && (
                         <span className="text-xs text-muted-foreground">
-                          ({days} {days === 1 ? "day" : "days"})
+                          ({days} {days === 1 ? 'day' : 'days'})
                         </span>
                       )}
                       <span
                         className={cn(
-                          "rounded-full px-2.5 py-0.5 text-xs font-medium",
-                          meta.pillClass,
+                          'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                          meta.pillClass
                         )}
                       >
-                        {leave.status === "pending"
+                        {leave.status === 'pending'
                           ? `Pending (${approvalCount}/${APPROVAL_THRESHOLD})`
                           : meta.label}
                       </span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {leave.reason}
-                    </p>
+                    <p className="text-sm text-muted-foreground">{leave.reason}</p>
                     <p className="text-xs text-muted-foreground/80">
                       Requested {formatEmployeeDate(leave.createdAt)}
-                      {leave.resolvedAt &&
-                        ` · Resolved ${formatEmployeeDate(leave.resolvedAt)}`}
+                      {leave.resolvedAt && ` · Resolved ${formatEmployeeDate(leave.resolvedAt)}`}
                     </p>
                   </div>
 
@@ -346,10 +295,8 @@ export function LeaveSection({ employee }) {
                         <Button
                           type="button"
                           size="sm"
-                          variant={alreadyApproved ? "ghost" : "outline"}
-                          disabled={
-                            alreadyApproved || approveMutation.isPending
-                          }
+                          variant={alreadyApproved ? 'ghost' : 'outline'}
+                          disabled={alreadyApproved || approveMutation.isPending}
                           onClick={() => handleApprove(leave.id)}
                           className="h-7 px-2.5 text-xs"
                         >
@@ -393,7 +340,7 @@ export function LeaveSection({ employee }) {
                     )}
                   </div>
                 </div>
-              );
+              )
             })}
           </div>
         )}
@@ -403,16 +350,16 @@ export function LeaveSection({ employee }) {
       <Dialog
         open={Boolean(confirmCancelLeave)}
         onOpenChange={(open) => {
-          if (!open) setConfirmCancelLeave(null);
+          if (!open) setConfirmCancelLeave(null)
         }}
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Cancel Leave Request?</DialogTitle>
             <DialogDescription>
-              {confirmCancelLeave?.status === "approved"
-                ? "This leave is already approved. Cancelling it will mark the request as cancelled and remove the leave event from the company calendar."
-                : "This will mark the pending leave request as cancelled. The record remains in leave history."}
+              {confirmCancelLeave?.status === 'approved'
+                ? 'This leave is already approved. Cancelling it will mark the request as cancelled and remove the leave event from the company calendar.'
+                : 'This will mark the pending leave request as cancelled. The record remains in leave history.'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -430,11 +377,11 @@ export function LeaveSection({ employee }) {
               onClick={handleConfirmCancel}
               disabled={cancelMutation.isPending}
             >
-              {cancelMutation.isPending ? "Cancelling..." : "Cancel Leave"}
+              {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Leave'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
-  );
+  )
 }

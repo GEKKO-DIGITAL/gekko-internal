@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api-client";
+import { apiClient } from '@/lib/api-client'
 
 /**
  * List all projects (optionally filtered by query params).
@@ -6,8 +6,8 @@ import { apiClient } from "@/lib/api-client";
  * @returns {Promise<object[]>}
  */
 export async function listProjects(params = {}) {
-  const { data } = await apiClient.get("/api/projects", { params });
-  return data.data ?? [];
+  const { data } = await apiClient.get('/api/projects', { params })
+  return data.data ?? []
 }
 
 /**
@@ -16,8 +16,8 @@ export async function listProjects(params = {}) {
  * @returns {Promise<object>}
  */
 export async function getProject(id) {
-  const { data } = await apiClient.get(`/api/projects/${id}`);
-  return data.data;
+  const { data } = await apiClient.get(`/api/projects/${id}`)
+  return data.data
 }
 
 /**
@@ -26,8 +26,8 @@ export async function getProject(id) {
  * @returns {Promise<object>}
  */
 export async function createProject(payload) {
-  const { data } = await apiClient.post("/api/projects", payload);
-  return data.data;
+  const { data } = await apiClient.post('/api/projects', payload)
+  return data.data
 }
 
 /**
@@ -37,8 +37,8 @@ export async function createProject(payload) {
  * @returns {Promise<object>}
  */
 export async function updateProject(id, payload) {
-  const { data } = await apiClient.patch(`/api/projects/${id}`, payload);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/projects/${id}`, payload)
+  return data.data
 }
 
 /**
@@ -48,8 +48,8 @@ export async function updateProject(id, payload) {
  * @returns {Promise<object>}
  */
 export async function updateProjectStage(id, payload) {
-  const { data } = await apiClient.patch(`/api/projects/${id}/stage`, payload);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/projects/${id}/stage`, payload)
+  return data.data
 }
 
 /**
@@ -59,8 +59,8 @@ export async function updateProjectStage(id, payload) {
  * @returns {Promise<object>}
  */
 export async function updateProjectStatus(id, payload) {
-  const { data } = await apiClient.patch(`/api/projects/${id}/status`, payload);
-  return data.data;
+  const { data } = await apiClient.patch(`/api/projects/${id}/status`, payload)
+  return data.data
 }
 
 /**
@@ -69,8 +69,8 @@ export async function updateProjectStatus(id, payload) {
  * @returns {Promise<object[]>}
  */
 export async function getProjectHistory(id) {
-  const { data } = await apiClient.get(`/api/projects/${id}/history`);
-  return data.data ?? [];
+  const { data } = await apiClient.get(`/api/projects/${id}/history`)
+  return data.data ?? []
 }
 
 /**
@@ -79,8 +79,8 @@ export async function getProjectHistory(id) {
  * @returns {Promise<object>}
  */
 export async function getProjectFinanceReport(id) {
-  const { data } = await apiClient.get(`/api/finance/reports/project/${id}`);
-  return data.data;
+  const { data } = await apiClient.get(`/api/finance/reports/project/${id}`)
+  return data.data
 }
 
 // ── Discussion Comments ────────────────────────────────────────────────────
@@ -91,8 +91,8 @@ export async function getProjectFinanceReport(id) {
  * @returns {Promise<object[]>}
  */
 export async function listProjectComments(projectId) {
-  const { data } = await apiClient.get(`/api/projects/${projectId}/comments`);
-  return data.data ?? [];
+  const { data } = await apiClient.get(`/api/projects/${projectId}/comments`)
+  return data.data ?? []
 }
 
 /**
@@ -102,11 +102,8 @@ export async function listProjectComments(projectId) {
  * @returns {Promise<object>}
  */
 export async function createProjectComment(projectId, payload) {
-  const { data } = await apiClient.post(
-    `/api/projects/${projectId}/comments`,
-    payload,
-  );
-  return data.data;
+  const { data } = await apiClient.post(`/api/projects/${projectId}/comments`, payload)
+  return data.data
 }
 
 /**
@@ -119,9 +116,9 @@ export async function createProjectComment(projectId, payload) {
 export async function updateProjectComment(projectId, commentId, payload) {
   const { data } = await apiClient.patch(
     `/api/projects/${projectId}/comments/${commentId}`,
-    payload,
-  );
-  return data.data;
+    payload
+  )
+  return data.data
 }
 
 /**
@@ -131,7 +128,7 @@ export async function updateProjectComment(projectId, commentId, payload) {
  * @returns {Promise<void>}
  */
 export async function deleteProjectComment(projectId, commentId) {
-  await apiClient.delete(`/api/projects/${projectId}/comments/${commentId}`);
+  await apiClient.delete(`/api/projects/${projectId}/comments/${commentId}`)
 }
 
 // ── File Attachments ───────────────────────────────────────────────────────
@@ -142,10 +139,8 @@ export async function deleteProjectComment(projectId, commentId) {
  * @returns {Promise<object[]>}
  */
 export async function listProjectAttachments(projectId) {
-  const { data } = await apiClient.get(
-    `/api/projects/${projectId}/attachments`,
-  );
-  return data.data ?? [];
+  const { data } = await apiClient.get(`/api/projects/${projectId}/attachments`)
+  return data.data ?? []
 }
 
 /**
@@ -155,16 +150,12 @@ export async function listProjectAttachments(projectId) {
  * @returns {Promise<object>}
  */
 export async function uploadProjectAttachment(projectId, file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  const { data } = await apiClient.post(
-    `/api/projects/${projectId}/attachments`,
-    formData,
-    {
-      headers: { "Content-Type": "multipart/form-data" },
-    },
-  );
-  return data.data;
+  const formData = new FormData()
+  formData.append('file', file)
+  const { data } = await apiClient.post(`/api/projects/${projectId}/attachments`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return data.data
 }
 
 /**
@@ -174,22 +165,18 @@ export async function uploadProjectAttachment(projectId, file) {
  * @returns {Promise<{ url: string, originalName: string }>}
  */
 export async function getProjectAttachmentUrl(projectId, attachmentId) {
-  const { data } = await apiClient.get(
-    `/api/projects/${projectId}/attachments/${attachmentId}`,
-  );
-  return data.data;
+  const { data } = await apiClient.get(`/api/projects/${projectId}/attachments/${attachmentId}`)
+  return data.data
 }
 
 /**
- * Remove a project attachment (requires projects.edit).
+ * Remove a project attachment (allowed for uploader or users with projects.edit).
  * @param {string} projectId
  * @param {string} attachmentId
  * @returns {Promise<void>}
  */
 export async function deleteProjectAttachment(projectId, attachmentId) {
-  await apiClient.delete(
-    `/api/projects/${projectId}/attachments/${attachmentId}`,
-  );
+  await apiClient.delete(`/api/projects/${projectId}/attachments/${attachmentId}`)
 }
 
 // ── Lightweight Checklist ──────────────────────────────────────────────────
@@ -200,8 +187,8 @@ export async function deleteProjectAttachment(projectId, attachmentId) {
  * @returns {Promise<object[]>}
  */
 export async function listProjectChecklist(projectId) {
-  const { data } = await apiClient.get(`/api/projects/${projectId}/checklist`);
-  return data.data ?? [];
+  const { data } = await apiClient.get(`/api/projects/${projectId}/checklist`)
+  return data.data ?? []
 }
 
 /**
@@ -211,11 +198,8 @@ export async function listProjectChecklist(projectId) {
  * @returns {Promise<object>}
  */
 export async function createProjectChecklistItem(projectId, payload) {
-  const { data } = await apiClient.post(
-    `/api/projects/${projectId}/checklist`,
-    payload,
-  );
-  return data.data;
+  const { data } = await apiClient.post(`/api/projects/${projectId}/checklist`, payload)
+  return data.data
 }
 
 /**
@@ -226,11 +210,8 @@ export async function createProjectChecklistItem(projectId, payload) {
  * @returns {Promise<object>}
  */
 export async function updateProjectChecklistItem(projectId, itemId, payload) {
-  const { data } = await apiClient.patch(
-    `/api/projects/${projectId}/checklist/${itemId}`,
-    payload,
-  );
-  return data.data;
+  const { data } = await apiClient.patch(`/api/projects/${projectId}/checklist/${itemId}`, payload)
+  return data.data
 }
 
 /**
@@ -240,7 +221,7 @@ export async function updateProjectChecklistItem(projectId, itemId, payload) {
  * @returns {Promise<void>}
  */
 export async function deleteProjectChecklistItem(projectId, itemId) {
-  await apiClient.delete(`/api/projects/${projectId}/checklist/${itemId}`);
+  await apiClient.delete(`/api/projects/${projectId}/checklist/${itemId}`)
 }
 
 // ── Lookup Options ─────────────────────────────────────────────────────────
@@ -250,8 +231,8 @@ export async function deleteProjectChecklistItem(projectId, itemId) {
  * @returns {Promise<object[]>}
  */
 export async function listEmployeeOptions() {
-  const { data } = await apiClient.get("/api/employees");
-  return data.data ?? [];
+  const { data } = await apiClient.get('/api/employees')
+  return data.data ?? []
 }
 
 /**
@@ -259,8 +240,8 @@ export async function listEmployeeOptions() {
  * @returns {Promise<object[]>}
  */
 export async function listClientOptions() {
-  const { data } = await apiClient.get("/api/clients");
-  return data.data ?? [];
+  const { data } = await apiClient.get('/api/clients')
+  return data.data ?? []
 }
 
 /**
@@ -268,6 +249,6 @@ export async function listClientOptions() {
  * @returns {Promise<object[]>}
  */
 export async function listGithubRepoOptions() {
-  const { data } = await apiClient.get("/api/github/repos");
-  return data.data ?? [];
+  const { data } = await apiClient.get('/api/github/repos')
+  return data.data ?? []
 }

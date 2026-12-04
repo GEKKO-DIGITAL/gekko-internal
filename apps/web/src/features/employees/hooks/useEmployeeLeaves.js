@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { listLeaveRequests } from "../api/employees.api";
+import { useQuery } from '@tanstack/react-query'
+import { listLeaveRequests } from '../api/employees.api'
 
 /**
  * Fetch permanent leave request history for an employee.
@@ -7,8 +7,8 @@ import { listLeaveRequests } from "../api/employees.api";
  */
 export function useEmployeeLeaves(uid) {
   return useQuery({
-    queryKey: ["employees", uid, "leaves"],
+    queryKey: ['employees', uid, 'leaves'],
     queryFn: () => listLeaveRequests(uid),
     enabled: Boolean(uid),
-  });
+  })
 }

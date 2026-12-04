@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FEATURES } from "@gekko/constants";
-import { useFeature } from "@/features/employees/hooks/useFeature";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FEATURES } from '@gekko/constants'
+import { useFeature } from '@/features/employees/hooks/useFeature'
 import {
   getProjectFinanceReport,
   listProjectComments,
@@ -16,21 +16,21 @@ import {
   createProjectChecklistItem,
   updateProjectChecklistItem,
   deleteProjectChecklistItem,
-} from "../api/projects.api";
+} from '../api/projects.api'
 
 /**
  * Fetches project finance summary (gated by finance.view).
  * @param {string} projectId
  */
 export function useProjectFinance(projectId) {
-  const canViewFinance = useFeature(FEATURES.FINANCE_VIEW);
+  const canViewFinance = useFeature(FEATURES.FINANCE_VIEW)
 
   return useQuery({
-    queryKey: ["projects", projectId, "finance"],
+    queryKey: ['projects', projectId, 'finance'],
     queryFn: () => getProjectFinanceReport(projectId),
     enabled: Boolean(projectId) && canViewFinance,
     staleTime: 30_000,
-  });
+  })
 }
 
 // ── Comments Hooks ─────────────────────────────────────────────────────────
@@ -40,14 +40,14 @@ export function useProjectFinance(projectId) {
  * @param {string} projectId
  */
 export function useProjectComments(projectId) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
 
   return useQuery({
-    queryKey: ["projects", projectId, "comments"],
+    queryKey: ['projects', projectId, 'comments'],
     queryFn: () => listProjectComments(projectId),
     enabled: Boolean(projectId) && canView,
     staleTime: 15_000,
-  });
+  })
 }
 
 /**
@@ -55,15 +55,15 @@ export function useProjectComments(projectId) {
  * @param {string} projectId
  */
 export function useCreateProjectComment(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload) => createProjectComment(projectId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "comments"],
-      });
+        queryKey: ['projects', projectId, 'comments'],
+      })
     },
-  });
+  })
 }
 
 /**
@@ -71,16 +71,15 @@ export function useCreateProjectComment(projectId) {
  * @param {string} projectId
  */
 export function useUpdateProjectComment(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ commentId, body }) =>
-      updateProjectComment(projectId, commentId, { body }),
+    mutationFn: ({ commentId, body }) => updateProjectComment(projectId, commentId, { body }),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "comments"],
-      });
+        queryKey: ['projects', projectId, 'comments'],
+      })
     },
-  });
+  })
 }
 
 /**
@@ -88,15 +87,15 @@ export function useUpdateProjectComment(projectId) {
  * @param {string} projectId
  */
 export function useDeleteProjectComment(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (commentId) => deleteProjectComment(projectId, commentId),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "comments"],
-      });
+        queryKey: ['projects', projectId, 'comments'],
+      })
     },
-  });
+  })
 }
 
 // ── Attachments Hooks ──────────────────────────────────────────────────────
@@ -106,14 +105,14 @@ export function useDeleteProjectComment(projectId) {
  * @param {string} projectId
  */
 export function useProjectAttachments(projectId) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
 
   return useQuery({
-    queryKey: ["projects", projectId, "attachments"],
+    queryKey: ['projects', projectId, 'attachments'],
     queryFn: () => listProjectAttachments(projectId),
     enabled: Boolean(projectId) && canView,
     staleTime: 30_000,
-  });
+  })
 }
 
 /**
@@ -121,15 +120,15 @@ export function useProjectAttachments(projectId) {
  * @param {string} projectId
  */
 export function useUploadProjectAttachment(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (file) => uploadProjectAttachment(projectId, file),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "attachments"],
-      });
+        queryKey: ['projects', projectId, 'attachments'],
+      })
     },
-  });
+  })
 }
 
 /**
@@ -137,16 +136,15 @@ export function useUploadProjectAttachment(projectId) {
  * @param {string} projectId
  */
 export function useDeleteProjectAttachment(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (attachmentId) =>
-      deleteProjectAttachment(projectId, attachmentId),
+    mutationFn: (attachmentId) => deleteProjectAttachment(projectId, attachmentId),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "attachments"],
-      });
+        queryKey: ['projects', projectId, 'attachments'],
+      })
     },
-  });
+  })
 }
 
 // ── Checklist Hooks ────────────────────────────────────────────────────────
@@ -156,14 +154,14 @@ export function useDeleteProjectAttachment(projectId) {
  * @param {string} projectId
  */
 export function useProjectChecklist(projectId) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
 
   return useQuery({
-    queryKey: ["projects", projectId, "checklist"],
+    queryKey: ['projects', projectId, 'checklist'],
     queryFn: () => listProjectChecklist(projectId),
     enabled: Boolean(projectId) && canView,
     staleTime: 15_000,
-  });
+  })
 }
 
 /**
@@ -171,15 +169,15 @@ export function useProjectChecklist(projectId) {
  * @param {string} projectId
  */
 export function useCreateChecklistItem(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload) => createProjectChecklistItem(projectId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "checklist"],
-      });
+        queryKey: ['projects', projectId, 'checklist'],
+      })
     },
-  });
+  })
 }
 
 /**
@@ -187,16 +185,15 @@ export function useCreateChecklistItem(projectId) {
  * @param {string} projectId
  */
 export function useUpdateChecklistItem(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ itemId, payload }) =>
-      updateProjectChecklistItem(projectId, itemId, payload),
+    mutationFn: ({ itemId, payload }) => updateProjectChecklistItem(projectId, itemId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "checklist"],
-      });
+        queryKey: ['projects', projectId, 'checklist'],
+      })
     },
-  });
+  })
 }
 
 /**
@@ -204,13 +201,13 @@ export function useUpdateChecklistItem(projectId) {
  * @param {string} projectId
  */
 export function useDeleteChecklistItem(projectId) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (itemId) => deleteProjectChecklistItem(projectId, itemId),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["projects", projectId, "checklist"],
-      });
+        queryKey: ['projects', projectId, 'checklist'],
+      })
     },
-  });
+  })
 }

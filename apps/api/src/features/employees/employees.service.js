@@ -1,11 +1,11 @@
-import { FEATURES } from "@gekko/constants";
-import { db, FieldValue } from "../../config/firebase.js";
-import { env } from "../../config/env.js";
-import { AppError } from "../../lib/errors.js";
-import * as calendarService from "../calendar/calendar.service.js";
-import * as notificationsService from "../notifications/notifications.service.js";
+import { FEATURES } from '@gekko/constants'
+import { db, FieldValue } from '../../config/firebase.js'
+import { env } from '../../config/env.js'
+import { AppError } from '../../lib/errors.js'
+import * as calendarService from '../calendar/calendar.service.js'
+import * as notificationsService from '../notifications/notifications.service.js'
 
-const APPROVAL_THRESHOLD = 3;
+const APPROVAL_THRESHOLD = 3
 
 /**
  * Default onboarding checklist items auto-generated on employee profile creation (SRS §6.3).
@@ -14,41 +14,41 @@ const APPROVAL_THRESHOLD = 3;
 export function buildDefaultOnboardingItems() {
   return [
     {
-      id: "photo",
-      label: "Profile photo uploaded",
+      id: 'photo',
+      label: 'Profile photo uploaded',
       completed: false,
       completedBy: null,
       completedAt: null,
     },
     {
-      id: "github",
-      label: "GitHub handle added and verified against org",
+      id: 'github',
+      label: 'GitHub handle added and verified against org',
       completed: false,
       completedBy: null,
       completedAt: null,
     },
     {
-      id: "features",
-      label: "Feature array assigned by owner",
+      id: 'features',
+      label: 'Feature array assigned by owner',
       completed: false,
       completedBy: null,
       completedAt: null,
     },
     {
-      id: "projects",
-      label: "Added to relevant project(s)",
+      id: 'projects',
+      label: 'Added to relevant project(s)',
       completed: false,
       completedBy: null,
       completedAt: null,
     },
     {
-      id: "trello",
-      label: "Trello board access confirmed (manual check)",
+      id: 'trello',
+      label: 'Trello board access confirmed (manual check)',
       completed: false,
       completedBy: null,
       completedAt: null,
     },
-  ];
+  ]
 }
 
 /**
@@ -58,15 +58,15 @@ export function buildDefaultOnboardingItems() {
  * @returns {object}
  */
 function normalizeEmployee(data, docId) {
-  if (!data) return data;
-  const uid = data.uid ?? data.id ?? docId;
+  if (!data) return data
+  const uid = data.uid ?? data.id ?? docId
   return {
     ...data,
     uid,
     id: data.id ?? uid,
     fullName: data.fullName ?? data.name ?? data.email ?? uid,
-    designation: data.designation ?? data.role ?? "",
-    department: data.department ?? "",
+    designation: data.designation ?? data.role ?? '',
+    department: data.department ?? '',
     photoUrl: data.photoUrl ?? null,
     phone: data.phone ?? null,
     githubHandle: data.githubHandle ?? null,
@@ -74,9 +74,9 @@ function normalizeEmployee(data, docId) {
     features: data.features ?? [],
     approvals: data.approvals ?? [],
     approvalLog: data.approvalLog ?? [],
-    status: data.status ?? "pending",
+    status: data.status ?? 'pending',
     isSuperuser: uid === env.SUPERUSER_UID,
-  };
+  }
 }
 
 /**
@@ -85,23 +85,20 @@ function normalizeEmployee(data, docId) {
  * @returns {Promise<string[]>}
  */
 async function getApproverUids(excludeUid) {
-  const snap = await db
-    .collection("employees")
-    .where("status", "==", "active")
-    .get();
-  const uids = new Set();
-  if (env.SUPERUSER_UID) uids.add(env.SUPERUSER_UID);
+  const snap = await db.collection('employees').where('status', '==', 'active').get()
+  const uids = new Set()
+  if (env.SUPERUSER_UID) uids.add(env.SUPERUSER_UID)
 
   snap.docs.forEach((d) => {
-    const emp = d.data();
-    const uid = emp.uid ?? d.id;
+    const emp = d.data()
+    const uid = emp.uid ?? d.id
     if ((emp.features ?? []).includes(FEATURES.EMPLOYEES_APPROVE)) {
-      uids.add(uid);
+      uids.add(uid)
     }
-  });
+  })
 
-  if (excludeUid) uids.delete(excludeUid);
-  return [...uids];
+  if (excludeUid) uids.delete(excludeUid)
+  return [...uids]
 }
 
 /**
@@ -114,63 +111,48 @@ async function getApproverUids(excludeUid) {
  * @param {object} [onActivate]
  * @returns {Promise<{ doc: object, justActivated: boolean }>}
  */
-export async function addApproval(
-  collection,
-  docId,
-  uid,
-  threshold,
-  onActivate = {},
-) {
-  const ref = db.collection(collection).doc(docId);
-  const snap = await ref.get();
-  if (!snap.exists)
-    throw new AppError(404, "NOT_FOUND", `${collection} document not found`);
+export async function addApproval(collection, docId, uid, threshold, onActivate = {}) {
+  const ref = db.collection(collection).doc(docId)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', `${collection} document not found`)
 
-  const current = snap.data();
-  const targetStatus = onActivate.status ?? "active";
+  const current = snap.data()
+  const targetStatus = onActivate.status ?? 'active'
   if (current.status === targetStatus) {
-    throw new AppError(400, "ALREADY_RESOLVED", "Record is already approved");
+    throw new AppError(400, 'ALREADY_RESOLVED', 'Record is already approved')
   }
   if (
-    current.status === "rejected" ||
-    current.status === "cancelled" ||
-    current.status === "deactivated"
+    current.status === 'rejected' ||
+    current.status === 'cancelled' ||
+    current.status === 'deactivated'
   ) {
-    throw new AppError(
-      400,
-      "INVALID_STATUS",
-      `Cannot approve a ${current.status} record`,
-    );
+    throw new AppError(400, 'INVALID_STATUS', `Cannot approve a ${current.status} record`)
   }
 
-  const approvals = current.approvals ?? [];
+  const approvals = current.approvals ?? []
   if (approvals.includes(uid)) {
-    throw new AppError(
-      409,
-      "ALREADY_APPROVED",
-      "Already approved by this user",
-    );
+    throw new AppError(409, 'ALREADY_APPROVED', 'Already approved by this user')
   }
 
-  const newApprovals = [...approvals, uid];
+  const newApprovals = [...approvals, uid]
   const approvalLog = [
     ...(current.approvalLog ?? []),
     { uid, approvedAt: new Date().toISOString() },
-  ];
+  ]
   const update = {
     approvals: newApprovals,
     approvalLog,
     updatedAt: FieldValue.serverTimestamp(),
-  };
-
-  const justActivated = newApprovals.length >= threshold;
-  if (justActivated) {
-    Object.assign(update, { status: "active", ...onActivate });
   }
 
-  await ref.update(update);
-  const updated = (await ref.get()).data();
-  return { doc: updated, justActivated };
+  const justActivated = newApprovals.length >= threshold
+  if (justActivated) {
+    Object.assign(update, { status: 'active', ...onActivate })
+  }
+
+  await ref.update(update)
+  const updated = (await ref.get()).data()
+  return { doc: updated, justActivated }
 }
 
 /**
@@ -180,25 +162,21 @@ export async function addApproval(
  * @returns {Promise<object[]>}
  */
 export async function listEmployees(filters = {}) {
-  const snap = await db.collection("employees").get();
-  let employees = snap.docs.map((d) => normalizeEmployee(d.data(), d.id));
+  const snap = await db.collection('employees').get()
+  let employees = snap.docs.map((d) => normalizeEmployee(d.data(), d.id))
 
-  if (filters.status && filters.status !== "all") {
-    employees = employees.filter((e) => e.status === filters.status);
+  if (filters.status && filters.status !== 'all') {
+    employees = employees.filter((e) => e.status === filters.status)
   } else if (!filters.status) {
-    employees = employees.filter((e) => e.status !== "deactivated");
+    employees = employees.filter((e) => e.status !== 'deactivated')
   }
 
   if (filters.department) {
-    const dept = filters.department.toLowerCase();
-    employees = employees.filter(
-      (e) => (e.department ?? "").toLowerCase() === dept,
-    );
+    const dept = filters.department.toLowerCase()
+    employees = employees.filter((e) => (e.department ?? '').toLowerCase() === dept)
   }
 
-  return employees.sort((a, b) =>
-    (a.fullName ?? "").localeCompare(b.fullName ?? ""),
-  );
+  return employees.sort((a, b) => (a.fullName ?? '').localeCompare(b.fullName ?? ''))
 }
 
 /**
@@ -208,61 +186,57 @@ export async function listEmployees(filters = {}) {
  * @returns {Promise<object>}
  */
 export async function getEmployee(uid) {
-  const empRef = db.collection("employees").doc(uid);
+  const empRef = db.collection('employees').doc(uid)
   const [empSnap, onboardingSnap, projectsSnap] = await Promise.all([
     empRef.get(),
-    empRef.collection("onboarding").doc("checklist").get(),
-    db.collection("projects").where("memberIds", "array-contains", uid).get(),
-  ]);
+    empRef.collection('onboarding').doc('checklist').get(),
+    db.collection('projects').where('memberIds', 'array-contains', uid).get(),
+  ])
 
-  if (!empSnap.exists)
-    throw new AppError(404, "NOT_FOUND", "Employee not found");
+  if (!empSnap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
 
-  const employee = normalizeEmployee(empSnap.data(), empSnap.id);
+  const employee = normalizeEmployee(empSnap.data(), empSnap.id)
 
   const projects = projectsSnap.docs.map((d) => {
-    const p = d.data();
+    const p = d.data()
     return {
       id: p.id ?? d.id,
       name: p.name,
-      status: p.status ?? "active",
-      sdlcStage: p.sdlcStage ?? p.stage ?? "requirement",
+      status: p.status ?? 'active',
+      sdlcStage: p.sdlcStage ?? p.stage ?? 'requirement',
       clientName: p.clientName ?? null,
       deadline: p.deadline ?? null,
       trelloCardTotal: p.trelloCardTotal ?? 0,
       trelloCardsDone: p.trelloCardsDone ?? 0,
-    };
-  });
+    }
+  })
 
   const trello = projects.reduce(
     (acc, p) => ({
       totalCards: acc.totalCards + (p.trelloCardTotal ?? 0),
       completedCards: acc.completedCards + (p.trelloCardsDone ?? 0),
     }),
-    { totalCards: 0, completedCards: 0 },
-  );
+    { totalCards: 0, completedCards: 0 }
+  )
 
-  let github = { handle: employee.githubHandle, commits: 0, prs: 0, issues: 0 };
+  let github = { handle: employee.githubHandle, commits: 0, prs: 0, issues: 0 }
   if (employee.githubHandle) {
-    const ghSnap = await db
-      .collection("githubActivity")
-      .doc(employee.githubHandle)
-      .get();
+    const ghSnap = await db.collection('githubActivity').doc(employee.githubHandle).get()
     if (ghSnap.exists) {
-      const gh = ghSnap.data();
+      const gh = ghSnap.data()
       github = {
         handle: employee.githubHandle,
         commits: gh.commits ?? 0,
         prs: gh.prs ?? 0,
         issues: gh.issues ?? 0,
         reviews: gh.reviews ?? 0,
-      };
+      }
     }
   }
 
   const onboarding = onboardingSnap.exists
     ? onboardingSnap.data()
-    : { items: buildDefaultOnboardingItems() };
+    : { items: buildDefaultOnboardingItems() }
 
   return {
     ...employee,
@@ -272,7 +246,7 @@ export async function getEmployee(uid) {
       trello,
       github,
     },
-  };
+  }
 }
 
 /**
@@ -283,22 +257,16 @@ export async function getEmployee(uid) {
  * @returns {Promise<object>}
  */
 export async function createEmployee(data, createdBy) {
-  const ref = data.uid
-    ? db.collection("employees").doc(data.uid)
-    : db.collection("employees").doc();
+  const ref = data.uid ? db.collection('employees').doc(data.uid) : db.collection('employees').doc()
 
   if (data.uid) {
-    const existing = await ref.get();
+    const existing = await ref.get()
     if (existing.exists) {
-      throw new AppError(
-        409,
-        "ALREADY_EXISTS",
-        "An employee profile with this UID already exists",
-      );
+      throw new AppError(409, 'ALREADY_EXISTS', 'An employee profile with this UID already exists')
     }
   }
 
-  const { uid: _ignoredUid, ...rest } = data;
+  const { uid: _ignoredUid, ...rest } = data
   const doc = {
     ...rest,
     uid: ref.id,
@@ -308,42 +276,42 @@ export async function createEmployee(data, createdBy) {
     githubHandle: data.githubHandle ?? null,
     joiningDate: data.joiningDate ?? new Date().toISOString().slice(0, 10),
     skills: data.skills ?? [],
-    status: "pending",
+    status: 'pending',
     approvals: [],
     approvalLog: [],
     features: [],
     createdBy,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  };
+  }
 
-  const checklistRef = ref.collection("onboarding").doc("checklist");
+  const checklistRef = ref.collection('onboarding').doc('checklist')
   const onboardingDoc = {
     items: buildDefaultOnboardingItems(),
     updatedAt: FieldValue.serverTimestamp(),
-  };
+  }
 
-  const batch = db.batch();
-  batch.set(ref, doc);
-  batch.set(checklistRef, onboardingDoc);
-  await batch.commit();
+  const batch = db.batch()
+  batch.set(ref, doc)
+  batch.set(checklistRef, onboardingDoc)
+  await batch.commit()
 
-  const approvers = await getApproverUids(createdBy);
+  const approvers = await getApproverUids(createdBy)
   if (approvers.length > 0) {
     await Promise.all(
       approvers.map((approverUid) =>
         notificationsService.create(
           approverUid,
-          "profile_pending",
-          "New employee profile awaiting approval",
+          'profile_pending',
+          'New employee profile awaiting approval',
           `${doc.fullName} (${doc.designation}) requires 3 approvals to activate.`,
-          ref.id,
-        ),
-      ),
-    );
+          ref.id
+        )
+      )
+    )
   }
 
-  return normalizeEmployee(doc, ref.id);
+  return normalizeEmployee(doc, ref.id)
 }
 
 /**
@@ -355,59 +323,55 @@ export async function createEmployee(data, createdBy) {
  * @returns {Promise<object>}
  */
 export async function updateEmployee(uid, data, updatedBy) {
-  const ref = db.collection("employees").doc(uid);
-  const snap = await ref.get();
-  if (!snap.exists) throw new AppError(404, "NOT_FOUND", "Employee not found");
+  const ref = db.collection('employees').doc(uid)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
 
-  const prev = snap.data();
-  const prevName = prev.fullName ?? prev.name ?? "";
-  const nextName = data.fullName ?? prevName;
-  const nextPhotoUrl =
-    data.photoUrl !== undefined ? data.photoUrl : (prev.photoUrl ?? null);
+  const prev = snap.data()
+  const prevName = prev.fullName ?? prev.name ?? ''
+  const nextName = data.fullName ?? prevName
+  const nextPhotoUrl = data.photoUrl !== undefined ? data.photoUrl : (prev.photoUrl ?? null)
   const snapshotChanged =
     (data.fullName !== undefined && data.fullName !== prevName) ||
-    (data.photoUrl !== undefined && data.photoUrl !== prev.photoUrl);
+    (data.photoUrl !== undefined && data.photoUrl !== prev.photoUrl)
 
   if (snapshotChanged) {
     const projectsSnap = await db
-      .collection("projects")
-      .where("memberIds", "array-contains", uid)
-      .get();
+      .collection('projects')
+      .where('memberIds', 'array-contains', uid)
+      .get()
 
-    const batch = db.batch();
+    const batch = db.batch()
     batch.update(ref, {
       ...data,
       updatedBy,
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    })
     projectsSnap.docs.forEach((projectDoc) => {
-      const existingSnapshots = projectDoc.data().memberSnapshots ?? [];
-      const hasEntry = existingSnapshots.some((m) => m.uid === uid);
+      const existingSnapshots = projectDoc.data().memberSnapshots ?? []
+      const hasEntry = existingSnapshots.some((m) => m.uid === uid)
       const updatedSnapshots = hasEntry
         ? existingSnapshots.map((m) =>
-            m.uid === uid ? { uid, name: nextName, photoUrl: nextPhotoUrl } : m,
+            m.uid === uid ? { uid, name: nextName, photoUrl: nextPhotoUrl } : m
           )
-        : [
-            ...existingSnapshots,
-            { uid, name: nextName, photoUrl: nextPhotoUrl },
-          ];
+        : [...existingSnapshots, { uid, name: nextName, photoUrl: nextPhotoUrl }]
 
       batch.update(projectDoc.ref, {
         memberSnapshots: updatedSnapshots,
         updatedAt: FieldValue.serverTimestamp(),
-      });
-    });
-    await batch.commit();
+      })
+    })
+    await batch.commit()
   } else {
     await ref.update({
       ...data,
       updatedBy,
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    })
   }
 
-  const updated = (await ref.get()).data();
-  return normalizeEmployee(updated, uid);
+  const updated = (await ref.get()).data()
+  return normalizeEmployee(updated, uid)
 }
 
 /**
@@ -419,41 +383,36 @@ export async function updateEmployee(uid, data, updatedBy) {
  */
 export async function approveEmployee(uid, approverUid) {
   if (uid === approverUid) {
-    throw new AppError(
-      403,
-      "SELF_APPROVAL_NOT_ALLOWED",
-      "You cannot approve your own profile",
-    );
+    throw new AppError(403, 'SELF_APPROVAL_NOT_ALLOWED', 'You cannot approve your own profile')
   }
 
   const { doc, justActivated } = await addApproval(
-    "employees",
+    'employees',
     uid,
     approverUid,
     APPROVAL_THRESHOLD,
     {
-      status: "active",
-    },
-  );
+      status: 'active',
+    }
+  )
 
   if (justActivated) {
-    const recipients = new Set([uid]);
-    if (doc.createdBy && doc.createdBy !== approverUid)
-      recipients.add(doc.createdBy);
+    const recipients = new Set([uid])
+    if (doc.createdBy && doc.createdBy !== approverUid) recipients.add(doc.createdBy)
     await Promise.all(
       [...recipients].map((targetUid) =>
         notificationsService.create(
           targetUid,
-          "profile_approved",
-          "Employee profile activated",
+          'profile_approved',
+          'Employee profile activated',
           `${doc.fullName ?? doc.name ?? uid}'s profile received 3 approvals and is now active.`,
-          uid,
-        ),
-      ),
-    );
+          uid
+        )
+      )
+    )
   }
 
-  return normalizeEmployee(doc, uid);
+  return normalizeEmployee(doc, uid)
 }
 
 /**
@@ -465,42 +424,36 @@ export async function approveEmployee(uid, approverUid) {
  */
 export async function deactivateEmployee(uid, deactivatedBy) {
   if (uid === env.SUPERUSER_UID) {
-    throw new AppError(
-      403,
-      "FORBIDDEN",
-      "The superuser account cannot be deactivated",
-    );
+    throw new AppError(403, 'FORBIDDEN', 'The superuser account cannot be deactivated')
   }
 
-  const ref = db.collection("employees").doc(uid);
-  const snap = await ref.get();
-  if (!snap.exists) throw new AppError(404, "NOT_FOUND", "Employee not found");
+  const ref = db.collection('employees').doc(uid)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
 
   const projectsSnap = await db
-    .collection("projects")
-    .where("status", "==", "active")
-    .where("memberIds", "array-contains", uid)
-    .get();
+    .collection('projects')
+    .where('status', '==', 'active')
+    .where('memberIds', 'array-contains', uid)
+    .get()
 
-  const batch = db.batch();
+  const batch = db.batch()
   batch.update(ref, {
-    status: "deactivated",
+    status: 'deactivated',
     deactivatedBy,
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  })
   projectsSnap.docs.forEach((p) => {
-    const project = p.data();
+    const project = p.data()
     batch.update(p.ref, {
       memberIds: (project.memberIds ?? []).filter((id) => id !== uid),
-      memberSnapshots: (project.memberSnapshots ?? []).filter(
-        (m) => m.uid !== uid,
-      ),
+      memberSnapshots: (project.memberSnapshots ?? []).filter((m) => m.uid !== uid),
       updatedAt: FieldValue.serverTimestamp(),
-    });
-  });
-  await batch.commit();
+    })
+  })
+  await batch.commit()
 
-  return normalizeEmployee((await ref.get()).data(), uid);
+  return normalizeEmployee((await ref.get()).data(), uid)
 }
 
 /**
@@ -510,25 +463,21 @@ export async function deactivateEmployee(uid, deactivatedBy) {
  * @returns {Promise<object>}
  */
 export async function reactivateEmployee(uid, reactivatedBy) {
-  const ref = db.collection("employees").doc(uid);
-  const snap = await ref.get();
-  if (!snap.exists) throw new AppError(404, "NOT_FOUND", "Employee not found");
+  const ref = db.collection('employees').doc(uid)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
 
-  if (snap.data().status !== "deactivated") {
-    throw new AppError(
-      400,
-      "INVALID_STATUS",
-      "Only deactivated employees can be reactivated",
-    );
+  if (snap.data().status !== 'deactivated') {
+    throw new AppError(400, 'INVALID_STATUS', 'Only deactivated employees can be reactivated')
   }
 
   await ref.update({
-    status: "active",
+    status: 'active',
     reactivatedBy,
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  })
 
-  return normalizeEmployee((await ref.get()).data(), uid);
+  return normalizeEmployee((await ref.get()).data(), uid)
 }
 
 /**
@@ -539,22 +488,20 @@ export async function reactivateEmployee(uid, reactivatedBy) {
  * @returns {Promise<object>}
  */
 export async function toggleOnboardingItem(uid, body, actorUid) {
-  const empRef = db.collection("employees").doc(uid);
-  const empSnap = await empRef.get();
-  if (!empSnap.exists)
-    throw new AppError(404, "NOT_FOUND", "Employee not found");
+  const empRef = db.collection('employees').doc(uid)
+  const empSnap = await empRef.get()
+  if (!empSnap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
 
-  const checklistRef = empRef.collection("onboarding").doc("checklist");
-  const checklistSnap = await checklistRef.get();
+  const checklistRef = empRef.collection('onboarding').doc('checklist')
+  const checklistSnap = await checklistRef.get()
   const items = checklistSnap.exists
     ? (checklistSnap.data().items ?? buildDefaultOnboardingItems())
-    : buildDefaultOnboardingItems();
+    : buildDefaultOnboardingItems()
 
-  const exists = items.some((item) => item.id === body.itemId);
-  if (!exists)
-    throw new AppError(404, "NOT_FOUND", "Onboarding checklist item not found");
+  const exists = items.some((item) => item.id === body.itemId)
+  if (!exists) throw new AppError(404, 'NOT_FOUND', 'Onboarding checklist item not found')
 
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date().toISOString()
   const nextItems = items.map((item) =>
     item.id === body.itemId
       ? {
@@ -563,12 +510,12 @@ export async function toggleOnboardingItem(uid, body, actorUid) {
           completedBy: body.completed ? actorUid : null,
           completedAt: body.completed ? nowIso : null,
         }
-      : item,
-  );
+      : item
+  )
 
-  const doc = { items: nextItems, updatedAt: FieldValue.serverTimestamp() };
-  await checklistRef.set(doc, { merge: true });
-  return doc;
+  const doc = { items: nextItems, updatedAt: FieldValue.serverTimestamp() }
+  await checklistRef.set(doc, { merge: true })
+  return doc
 }
 
 /**
@@ -580,49 +527,32 @@ export async function toggleOnboardingItem(uid, body, actorUid) {
  * @returns {Promise<object>}
  */
 export async function applyLeave(uid, data, requestedBy) {
-  const start = new Date(data.startDate);
-  const end = new Date(data.endDate);
+  const start = new Date(data.startDate)
+  const end = new Date(data.endDate)
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new AppError(
-      400,
-      "INVALID_DATE",
-      "Valid startDate and endDate are required",
-    );
+    throw new AppError(400, 'INVALID_DATE', 'Valid startDate and endDate are required')
   }
   if (end < start) {
-    throw new AppError(
-      400,
-      "INVALID_DATE",
-      "Leave end date must be on or after start date",
-    );
+    throw new AppError(400, 'INVALID_DATE', 'Leave end date must be on or after start date')
   }
 
   // Validate 3-day minimum server-side
-  const minStart = new Date();
-  minStart.setHours(0, 0, 0, 0);
-  minStart.setDate(minStart.getDate() + 3);
+  const minStart = new Date()
+  minStart.setHours(0, 0, 0, 0)
+  minStart.setDate(minStart.getDate() + 3)
   if (start < minStart) {
-    throw new AppError(
-      400,
-      "INVALID_DATE",
-      "Leave start date must be at least 3 days from today",
-    );
+    throw new AppError(400, 'INVALID_DATE', 'Leave start date must be at least 3 days from today')
   }
 
-  const empSnap = await db.collection("employees").doc(uid).get();
-  if (!empSnap.exists)
-    throw new AppError(404, "NOT_FOUND", "Employee not found");
-  const emp = normalizeEmployee(empSnap.data(), empSnap.id);
+  const empSnap = await db.collection('employees').doc(uid).get()
+  if (!empSnap.exists) throw new AppError(404, 'NOT_FOUND', 'Employee not found')
+  const emp = normalizeEmployee(empSnap.data(), empSnap.id)
 
-  const ref = db
-    .collection("employees")
-    .doc(uid)
-    .collection("leaveRequests")
-    .doc();
+  const ref = db.collection('employees').doc(uid).collection('leaveRequests').doc()
   const doc = {
     ...data,
     id: ref.id,
-    status: "pending",
+    status: 'pending',
     approvals: [],
     approvalLog: [],
     requestedBy,
@@ -630,25 +560,25 @@ export async function applyLeave(uid, data, requestedBy) {
     resolvedAt: null,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  };
-  await ref.set(doc);
+  }
+  await ref.set(doc)
 
-  const approvers = await getApproverUids(uid);
+  const approvers = await getApproverUids(uid)
   if (approvers.length > 0) {
     await Promise.all(
       approvers.map((approverUid) =>
         notificationsService.create(
           approverUid,
-          "leave_request",
-          "New leave request awaiting approval",
+          'leave_request',
+          'New leave request awaiting approval',
           `${emp.fullName} requested leave (${data.startDate} to ${data.endDate}).`,
-          uid,
-        ),
-      ),
-    );
+          uid
+        )
+      )
+    )
   }
 
-  return doc;
+  return doc
 }
 
 /**
@@ -658,12 +588,12 @@ export async function applyLeave(uid, data, requestedBy) {
  */
 export async function listLeaveRequests(uid) {
   const snap = await db
-    .collection("employees")
+    .collection('employees')
     .doc(uid)
-    .collection("leaveRequests")
-    .orderBy("createdAt", "desc")
-    .get();
-  return snap.docs.map((d) => d.data());
+    .collection('leaveRequests')
+    .orderBy('createdAt', 'desc')
+    .get()
+  return snap.docs.map((d) => d.data())
 }
 
 /**
@@ -678,49 +608,41 @@ export async function approveLeave(uid, leaveId, approverUid) {
   if (uid === approverUid) {
     throw new AppError(
       403,
-      "SELF_APPROVAL_NOT_ALLOWED",
-      "You cannot approve your own leave request",
-    );
+      'SELF_APPROVAL_NOT_ALLOWED',
+      'You cannot approve your own leave request'
+    )
   }
 
-  const col = `employees/${uid}/leaveRequests`;
-  const { doc, justActivated } = await addApproval(
-    col,
-    leaveId,
-    approverUid,
-    APPROVAL_THRESHOLD,
-    {
-      status: "approved",
-      resolvedAt: FieldValue.serverTimestamp(),
-    },
-  );
+  const col = `employees/${uid}/leaveRequests`
+  const { doc, justActivated } = await addApproval(col, leaveId, approverUid, APPROVAL_THRESHOLD, {
+    status: 'approved',
+    resolvedAt: FieldValue.serverTimestamp(),
+  })
 
   if (justActivated) {
-    const empSnap = await db.collection("employees").doc(uid).get();
-    const empName = empSnap.exists
-      ? (empSnap.data().fullName ?? empSnap.data().name ?? uid)
-      : uid;
+    const empSnap = await db.collection('employees').doc(uid).get()
+    const empName = empSnap.exists ? (empSnap.data().fullName ?? empSnap.data().name ?? uid) : uid
 
     await Promise.all([
       calendarService.upsertAutoEvent(
-        "leave_approved",
+        'leave_approved',
         leaveId,
-        "leave",
+        'leave',
         doc.startDate,
         `Leave: ${empName}`,
-        doc.endDate ?? null,
+        doc.endDate ?? null
       ),
       notificationsService.create(
         uid,
-        "leave_approved",
-        "Leave request approved",
+        'leave_approved',
+        'Leave request approved',
         `Your leave from ${doc.startDate} to ${doc.endDate} has been approved.`,
-        uid,
+        uid
       ),
-    ]);
+    ])
   }
 
-  return doc;
+  return doc
 }
 
 /**
@@ -731,36 +653,31 @@ export async function approveLeave(uid, leaveId, approverUid) {
  * @returns {Promise<object>}
  */
 export async function rejectLeave(uid, leaveId, actorUid) {
-  const ref = db.collection(`employees/${uid}/leaveRequests`).doc(leaveId);
-  const snap = await ref.get();
-  if (!snap.exists)
-    throw new AppError(404, "NOT_FOUND", "Leave request not found");
+  const ref = db.collection(`employees/${uid}/leaveRequests`).doc(leaveId)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Leave request not found')
 
-  const leave = snap.data();
-  if (leave.status !== "pending") {
-    throw new AppError(
-      400,
-      "INVALID_STATUS",
-      `Cannot reject a ${leave.status} leave request`,
-    );
+  const leave = snap.data()
+  if (leave.status !== 'pending') {
+    throw new AppError(400, 'INVALID_STATUS', `Cannot reject a ${leave.status} leave request`)
   }
 
   await ref.update({
-    status: "rejected",
+    status: 'rejected',
     rejectedBy: actorUid,
     resolvedAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  })
 
   await notificationsService.create(
     uid,
-    "leave_rejected",
-    "Leave request rejected",
+    'leave_rejected',
+    'Leave request rejected',
     `Your leave request (${leave.startDate} to ${leave.endDate}) was rejected.`,
-    uid,
-  );
+    uid
+  )
 
-  return (await ref.get()).data();
+  return (await ref.get()).data()
 }
 
 /**
@@ -774,37 +691,28 @@ export async function rejectLeave(uid, leaveId, actorUid) {
  */
 export async function cancelLeave(uid, leaveId, actorUid, canApprove = false) {
   if (actorUid !== uid && !canApprove) {
-    throw new AppError(
-      403,
-      "FORBIDDEN",
-      "You can only cancel your own leave requests",
-    );
+    throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own leave requests')
   }
 
-  const ref = db.collection(`employees/${uid}/leaveRequests`).doc(leaveId);
-  const snap = await ref.get();
-  if (!snap.exists)
-    throw new AppError(404, "NOT_FOUND", "Leave request not found");
+  const ref = db.collection(`employees/${uid}/leaveRequests`).doc(leaveId)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Leave request not found')
 
-  const leave = snap.data();
-  if (leave.status === "cancelled" || leave.status === "rejected") {
-    throw new AppError(
-      400,
-      "INVALID_STATUS",
-      `Leave request is already ${leave.status}`,
-    );
+  const leave = snap.data()
+  if (leave.status === 'cancelled' || leave.status === 'rejected') {
+    throw new AppError(400, 'INVALID_STATUS', `Leave request is already ${leave.status}`)
   }
 
   await ref.update({
-    status: "cancelled",
+    status: 'cancelled',
     cancelledBy: actorUid,
     resolvedAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  })
 
-  if (leave.status === "approved") {
-    await calendarService.deleteAutoEvent("leave_approved", leaveId);
+  if (leave.status === 'approved') {
+    await calendarService.deleteAutoEvent('leave_approved', leaveId)
   }
 
-  return (await ref.get()).data();
+  return (await ref.get()).data()
 }

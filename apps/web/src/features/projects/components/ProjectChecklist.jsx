@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { useState } from "react";
+import { useState } from 'react'
 import {
   AlertCircle,
   Calendar,
@@ -11,18 +11,12 @@ import {
   Plus,
   Trash2,
   User,
-} from "lucide-react";
-import { FEATURES } from "@gekko/constants";
-import { ProjectChecklistCreateSchema } from "@gekko/schemas";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+} from 'lucide-react'
+import { FEATURES } from '@gekko/constants'
+import { ProjectChecklistCreateSchema } from '@gekko/schemas'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -30,17 +24,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { useFeature } from "@/features/employees/hooks/useFeature";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { useFeature } from '@/features/employees/hooks/useFeature'
+import { cn } from '@/lib/utils'
 import {
   useCreateChecklistItem,
   useDeleteChecklistItem,
   useProjectChecklist,
   useUpdateChecklistItem,
-} from "../hooks/useProjectCollaboration";
-import { formatProjectDate, toDate } from "../utils/project-helpers";
+} from '../hooks/useProjectCollaboration'
+import { formatProjectDate, toDate } from '../utils/project-helpers'
 
 /**
  * Formats an ISO string or Timestamp to YYYY-MM-DD for date inputs.
@@ -48,8 +42,8 @@ import { formatProjectDate, toDate } from "../utils/project-helpers";
  * @returns {string}
  */
 function toDateInput(value) {
-  const date = toDate(value);
-  return date ? date.toISOString().slice(0, 10) : "";
+  const date = toDate(value)
+  return date ? date.toISOString().slice(0, 10) : ''
 }
 
 /**
@@ -58,103 +52,103 @@ function toDateInput(value) {
  * @param {{ projectId: string, teamMembers?: object[] }} props
  */
 export function ProjectChecklist({ projectId, teamMembers = [] }) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
-  const canEdit = useFeature(FEATURES.PROJECTS_EDIT);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
+  const canEdit = useFeature(FEATURES.PROJECTS_EDIT)
 
-  const { data: items = [], isLoading, error } = useProjectChecklist(projectId);
-  const createMutation = useCreateChecklistItem(projectId);
-  const updateMutation = useUpdateChecklistItem(projectId);
-  const deleteMutation = useDeleteChecklistItem(projectId);
+  const { data: items = [], isLoading, error } = useProjectChecklist(projectId)
+  const createMutation = useCreateChecklistItem(projectId)
+  const updateMutation = useUpdateChecklistItem(projectId)
+  const deleteMutation = useDeleteChecklistItem(projectId)
 
-  const [title, setTitle] = useState("");
-  const [assigneeUid, setAssigneeUid] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [formError, setFormError] = useState(null);
+  const [title, setTitle] = useState('')
+  const [assigneeUid, setAssigneeUid] = useState('')
+  const [dueDate, setDueDate] = useState('')
+  const [formError, setFormError] = useState(null)
 
-  const [editingItemId, setEditingItemId] = useState(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [editAssigneeUid, setEditAssigneeUid] = useState("");
-  const [editDueDate, setEditDueDate] = useState("");
-  const [deletingItem, setDeletingItem] = useState(null);
+  const [editingItemId, setEditingItemId] = useState(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editAssigneeUid, setEditAssigneeUid] = useState('')
+  const [editDueDate, setEditDueDate] = useState('')
+  const [deletingItem, setDeletingItem] = useState(null)
 
-  const completedCount = items.filter((item) => item.isCompleted).length;
+  const completedCount = items.filter((item) => item.isCompleted).length
 
   async function handleAdd(e) {
-    e.preventDefault();
-    setFormError(null);
+    e.preventDefault()
+    setFormError(null)
     const payload = {
       title,
       assigneeUid: assigneeUid || null,
       dueDate: dueDate || null,
-    };
-    const parsed = ProjectChecklistCreateSchema.safeParse(payload);
+    }
+    const parsed = ProjectChecklistCreateSchema.safeParse(payload)
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? "Title is required");
-      return;
+      setFormError(parsed.error.issues[0]?.message ?? 'Title is required')
+      return
     }
     try {
-      await createMutation.mutateAsync(parsed.data);
-      setTitle("");
-      setAssigneeUid("");
-      setDueDate("");
+      await createMutation.mutateAsync(parsed.data)
+      setTitle('')
+      setAssigneeUid('')
+      setDueDate('')
     } catch (err) {
-      setFormError(err.message ?? "Failed to add checklist item");
+      setFormError(err.message ?? 'Failed to add checklist item')
     }
   }
 
   async function handleToggle(item) {
-    if (!canEdit) return;
-    setFormError(null);
+    if (!canEdit) return
+    setFormError(null)
     try {
       await updateMutation.mutateAsync({
         itemId: item.id,
         payload: { isCompleted: !item.isCompleted },
-      });
+      })
     } catch (err) {
-      setFormError(err.message ?? "Failed to update checklist item");
+      setFormError(err.message ?? 'Failed to update checklist item')
     }
   }
 
   function startEdit(item) {
-    setEditingItemId(item.id);
-    setEditTitle(item.title ?? "");
-    setEditAssigneeUid(item.assigneeUid ?? "");
-    setEditDueDate(toDateInput(item.dueDate));
-    setFormError(null);
+    setEditingItemId(item.id)
+    setEditTitle(item.title ?? '')
+    setEditAssigneeUid(item.assigneeUid ?? '')
+    setEditDueDate(toDateInput(item.dueDate))
+    setFormError(null)
   }
 
   async function handleSaveEdit(itemId) {
-    setFormError(null);
+    setFormError(null)
     const parsed = ProjectChecklistCreateSchema.safeParse({
       title: editTitle,
       assigneeUid: editAssigneeUid || null,
       dueDate: editDueDate || null,
-    });
+    })
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? "Title is required");
-      return;
+      setFormError(parsed.error.issues[0]?.message ?? 'Title is required')
+      return
     }
     try {
-      await updateMutation.mutateAsync({ itemId, payload: parsed.data });
-      setEditingItemId(null);
+      await updateMutation.mutateAsync({ itemId, payload: parsed.data })
+      setEditingItemId(null)
     } catch (err) {
-      setFormError(err.message ?? "Failed to update checklist item");
+      setFormError(err.message ?? 'Failed to update checklist item')
     }
   }
 
   async function handleConfirmDelete() {
-    if (!deletingItem) return;
-    setFormError(null);
+    if (!deletingItem) return
+    setFormError(null)
     try {
-      await deleteMutation.mutateAsync(deletingItem.id);
-      setDeletingItem(null);
+      await deleteMutation.mutateAsync(deletingItem.id)
+      setDeletingItem(null)
     } catch (err) {
-      setFormError(err.message ?? "Failed to delete checklist item");
-      setDeletingItem(null);
+      setFormError(err.message ?? 'Failed to delete checklist item')
+      setDeletingItem(null)
     }
   }
 
-  if (!canView) return null;
+  if (!canView) return null
 
   return (
     <Card>
@@ -165,8 +159,8 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
             Milestones &amp; Checklist
           </CardTitle>
           <CardDescription>
-            High-level milestones, reminders, and deliverables only — detailed
-            tasks remain in Trello.
+            High-level milestones, reminders, and deliverables only — detailed tasks remain in
+            Trello.
           </CardDescription>
         </div>
         <Badge variant="secondary" className="self-start sm:self-auto">
@@ -218,13 +212,9 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
               aria-label="Checklist due date"
               className="md:col-span-2"
             />
-            <Button
-              type="submit"
-              disabled={createMutation.isPending}
-              className="md:col-span-2"
-            >
+            <Button type="submit" disabled={createMutation.isPending} className="md:col-span-2">
               <Plus className="h-4 w-4" />
-              {createMutation.isPending ? "Adding…" : "Add"}
+              {createMutation.isPending ? 'Adding…' : 'Add'}
             </Button>
           </form>
         )}
@@ -239,13 +229,9 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {items.map((item) => {
-              const isEditing = editingItemId === item.id;
+              const isEditing = editingItemId === item.id
               return (
-                <li
-                  key={item.id}
-                  data-testid={`checklist-item-${item.id}`}
-                  className="p-3.5"
-                >
+                <li key={item.id} data-testid={`checklist-item-${item.id}`} className="p-3.5">
                   {isEditing ? (
                     <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
                       <Input
@@ -306,9 +292,9 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
                               : `Mark "${item.title}" complete`
                           }
                           className={cn(
-                            "mt-0.5 shrink-0 text-muted-foreground transition-colors",
-                            canEdit && "hover:text-primary",
-                            !canEdit && "cursor-default opacity-70",
+                            'mt-0.5 shrink-0 text-muted-foreground transition-colors',
+                            canEdit && 'hover:text-primary',
+                            !canEdit && 'cursor-default opacity-70'
                           )}
                         >
                           {item.isCompleted ? (
@@ -320,9 +306,8 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
                         <div className="min-w-0">
                           <p
                             className={cn(
-                              "text-sm font-medium text-foreground",
-                              item.isCompleted &&
-                                "text-muted-foreground line-through",
+                              'text-sm font-medium text-foreground',
+                              item.isCompleted && 'text-muted-foreground line-through'
                             )}
                           >
                             {item.title}
@@ -341,9 +326,7 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
                               </span>
                             )}
                             {item.isCompleted && item.completedAt && (
-                              <span>
-                                Completed {formatProjectDate(item.completedAt)}
-                              </span>
+                              <span>Completed {formatProjectDate(item.completedAt)}</span>
                             )}
                           </div>
                         </div>
@@ -376,7 +359,7 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
                     </div>
                   )}
                 </li>
-              );
+              )
             })}
           </ul>
         )}
@@ -386,15 +369,14 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
       <Dialog
         open={Boolean(deletingItem)}
         onOpenChange={(open) => {
-          if (!open) setDeletingItem(null);
+          if (!open) setDeletingItem(null)
         }}
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Delete Checklist Item</DialogTitle>
             <DialogDescription>
-              Remove &ldquo;{deletingItem?.title}&rdquo; from this
-              project&apos;s checklist?
+              Remove &ldquo;{deletingItem?.title}&rdquo; from this project&apos;s checklist?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -406,11 +388,11 @@ export function ProjectChecklist({ projectId, teamMembers = [] }) {
               disabled={deleteMutation.isPending}
               onClick={handleConfirmDelete}
             >
-              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+              {deleteMutation.isPending ? 'Deleting…' : 'Delete'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </Card>
-  );
+  )
 }

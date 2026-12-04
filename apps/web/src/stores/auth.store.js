@@ -1,18 +1,18 @@
-import { create } from "zustand";
+import { create } from 'zustand'
 
 export const useAuthStore = create((set) => ({
   user: null,
+  employeeName: null,
   features: [],
-  isSuperuser: false,
   isLoading: true,
-  setUser: (user, features, isSuperuser = false) =>
+  /** @param {import('firebase/auth').User} user @param {string[]} features @param {string|null} employeeName */
+  setUser: (user, features, employeeName) =>
     set({
       user,
       features,
-      isSuperuser: Boolean(isSuperuser),
+      employeeName: employeeName ?? user?.displayName ?? null,
       isLoading: false,
     }),
-  clearUser: () =>
-    set({ user: null, features: [], isSuperuser: false, isLoading: false }),
+  clearUser: () => set({ user: null, features: [], employeeName: null, isLoading: false }),
   setLoading: (isLoading) => set({ isLoading }),
-}));
+}))

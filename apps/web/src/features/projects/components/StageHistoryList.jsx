@@ -1,13 +1,13 @@
-"use client";
+'use client'
 
-import { ArrowRight, History } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, History } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   PROJECT_STATUS_META,
   SDLC_STAGE_META,
   formatProjectDateTime,
-} from "../utils/project-helpers";
+} from '../utils/project-helpers'
 
 /**
  * Resolves a human-readable label for a stage or status history value.
@@ -16,11 +16,11 @@ import {
  * @returns {string}
  */
 function formatHistoryValue(eventType, value) {
-  if (!value) return "—";
-  if (eventType === "status_changed") {
-    return PROJECT_STATUS_META[value]?.label ?? value;
+  if (!value) return '—'
+  if (eventType === 'status_changed') {
+    return PROJECT_STATUS_META[value]?.label ?? value
   }
-  return SDLC_STAGE_META[value]?.label ?? value;
+  return SDLC_STAGE_META[value]?.label ?? value
 }
 
 /**
@@ -40,16 +40,14 @@ export function StageHistoryList({ history = [], isLoading = false }) {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading activity…</p>
         ) : history.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No stage or status changes recorded yet.
-          </p>
+          <p className="text-sm text-muted-foreground">No stage or status changes recorded yet.</p>
         ) : (
           <ol className="space-y-3">
             {history.map((entry) => {
-              const eventType = entry.eventType ?? "stage_changed";
-              const isStatusEvent = eventType === "status_changed";
-              const fromVal = entry.fromValue ?? entry.fromStage;
-              const toVal = entry.toValue ?? entry.toStage;
+              const eventType = entry.eventType ?? 'stage_changed'
+              const isStatusEvent = eventType === 'status_changed'
+              const fromVal = entry.fromValue ?? entry.fromStage
+              const toVal = entry.toValue ?? entry.toStage
 
               return (
                 <li
@@ -59,18 +57,15 @@ export function StageHistoryList({ history = [], isLoading = false }) {
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
-                      variant={isStatusEvent ? "default" : "secondary"}
+                      variant={isStatusEvent ? 'default' : 'secondary'}
                       className="text-[11px]"
                     >
-                      {isStatusEvent ? "Status Changed" : "SDLC Stage Changed"}
+                      {isStatusEvent ? 'Status Changed' : 'SDLC Stage Changed'}
                     </Badge>
                     <Badge variant="outline" className="text-xs">
                       {formatHistoryValue(eventType, fromVal)}
                     </Badge>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 text-muted-foreground"
-                      aria-hidden="true"
-                    />
+                    <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                     <Badge variant="outline" className="text-xs font-semibold">
                       {formatHistoryValue(eventType, toVal)}
                     </Badge>
@@ -79,20 +74,18 @@ export function StageHistoryList({ history = [], isLoading = false }) {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    By{" "}
+                    By{' '}
                     <span className="font-medium text-foreground">
-                      {entry.changedByName ?? entry.changedBy ?? "Unknown"}
+                      {entry.changedByName ?? entry.changedBy ?? 'Unknown'}
                     </span>
                   </p>
-                  {entry.note && (
-                    <p className="text-xs text-foreground">{entry.note}</p>
-                  )}
+                  {entry.note && <p className="text-xs text-foreground">{entry.note}</p>}
                 </li>
-              );
+              )
             })}
           </ol>
         )}
       </CardContent>
     </Card>
-  );
+  )
 }

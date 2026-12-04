@@ -1,90 +1,90 @@
-import { FEATURES } from "@gekko/constants";
+import { FEATURES } from '@gekko/constants'
 
-export const APPROVAL_THRESHOLD = 3;
-export const MIN_LEAVE_NOTICE_DAYS = 3;
+export const APPROVAL_THRESHOLD = 3
+export const MIN_LEAVE_NOTICE_DAYS = 3
 
 export const EMPLOYEE_STATUS_META = {
   active: {
-    label: "Active",
-    pillClass: "bg-emerald-50 text-emerald-700",
+    label: 'Active',
+    pillClass: 'bg-emerald-50 text-emerald-700',
   },
   pending: {
-    label: "Pending",
-    pillClass: "bg-amber-50 text-amber-700",
+    label: 'Pending',
+    pillClass: 'bg-amber-50 text-amber-700',
   },
   deactivated: {
-    label: "Deactivated",
-    pillClass: "bg-slate-100 text-slate-600",
+    label: 'Deactivated',
+    pillClass: 'bg-slate-100 text-slate-600',
   },
-};
+}
 
 export const LEAVE_STATUS_META = {
   pending: {
-    label: "Pending",
-    pillClass: "bg-amber-50 text-amber-700",
+    label: 'Pending',
+    pillClass: 'bg-amber-50 text-amber-700',
   },
   approved: {
-    label: "Approved",
-    pillClass: "bg-emerald-50 text-emerald-700",
+    label: 'Approved',
+    pillClass: 'bg-emerald-50 text-emerald-700',
   },
   rejected: {
-    label: "Rejected",
-    pillClass: "bg-rose-50 text-rose-700",
+    label: 'Rejected',
+    pillClass: 'bg-rose-50 text-rose-700',
   },
   cancelled: {
-    label: "Cancelled",
-    pillClass: "bg-slate-100 text-slate-600",
+    label: 'Cancelled',
+    pillClass: 'bg-slate-100 text-slate-600',
   },
-};
+}
 
 export const FEATURE_GROUPS = [
   {
-    group: "Dashboard",
-    items: [{ key: FEATURES.DASHBOARD_VIEW, label: "View Dashboard" }],
+    group: 'Dashboard',
+    items: [{ key: FEATURES.DASHBOARD_VIEW, label: 'View Dashboard' }],
   },
   {
-    group: "Projects",
+    group: 'Projects',
     items: [
-      { key: FEATURES.PROJECTS_VIEW, label: "View Projects" },
-      { key: FEATURES.PROJECTS_CREATE, label: "Create Projects" },
-      { key: FEATURES.PROJECTS_EDIT, label: "Edit Projects" },
+      { key: FEATURES.PROJECTS_VIEW, label: 'View Projects' },
+      { key: FEATURES.PROJECTS_CREATE, label: 'Create Projects' },
+      { key: FEATURES.PROJECTS_EDIT, label: 'Edit Projects' },
     ],
   },
   {
-    group: "Employees",
+    group: 'Employees',
     items: [
-      { key: FEATURES.EMPLOYEES_VIEW, label: "View Employees" },
-      { key: FEATURES.EMPLOYEES_CREATE, label: "Create & Edit Employees" },
-      { key: FEATURES.EMPLOYEES_APPROVE, label: "Approve Profiles & Leaves" },
-      { key: FEATURES.EMPLOYEES_DEACTIVATE, label: "Deactivate / Reactivate" },
+      { key: FEATURES.EMPLOYEES_VIEW, label: 'View Employees' },
+      { key: FEATURES.EMPLOYEES_CREATE, label: 'Create & Edit Employees' },
+      { key: FEATURES.EMPLOYEES_APPROVE, label: 'Approve Profiles & Leaves' },
+      { key: FEATURES.EMPLOYEES_DEACTIVATE, label: 'Deactivate / Reactivate' },
     ],
   },
   {
-    group: "Leads & Clients",
+    group: 'Leads & Clients',
     items: [
-      { key: FEATURES.LEADS_VIEW, label: "View Leads" },
-      { key: FEATURES.LEADS_CREATE, label: "Create Leads" },
-      { key: FEATURES.LEADS_EDIT, label: "Edit Leads" },
-      { key: FEATURES.CLIENTS_VIEW, label: "View Clients" },
-      { key: FEATURES.CLIENTS_EDIT, label: "Edit Clients" },
+      { key: FEATURES.LEADS_VIEW, label: 'View Leads' },
+      { key: FEATURES.LEADS_CREATE, label: 'Create Leads' },
+      { key: FEATURES.LEADS_EDIT, label: 'Edit Leads' },
+      { key: FEATURES.CLIENTS_VIEW, label: 'View Clients' },
+      { key: FEATURES.CLIENTS_EDIT, label: 'Edit Clients' },
     ],
   },
   {
-    group: "Finance",
+    group: 'Finance',
     items: [
-      { key: FEATURES.FINANCE_VIEW, label: "View Finance & Salaries" },
-      { key: FEATURES.FINANCE_MANAGE, label: "Manage Finance" },
+      { key: FEATURES.FINANCE_VIEW, label: 'View Finance & Salaries' },
+      { key: FEATURES.FINANCE_MANAGE, label: 'Manage Finance' },
     ],
   },
   {
-    group: "Calendar & GitHub",
+    group: 'Calendar & GitHub',
     items: [
-      { key: FEATURES.CALENDAR_VIEW, label: "View Calendar" },
-      { key: FEATURES.CALENDAR_CREATE, label: "Create Calendar Events" },
-      { key: FEATURES.GITHUB_VIEW, label: "View GitHub Activity" },
+      { key: FEATURES.CALENDAR_VIEW, label: 'View Calendar' },
+      { key: FEATURES.CALENDAR_CREATE, label: 'Create Calendar Events' },
+      { key: FEATURES.GITHUB_VIEW, label: 'View GitHub Activity' },
     ],
   },
-];
+]
 
 /**
  * Convert Firestore Timestamp, ISO string, or Date into a JS Date object.
@@ -92,21 +92,21 @@ export const FEATURE_GROUPS = [
  * @returns {Date|null}
  */
 export function toDate(value) {
-  if (!value) return null;
+  if (!value) return null
   if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
+    return Number.isNaN(value.getTime()) ? null : value
   }
-  if (typeof value === "object" && typeof value.toDate === "function") {
-    return value.toDate();
+  if (typeof value === 'object' && typeof value.toDate === 'function') {
+    return value.toDate()
   }
-  if (typeof value === "object" && typeof value._seconds === "number") {
-    return new Date(value._seconds * 1000);
+  if (typeof value === 'object' && typeof value._seconds === 'number') {
+    return new Date(value._seconds * 1000)
   }
-  if (typeof value === "object" && typeof value.seconds === "number") {
-    return new Date(value.seconds * 1000);
+  if (typeof value === 'object' && typeof value.seconds === 'number') {
+    return new Date(value.seconds * 1000)
   }
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
 /**
@@ -115,13 +115,13 @@ export function toDate(value) {
  * @returns {string}
  */
 export function formatEmployeeDate(value) {
-  const date = toDate(value);
-  if (!date) return "—";
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  const date = toDate(value)
+  if (!date) return '—'
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 }
 
 /**
@@ -130,15 +130,15 @@ export function formatEmployeeDate(value) {
  * @returns {string}
  */
 export function formatEmployeeDateTime(value) {
-  const date = toDate(value);
-  if (!date) return "—";
-  return date.toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const date = toDate(value)
+  if (!date) return '—'
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }
 
 /**
@@ -147,12 +147,12 @@ export function formatEmployeeDateTime(value) {
  * @returns {string}
  */
 export function formatSalary(amount) {
-  if (typeof amount !== "number" || Number.isNaN(amount)) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  if (typeof amount !== 'number' || Number.isNaN(amount)) return '—'
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(amount)
 }
 
 /**
@@ -161,11 +161,11 @@ export function formatSalary(amount) {
  * @returns {string}
  */
 export function getInitials(name) {
-  if (!name || typeof name !== "string") return "?";
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  if (!name || typeof name !== 'string') return '?'
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
 /**
@@ -174,15 +174,11 @@ export function getInitials(name) {
  * @returns {string}
  */
 export function getMinLeaveDateInputValue(now = new Date()) {
-  const target = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + MIN_LEAVE_NOTICE_DAYS,
-  );
-  const year = target.getFullYear();
-  const month = String(target.getMonth() + 1).padStart(2, "0");
-  const day = String(target.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + MIN_LEAVE_NOTICE_DAYS)
+  const year = target.getFullYear()
+  const month = String(target.getMonth() + 1).padStart(2, '0')
+  const day = String(target.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 /**
@@ -192,14 +188,12 @@ export function getMinLeaveDateInputValue(now = new Date()) {
  * @returns {boolean}
  */
 export function isValidLeaveStartDate(dateValue, now = new Date()) {
-  if (!dateValue) return false;
-  const parsed = parseLocalOrIsoDate(dateValue);
-  if (!parsed) return false;
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const minAllowed = new Date(
-    todayStart.getTime() + MIN_LEAVE_NOTICE_DAYS * 86_400_000,
-  );
-  return parsed.getTime() >= minAllowed.getTime();
+  if (!dateValue) return false
+  const parsed = parseLocalOrIsoDate(dateValue)
+  if (!parsed) return false
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const minAllowed = new Date(todayStart.getTime() + MIN_LEAVE_NOTICE_DAYS * 86_400_000)
+  return parsed.getTime() >= minAllowed.getTime()
 }
 
 /**
@@ -208,12 +202,12 @@ export function isValidLeaveStartDate(dateValue, now = new Date()) {
  * @returns {Date|null}
  */
 export function parseLocalOrIsoDate(dateValue) {
-  if (!dateValue) return null;
+  if (!dateValue) return null
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-    const [y, m, d] = dateValue.split("-").map(Number);
-    return new Date(y, m - 1, d);
+    const [y, m, d] = dateValue.split('-').map(Number)
+    return new Date(y, m - 1, d)
   }
-  return toDate(dateValue);
+  return toDate(dateValue)
 }
 
 /**
@@ -222,12 +216,12 @@ export function parseLocalOrIsoDate(dateValue) {
  * @returns {string}
  */
 export function toDateInputValue(value) {
-  const date = toDate(value);
-  if (!date) return "";
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const date = toDate(value)
+  if (!date) return ''
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 /**
@@ -236,6 +230,6 @@ export function toDateInputValue(value) {
  * @param {string} [fallback]
  * @returns {string}
  */
-export function extractApiError(error, fallback = "Something went wrong") {
-  return error?.response?.data?.error?.message || error?.message || fallback;
+export function extractApiError(error, fallback = 'Something went wrong') {
+  return error?.response?.data?.error?.message || error?.message || fallback
 }
