@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src --ext .js,.jsx",
+    "lint": "eslint src",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -48,7 +48,7 @@
   "devDependencies": {
     "@gekko/config": "workspace:*",
     "@mswjs/data": "latest",
-    "@playwright/test": "latest",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "latest",
     "@testing-library/react": "latest",

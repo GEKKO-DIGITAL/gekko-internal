@@ -1,9 +1,9 @@
-"use client";
+'use client'
 
-import { useQuery } from "@tanstack/react-query";
-import { FEATURES } from "@gekko/constants";
-import { useFeature } from "@/features/employees/hooks/useFeature";
-import { getProjectHistory } from "../api/projects.api";
+import { useQuery } from '@tanstack/react-query'
+import { FEATURES } from '@gekko/constants'
+import { useFeature } from '@/features/employees/hooks/useFeature'
+import { getProjectHistory } from '../api/projects.api'
 
 /**
  * Fetches SDLC stage transition history for a project.
@@ -12,13 +12,13 @@ import { getProjectHistory } from "../api/projects.api";
  * @param {object} [options]
  */
 export function useProjectHistory(id, options = {}) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
 
   return useQuery({
-    queryKey: ["projects", id, "history"],
+    queryKey: ['projects', id, 'history'],
     queryFn: () => getProjectHistory(id),
     enabled: Boolean(id) && canView && (options.enabled ?? true),
     staleTime: 30_000,
     ...options,
-  });
+  })
 }

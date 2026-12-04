@@ -1,12 +1,10 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState } from 'react'
+import Link from 'next/link'
 import {
   AlertCircle,
   ArrowLeft,
-  Building2,
-  Calendar,
   CheckSquare,
   Clock,
   Edit3,
@@ -18,28 +16,19 @@ import {
   UserCheck,
   Users,
   Wallet,
-} from "lucide-react";
-import { FEATURES, PROJECT_STATUSES, SDLC_STAGES } from "@gekko/constants";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useFeature } from "@/features/employees/hooks/useFeature";
-import { cn, formatCurrency } from "@/lib/utils";
-import { useProject } from "../hooks/useProject";
-import { useProjectHistory } from "../hooks/useProjectHistory";
-import {
-  useUpdateProjectStage,
-  useUpdateProjectStatus,
-} from "../hooks/useProjectMutations";
-import { useProjectFinance } from "../hooks/useProjectCollaboration";
+} from 'lucide-react'
+import { FEATURES, PROJECT_STATUSES, SDLC_STAGES } from '@gekko/constants'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useFeature } from '@/features/employees/hooks/useFeature'
+import { cn, formatCurrency } from '@/lib/utils'
+import { useProject } from '../hooks/useProject'
+import { useProjectHistory } from '../hooks/useProjectHistory'
+import { useUpdateProjectStage, useUpdateProjectStatus } from '../hooks/useProjectMutations'
+import { useProjectFinance } from '../hooks/useProjectCollaboration'
 import {
   PROJECT_STATUS_META,
   SDLC_STAGE_META,
@@ -49,12 +38,12 @@ import {
   getInitials,
   getTrelloProgress,
   isDeadlineOverdue,
-} from "../utils/project-helpers";
-import { ProjectAttachments } from "./ProjectAttachments";
-import { ProjectChecklist } from "./ProjectChecklist";
-import { ProjectDiscussion } from "./ProjectDiscussion";
-import { ProjectFormDialog } from "./ProjectFormDialog";
-import { StageHistoryList } from "./StageHistoryList";
+} from '../utils/project-helpers'
+import { ProjectAttachments } from './ProjectAttachments'
+import { ProjectChecklist } from './ProjectChecklist'
+import { ProjectDiscussion } from './ProjectDiscussion'
+import { ProjectFormDialog } from './ProjectFormDialog'
+import { StageHistoryList } from './StageHistoryList'
 
 /**
  * Dedicated project details page (/projects/[id]) organized into clear tabs:
@@ -62,31 +51,30 @@ import { StageHistoryList } from "./StageHistoryList";
  * @param {{ projectId: string }} props
  */
 export function ProjectDetailView({ projectId }) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
-  const canEdit = useFeature(FEATURES.PROJECTS_EDIT);
-  const canViewFinance = useFeature(FEATURES.FINANCE_VIEW);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
+  const canEdit = useFeature(FEATURES.PROJECTS_EDIT)
+  const canViewFinance = useFeature(FEATURES.FINANCE_VIEW)
 
-  const { data: project, isLoading, error } = useProject(projectId);
-  const { data: history = [], isLoading: historyLoading } =
-    useProjectHistory(projectId);
+  const { data: project, isLoading, error } = useProject(projectId)
+  const { data: history = [], isLoading: historyLoading } = useProjectHistory(projectId)
   const {
     data: finance,
     isLoading: financeLoading,
     error: financeError,
-  } = useProjectFinance(projectId);
+  } = useProjectFinance(projectId)
 
-  const stageMutation = useUpdateProjectStage();
-  const statusMutation = useUpdateProjectStatus();
+  const stageMutation = useUpdateProjectStage()
+  const statusMutation = useUpdateProjectStatus()
 
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [actionError, setActionError] = useState(null);
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [actionError, setActionError] = useState(null)
 
   if (!canView) {
     return (
       <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
         You do not have permission to view project details.
       </div>
-    );
+    )
   }
 
   if (isLoading) {
@@ -96,7 +84,7 @@ export function ProjectDetailView({ projectId }) {
         <div className="h-10 w-full animate-pulse rounded bg-muted/60" />
         <div className="h-56 animate-pulse rounded-lg border border-border bg-muted/40" />
       </div>
-    );
+    )
   }
 
   if (error || !project) {
@@ -114,50 +102,45 @@ export function ProjectDetailView({ projectId }) {
           className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error?.message ?? "Project not found."}</span>
+          <span>{error?.message ?? 'Project not found.'}</span>
         </div>
       </div>
-    );
+    )
   }
 
-  const statusMeta =
-    PROJECT_STATUS_META[project.status] ?? PROJECT_STATUS_META.active;
-  const stageMeta =
-    SDLC_STAGE_META[project.sdlcStage] ?? SDLC_STAGE_META.requirement;
+  const statusMeta = PROJECT_STATUS_META[project.status] ?? PROJECT_STATUS_META.active
+  const stageMeta = SDLC_STAGE_META[project.sdlcStage] ?? SDLC_STAGE_META.requirement
   const trelloSyncMeta =
-    TRELLO_SYNC_STATUS_META[project.trelloSyncStatus] ??
-    TRELLO_SYNC_STATUS_META.not_linked;
+    TRELLO_SYNC_STATUS_META[project.trelloSyncStatus] ?? TRELLO_SYNC_STATUS_META.not_linked
   const { done, total, percentage } = getTrelloProgress(
     project.trelloCardsDone,
-    project.trelloCardTotal,
-  );
-  const overdue = isDeadlineOverdue(project.deadline, project.status);
-  const teamMembers = project.teamMembers ?? project.memberSnapshots ?? [];
+    project.trelloCardTotal
+  )
+  const overdue = isDeadlineOverdue(project.deadline, project.status)
+  const teamMembers = project.teamMembers ?? project.memberSnapshots ?? []
 
   function handleStageChange(e) {
-    const nextStage = e.target.value;
-    if (nextStage === project.sdlcStage) return;
-    setActionError(null);
+    const nextStage = e.target.value
+    if (nextStage === project.sdlcStage) return
+    setActionError(null)
     stageMutation.mutate(
       { id: project.id, sdlcStage: nextStage },
       {
-        onError: (err) =>
-          setActionError(err.message ?? "Failed to change SDLC stage"),
-      },
-    );
+        onError: (err) => setActionError(err.message ?? 'Failed to change SDLC stage'),
+      }
+    )
   }
 
   function handleStatusChange(e) {
-    const nextStatus = e.target.value;
-    if (nextStatus === project.status) return;
-    setActionError(null);
+    const nextStatus = e.target.value
+    if (nextStatus === project.status) return
+    setActionError(null)
     statusMutation.mutate(
       { id: project.id, status: nextStatus },
       {
-        onError: (err) =>
-          setActionError(err.message ?? "Failed to change project status"),
-      },
-    );
+        onError: (err) => setActionError(err.message ?? 'Failed to change project status'),
+      }
+    )
   }
 
   return (
@@ -174,19 +157,12 @@ export function ProjectDetailView({ projectId }) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {project.name}
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">{project.name}</h1>
             <Badge variant="outline" className={statusMeta.className}>
               {statusMeta.label}
             </Badge>
-            <Badge
-              variant="outline"
-              className={cn("gap-1.5", stageMeta.badgeClass)}
-            >
-              <span
-                className={cn("h-2 w-2 rounded-full", stageMeta.dotClass)}
-              />
+            <Badge variant="outline" className={cn('gap-1.5', stageMeta.badgeClass)}>
+              <span className={cn('h-2 w-2 rounded-full', stageMeta.dotClass)} />
               {stageMeta.label}
             </Badge>
           </div>
@@ -259,11 +235,7 @@ export function ProjectDetailView({ projectId }) {
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{actionError}</span>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setActionError(null)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setActionError(null)}>
             Dismiss
           </Button>
         </div>
@@ -303,10 +275,7 @@ export function ProjectDetailView({ projectId }) {
                         >
                           <Avatar className="h-6 w-6">
                             {member.photoUrl && (
-                              <AvatarImage
-                                src={member.photoUrl}
-                                alt={member.name}
-                              />
+                              <AvatarImage src={member.photoUrl} alt={member.name} />
                             )}
                             <AvatarFallback className="text-[10px]">
                               {getInitials(member.name)}
@@ -353,9 +322,7 @@ export function ProjectDetailView({ projectId }) {
                         {project.clientName}
                       </Link>
                     ) : (
-                      <span className="font-normal text-muted-foreground">
-                        Internal
-                      </span>
+                      <span className="font-normal text-muted-foreground">Internal</span>
                     )}
                   </dd>
                 </div>
@@ -364,23 +331,19 @@ export function ProjectDetailView({ projectId }) {
                   <dt className="text-muted-foreground">Due date</dt>
                   <dd
                     className={cn(
-                      "col-span-2 font-medium",
-                      overdue
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-foreground",
+                      'col-span-2 font-medium',
+                      overdue ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'
                     )}
                   >
                     {formatProjectDate(project.deadline)}
-                    {overdue && " (Overdue)"}
+                    {overdue && ' (Overdue)'}
                   </dd>
                 </div>
 
                 <div className="grid grid-cols-3 items-center gap-2">
                   <dt className="text-muted-foreground">Budget</dt>
                   <dd className="col-span-2 font-medium text-foreground">
-                    {project.budget != null
-                      ? formatCurrency(project.budget)
-                      : "—"}
+                    {project.budget != null ? formatCurrency(project.budget) : '—'}
                   </dd>
                 </div>
 
@@ -398,7 +361,7 @@ export function ProjectDetailView({ projectId }) {
                     </span>
                     <Badge
                       variant="outline"
-                      className={cn("text-[10px]", trelloSyncMeta.className)}
+                      className={cn('text-[10px]', trelloSyncMeta.className)}
                     >
                       {trelloSyncMeta.label}
                     </Badge>
@@ -417,11 +380,7 @@ export function ProjectDetailView({ projectId }) {
                     <dt className="pt-0.5 text-muted-foreground">Tech stack</dt>
                     <dd className="col-span-2 flex flex-wrap gap-1.5">
                       {project.techStack.map((tech) => (
-                        <Badge
-                          key={tech}
-                          variant="secondary"
-                          className="font-normal"
-                        >
+                        <Badge key={tech} variant="secondary" className="font-normal">
                           {tech}
                         </Badge>
                       ))}
@@ -432,9 +391,7 @@ export function ProjectDetailView({ projectId }) {
 
               {/* Soft rounded Description box */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Description
-                </h3>
+                <h3 className="text-sm font-semibold text-foreground">Description</h3>
                 <div className="min-h-20 rounded-xl bg-muted/40 p-4 text-sm leading-relaxed text-foreground">
                   <p className="whitespace-pre-wrap">{project.description}</p>
                 </div>
@@ -442,10 +399,7 @@ export function ProjectDetailView({ projectId }) {
 
               {/* Bottom 2-column grid: Checklist + Comments (with file upload) */}
               <div className="grid grid-cols-1 gap-6 border-t border-border/60 pt-5 lg:grid-cols-2">
-                <ProjectChecklist
-                  projectId={project.id}
-                  teamMembers={teamMembers}
-                />
+                <ProjectChecklist projectId={project.id} teamMembers={teamMembers} />
                 <ProjectDiscussion projectId={project.id} compact />
               </div>
             </CardContent>
@@ -466,9 +420,7 @@ export function ProjectDetailView({ projectId }) {
             </CardHeader>
             <CardContent>
               {teamMembers.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No team members assigned yet.
-                </p>
+                <p className="text-sm text-muted-foreground">No team members assigned yet.</p>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {teamMembers.map((member) => (
@@ -478,23 +430,16 @@ export function ProjectDetailView({ projectId }) {
                       className="flex items-start gap-3 rounded-lg border border-border p-3.5 transition-colors hover:border-primary/40 hover:bg-accent/30"
                     >
                       <Avatar className="h-10 w-10">
-                        {member.photoUrl && (
-                          <AvatarImage
-                            src={member.photoUrl}
-                            alt={member.name}
-                          />
-                        )}
-                        <AvatarFallback>
-                          {getInitials(member.name)}
-                        </AvatarFallback>
+                        {member.photoUrl && <AvatarImage src={member.photoUrl} alt={member.name} />}
+                        <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 space-y-0.5">
                         <p className="truncate text-sm font-semibold text-foreground">
                           {member.name}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {member.designation ?? "Team Member"}
-                          {member.department ? ` · ${member.department}` : ""}
+                          {member.designation ?? 'Team Member'}
+                          {member.department ? ` · ${member.department}` : ''}
                         </p>
                         {member.email && (
                           <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
@@ -503,9 +448,7 @@ export function ProjectDetailView({ projectId }) {
                           </p>
                         )}
                         {member.githubHandle && (
-                          <p className="text-xs text-muted-foreground">
-                            @{member.githubHandle}
-                          </p>
+                          <p className="text-xs text-muted-foreground">@{member.githubHandle}</p>
                         )}
                       </div>
                     </Link>
@@ -526,8 +469,8 @@ export function ProjectDetailView({ projectId }) {
                   Trello Synchronization (Read-Only)
                 </CardTitle>
                 <CardDescription>
-                  Aggregate board counts synced periodically via Cloud Tasks.
-                  Individual Trello cards are managed inside Trello.
+                  Aggregate board counts synced periodically via Cloud Tasks. Individual Trello
+                  cards are managed inside Trello.
                 </CardDescription>
               </div>
               <Badge variant="outline" className={trelloSyncMeta.className}>
@@ -537,32 +480,22 @@ export function ProjectDetailView({ projectId }) {
             <CardContent className="space-y-5">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div className="rounded-lg border border-border p-3.5">
-                  <p className="text-xs text-muted-foreground">
-                    Linked Board ID
-                  </p>
+                  <p className="text-xs text-muted-foreground">Linked Board ID</p>
                   <p className="mt-1 truncate text-sm font-semibold text-foreground">
-                    {project.trelloBoardId ?? "Not linked"}
+                    {project.trelloBoardId ?? 'Not linked'}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border p-3.5">
-                  <p className="text-xs text-muted-foreground">
-                    Completed Cards
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-foreground">
-                    {done}
-                  </p>
+                  <p className="text-xs text-muted-foreground">Completed Cards</p>
+                  <p className="mt-1 text-2xl font-bold text-foreground">{done}</p>
                 </div>
                 <div className="rounded-lg border border-border p-3.5">
                   <p className="text-xs text-muted-foreground">Total Cards</p>
-                  <p className="mt-1 text-2xl font-bold text-foreground">
-                    {total}
-                  </p>
+                  <p className="mt-1 text-2xl font-bold text-foreground">{total}</p>
                 </div>
                 <div className="rounded-lg border border-border p-3.5">
                   <p className="text-xs text-muted-foreground">Completion</p>
-                  <p className="mt-1 text-2xl font-bold text-foreground">
-                    {percentage}%
-                  </p>
+                  <p className="mt-1 text-2xl font-bold text-foreground">{percentage}%</p>
                 </div>
               </div>
 
@@ -574,10 +507,10 @@ export function ProjectDetailView({ projectId }) {
                   className="h-2.5 w-full overflow-hidden rounded-full bg-secondary [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-secondary [&::-webkit-progress-value]:bg-primary"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Last successful sync:{" "}
+                  Last successful sync:{' '}
                   {project.trelloLastSynced
                     ? formatProjectDateTime(project.trelloLastSynced)
-                    : "Never synced"}
+                    : 'Never synced'}
                 </p>
               </div>
             </CardContent>
@@ -593,8 +526,7 @@ export function ProjectDetailView({ projectId }) {
                 Linked GitHub Repositories (Read-Only)
               </CardTitle>
               <CardDescription>
-                Read-only repository statistics synced from the company GitHub
-                organisation.
+                Read-only repository statistics synced from the company GitHub organisation.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -618,8 +550,7 @@ export function ProjectDetailView({ projectId }) {
                         </div>
                         {repo.lastActivityAt && (
                           <span className="text-xs text-muted-foreground">
-                            Last activity:{" "}
-                            {formatProjectDateTime(repo.lastActivityAt)}
+                            Last activity: {formatProjectDateTime(repo.lastActivityAt)}
                           </span>
                         )}
                       </div>
@@ -640,23 +571,17 @@ export function ProjectDetailView({ projectId }) {
                             Pull Requests
                           </p>
                           <p className="mt-0.5 text-sm font-semibold text-foreground">
-                            {repo.openPrs ?? 0} open · {repo.mergedPrs ?? 0}{" "}
-                            merged
+                            {repo.openPrs ?? 0} open · {repo.mergedPrs ?? 0} merged
                           </p>
                         </div>
                         <div className="rounded-md bg-muted/40 p-2.5">
-                          <p className="text-xs text-muted-foreground">
-                            Issues
-                          </p>
+                          <p className="text-xs text-muted-foreground">Issues</p>
                           <p className="mt-0.5 text-sm font-semibold text-foreground">
-                            {repo.openIssues ?? 0} open ·{" "}
-                            {repo.closedIssues ?? 0} closed
+                            {repo.openIssues ?? 0} open · {repo.closedIssues ?? 0} closed
                           </p>
                         </div>
                         <div className="rounded-md bg-muted/40 p-2.5">
-                          <p className="text-xs text-muted-foreground">
-                            Contributors
-                          </p>
+                          <p className="text-xs text-muted-foreground">Contributors</p>
                           <p className="mt-0.5 text-lg font-bold text-foreground">
                             {Array.isArray(repo.contributors)
                               ? repo.contributors.length
@@ -665,23 +590,16 @@ export function ProjectDetailView({ projectId }) {
                         </div>
                       </div>
 
-                      {Array.isArray(repo.contributors) &&
-                        repo.contributors.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs text-muted-foreground">
-                              Contributors:
-                            </span>
-                            {repo.contributors.map((handle) => (
-                              <Badge
-                                key={handle}
-                                variant="outline"
-                                className="text-xs"
-                              >
-                                @{handle}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
+                      {Array.isArray(repo.contributors) && repo.contributors.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs text-muted-foreground">Contributors:</span>
+                          {repo.contributors.map((handle) => (
+                            <Badge key={handle} variant="outline" className="text-xs">
+                              @{handle}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -717,59 +635,45 @@ export function ProjectDetailView({ projectId }) {
                   Project Finance Summary
                 </CardTitle>
                 <CardDescription>
-                  Budget vs. recorded income and expenses (BDT). Visible only
-                  with <code>finance.view</code> permission.
+                  Budget vs. recorded income and expenses (BDT). Visible only with{' '}
+                  <code>finance.view</code> permission.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {financeLoading ? (
-                  <p className="text-sm text-muted-foreground">
-                    Loading financial summary…
-                  </p>
+                  <p className="text-sm text-muted-foreground">Loading financial summary…</p>
                 ) : financeError ? (
-                  <p className="text-sm text-destructive">
-                    {financeError.message}
-                  </p>
+                  <p className="text-sm text-destructive">{financeError.message}</p>
                 ) : (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-lg border border-border p-4">
-                      <p className="text-xs text-muted-foreground">
-                        Project Budget
-                      </p>
+                      <p className="text-xs text-muted-foreground">Project Budget</p>
                       <p className="mt-1 text-xl font-bold text-foreground">
                         {project.budget != null
                           ? formatCurrency(project.budget)
                           : finance?.budget != null
                             ? formatCurrency(finance.budget)
-                            : "—"}
+                            : '—'}
                       </p>
                     </div>
                     <div className="rounded-lg border border-border p-4">
-                      <p className="text-xs text-muted-foreground">
-                        Total Income
-                      </p>
+                      <p className="text-xs text-muted-foreground">Total Income</p>
                       <p className="mt-1 text-xl font-bold text-emerald-600">
                         {formatCurrency(finance?.totalIncome ?? 0)}
                       </p>
                     </div>
                     <div className="rounded-lg border border-border p-4">
-                      <p className="text-xs text-muted-foreground">
-                        Total Expenses
-                      </p>
+                      <p className="text-xs text-muted-foreground">Total Expenses</p>
                       <p className="mt-1 text-xl font-bold text-destructive">
                         {formatCurrency(finance?.totalExpenses ?? 0)}
                       </p>
                     </div>
                     <div className="rounded-lg border border-border p-4">
-                      <p className="text-xs text-muted-foreground">
-                        Net Summary
-                      </p>
+                      <p className="text-xs text-muted-foreground">Net Summary</p>
                       <p
                         className={cn(
-                          "mt-1 text-xl font-bold",
-                          (finance?.net ?? 0) >= 0
-                            ? "text-foreground"
-                            : "text-destructive",
+                          'mt-1 text-xl font-bold',
+                          (finance?.net ?? 0) >= 0 ? 'text-foreground' : 'text-destructive'
                         )}
                       >
                         {formatCurrency(finance?.net ?? 0)}
@@ -803,11 +707,7 @@ export function ProjectDetailView({ projectId }) {
         </TabsContent>
       </Tabs>
 
-      <ProjectFormDialog
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-        project={project}
-      />
+      <ProjectFormDialog open={isEditOpen} onOpenChange={setIsEditOpen} project={project} />
     </div>
-  );
+  )
 }

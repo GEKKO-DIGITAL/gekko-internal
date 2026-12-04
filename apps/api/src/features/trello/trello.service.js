@@ -5,7 +5,7 @@ import { env } from '../../config/env.js'
 const trello = axios.create({
   baseURL: 'https://api.trello.com/1',
   params: {
-    key:   env.TRELLO_API_KEY,
+    key: env.TRELLO_API_KEY,
     token: env.TRELLO_TOKEN,
   },
 })
@@ -22,7 +22,7 @@ export async function syncBoard(projectId, trelloBoardId) {
   })
 
   let total = 0
-  let done  = 0
+  let done = 0
 
   for (const list of lists) {
     const cards = list.cards ?? []
@@ -33,10 +33,10 @@ export async function syncBoard(projectId, trelloBoardId) {
   }
 
   await db.collection('projects').doc(projectId).update({
-    trelloCardTotal:  total,
-    trelloCardsDone:  done,
+    trelloCardTotal: total,
+    trelloCardsDone: done,
     trelloLastSynced: FieldValue.serverTimestamp(),
-    updatedAt:        FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   })
 
   return { projectId, total, done }

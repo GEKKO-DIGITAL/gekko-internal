@@ -1,12 +1,12 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
-import { PROJECT_STATUSES, SDLC_STAGES } from "@gekko/constants";
-import { ProjectCreateSchema, ProjectUpdateSchema } from "@gekko/schemas";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { X } from 'lucide-react'
+import { PROJECT_STATUSES, SDLC_STAGES } from '@gekko/constants'
+import { ProjectCreateSchema, ProjectUpdateSchema } from '@gekko/schemas'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -14,20 +14,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { useProjectFormOptions } from "../hooks/useProjects";
-import {
-  useCreateProject,
-  useUpdateProject,
-} from "../hooks/useProjectMutations";
-import {
-  PROJECT_STATUS_META,
-  SDLC_STAGE_META,
-  toDate,
-} from "../utils/project-helpers";
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { useProjectFormOptions } from '../hooks/useProjects'
+import { useCreateProject, useUpdateProject } from '../hooks/useProjectMutations'
+import { PROJECT_STATUS_META, SDLC_STAGE_META, toDate } from '../utils/project-helpers'
 
 /**
  * Formats an ISO string or Timestamp to YYYY-MM-DD for an <input type="date">.
@@ -35,9 +28,9 @@ import {
  * @returns {string}
  */
 function toDateInputValue(value) {
-  const date = toDate(value);
-  if (!date) return "";
-  return date.toISOString().slice(0, 10);
+  const date = toDate(value)
+  if (!date) return ''
+  return date.toISOString().slice(0, 10)
 }
 
 /**
@@ -46,124 +39,122 @@ function toDateInputValue(value) {
  * @param {{ open: boolean, onOpenChange: (open: boolean) => void, project?: object | null }} props
  */
 export function ProjectFormDialog({ open, onOpenChange, project = null }) {
-  const isEdit = Boolean(project);
-  const [tagInput, setTagInput] = useState("");
-  const [submitError, setSubmitError] = useState(null);
+  const isEdit = Boolean(project)
+  const [tagInput, setTagInput] = useState('')
+  const [submitError, setSubmitError] = useState(null)
 
-  const { employees, clients, repos } = useProjectFormOptions(open);
-  const createMutation = useCreateProject();
-  const updateMutation = useUpdateProject();
+  const { employees, clients, repos } = useProjectFormOptions(open)
+  const createMutation = useCreateProject()
+  const updateMutation = useUpdateProject()
 
   const form = useForm({
     resolver: zodResolver(isEdit ? ProjectUpdateSchema : ProjectCreateSchema),
     defaultValues: {
-      name: "",
-      description: "",
-      clientId: "",
+      name: '',
+      description: '',
+      clientId: '',
       memberIds: [],
       techStack: [],
-      budget: "",
-      deadline: "",
-      sdlcStage: "requirement",
-      status: "active",
-      trelloBoardId: "",
+      budget: '',
+      deadline: '',
+      sdlcStage: 'requirement',
+      status: 'active',
+      trelloBoardId: '',
       githubRepoIds: [],
     },
-  });
+  })
 
   useEffect(() => {
-    if (!open) return;
-    setSubmitError(null);
-    setTagInput("");
+    if (!open) return
+    setSubmitError(null)
+    setTagInput('')
 
     if (project) {
       form.reset({
-        name: project.name ?? "",
-        description: project.description ?? "",
-        clientId: project.clientId ?? "",
+        name: project.name ?? '',
+        description: project.description ?? '',
+        clientId: project.clientId ?? '',
         memberIds: project.memberIds ?? [],
         techStack: project.techStack ?? [],
-        budget: project.budget ?? "",
+        budget: project.budget ?? '',
         deadline: toDateInputValue(project.deadline),
-        sdlcStage: project.sdlcStage ?? "requirement",
-        status: project.status ?? "active",
-        trelloBoardId: project.trelloBoardId ?? "",
+        sdlcStage: project.sdlcStage ?? 'requirement',
+        status: project.status ?? 'active',
+        trelloBoardId: project.trelloBoardId ?? '',
         githubRepoIds: project.githubRepoIds ?? [],
-      });
+      })
     } else {
       form.reset({
-        name: "",
-        description: "",
-        clientId: "",
+        name: '',
+        description: '',
+        clientId: '',
         memberIds: [],
         techStack: [],
-        budget: "",
-        deadline: "",
-        sdlcStage: "requirement",
-        status: "active",
-        trelloBoardId: "",
+        budget: '',
+        deadline: '',
+        sdlcStage: 'requirement',
+        status: 'active',
+        trelloBoardId: '',
         githubRepoIds: [],
-      });
+      })
     }
-  }, [open, project, form]);
+  }, [open, project, form])
 
-  const techStack = form.watch("techStack") ?? [];
-  const selectedMembers = form.watch("memberIds") ?? [];
-  const selectedRepos = form.watch("githubRepoIds") ?? [];
+  const techStack = form.watch('techStack') ?? []
+  const selectedMembers = form.watch('memberIds') ?? []
+  const selectedRepos = form.watch('githubRepoIds') ?? []
 
   function addTechTag() {
-    const trimmed = tagInput.trim();
-    if (!trimmed) return;
+    const trimmed = tagInput.trim()
+    if (!trimmed) return
     if (!techStack.includes(trimmed)) {
-      form.setValue("techStack", [...techStack, trimmed], {
+      form.setValue('techStack', [...techStack, trimmed], {
         shouldDirty: true,
-      });
+      })
     }
-    setTagInput("");
+    setTagInput('')
   }
 
   function removeTechTag(tag) {
     form.setValue(
-      "techStack",
+      'techStack',
       techStack.filter((item) => item !== tag),
-      { shouldDirty: true },
-    );
+      { shouldDirty: true }
+    )
   }
 
   function toggleSelection(fieldName, currentList, id) {
-    const exists = currentList.includes(id);
-    const next = exists
-      ? currentList.filter((item) => item !== id)
-      : [...currentList, id];
-    form.setValue(fieldName, next, { shouldDirty: true });
+    const exists = currentList.includes(id)
+    const next = exists ? currentList.filter((item) => item !== id) : [...currentList, id]
+    form.setValue(fieldName, next, { shouldDirty: true })
   }
 
   async function onSubmit(values) {
-    setSubmitError(null);
+    setSubmitError(null)
     try {
       if (isEdit) {
-        await updateMutation.mutateAsync({ id: project.id, payload: values });
+        await updateMutation.mutateAsync({ id: project.id, payload: values })
       } else {
-        await createMutation.mutateAsync(values);
+        await createMutation.mutateAsync(values)
       }
-      onOpenChange(false);
+      onOpenChange(false)
     } catch (err) {
-      setSubmitError(err.message ?? "Failed to save project");
+      setSubmitError(err.message ?? 'Failed to save project')
     }
   }
 
-  const isPending = createMutation.isPending || updateMutation.isPending;
-  const { errors } = form.formState;
+  const isPending = createMutation.isPending || updateMutation.isPending
+  const { errors } = form.formState
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Project" : "New Project"}</DialogTitle>
+          <DialogTitle>{isEdit ? 'Edit Project' : 'New Project'}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Update project metadata, operational status, SDLC stage, or team assignment."
-              : "Create a new project card. Status and SDLC stage are tracked independently."}
+              ? 'Update project metadata, operational status, SDLC stage, or team assignment.'
+              : 'Create a new project card. Status and SDLC stage are tracked independently.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -180,11 +171,9 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
             <Input
               id="project-name"
               placeholder="e.g. Gekko Internal Portal"
-              {...form.register("name")}
+              {...form.register('name')}
             />
-            {errors.name && (
-              <p className="text-xs text-destructive">{errors.name.message}</p>
-            )}
+            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
           {/* Description */}
@@ -195,12 +184,10 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
               rows={3}
               placeholder="Scope, goals, and key deliverables..."
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              {...form.register("description")}
+              {...form.register('description')}
             />
             {errors.description && (
-              <p className="text-xs text-destructive">
-                {errors.description.message}
-              </p>
+              <p className="text-xs text-destructive">{errors.description.message}</p>
             )}
           </div>
 
@@ -211,7 +198,7 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
               <select
                 id="project-status"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                {...form.register("status")}
+                {...form.register('status')}
               >
                 {PROJECT_STATUSES.map((status) => (
                   <option key={status} value={status}>
@@ -226,7 +213,7 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
               <select
                 id="project-stage"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                {...form.register("sdlcStage")}
+                {...form.register('sdlcStage')}
               >
                 {SDLC_STAGES.map((stage) => (
                   <option key={stage} value={stage}>
@@ -243,8 +230,8 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
             <select
               id="project-client"
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              {...form.register("clientId", {
-                setValueAs: (v) => (v === "" || v == null ? null : v),
+              {...form.register('clientId', {
+                setValueAs: (v) => (v === '' || v == null ? null : v),
               })}
             >
               <option value="">Internal / No client</option>
@@ -266,15 +253,11 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
                 min="0"
                 step="any"
                 placeholder="e.g. 250000"
-                {...form.register("budget", {
-                  setValueAs: (v) => (v === "" || v == null ? null : Number(v)),
+                {...form.register('budget', {
+                  setValueAs: (v) => (v === '' || v == null ? null : Number(v)),
                 })}
               />
-              {errors.budget && (
-                <p className="text-xs text-destructive">
-                  {errors.budget.message}
-                </p>
-              )}
+              {errors.budget && <p className="text-xs text-destructive">{errors.budget.message}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -282,8 +265,8 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
               <Input
                 id="project-deadline"
                 type="date"
-                {...form.register("deadline", {
-                  setValueAs: (v) => (v === "" || v == null ? null : v),
+                {...form.register('deadline', {
+                  setValueAs: (v) => (v === '' || v == null ? null : v),
                 })}
               />
             </div>
@@ -295,11 +278,11 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
             <Input
               id="project-trello"
               placeholder="e.g. 65f2a9c4b1e8a01234567890"
-              {...form.register("trelloBoardId", {
+              {...form.register('trelloBoardId', {
                 setValueAs: (v) => {
-                  if (typeof v !== "string") return null;
-                  const trimmed = v.trim();
-                  return trimmed === "" ? null : trimmed;
+                  if (typeof v !== 'string') return null
+                  const trimmed = v.trim()
+                  return trimmed === '' ? null : trimmed
                 },
               })}
             />
@@ -314,9 +297,9 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addTechTag();
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addTechTag()
                   }
                 }}
                 placeholder="Add technology (e.g. Next.js, Firestore)"
@@ -348,30 +331,26 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
           <div className="space-y-1.5">
             <Label>Assigned Members</Label>
             {employees.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                No employees available to assign.
-              </p>
+              <p className="text-xs text-muted-foreground">No employees available to assign.</p>
             ) : (
               <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto rounded-md border border-border p-2">
                 {employees.map((emp, index) => {
-                  const uid = emp.uid ?? emp.id ?? emp.email ?? `emp-${index}`;
-                  const selected = selectedMembers.includes(uid);
+                  const uid = emp.uid ?? emp.id ?? emp.email ?? `emp-${index}`
+                  const selected = selectedMembers.includes(uid)
                   return (
                     <button
                       key={uid}
                       type="button"
-                      onClick={() =>
-                        toggleSelection("memberIds", selectedMembers, uid)
-                      }
+                      onClick={() => toggleSelection('memberIds', selectedMembers, uid)}
                       className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                         selected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-foreground hover:bg-accent"
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-background text-foreground hover:bg-accent'
                       }`}
                     >
                       {emp.fullName ?? emp.name ?? emp.email ?? uid}
                     </button>
-                  );
+                  )
                 })}
               </div>
             )}
@@ -383,26 +362,22 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
               <Label>Linked GitHub Repositories</Label>
               <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto rounded-md border border-border p-2">
                 {repos.map((repo, index) => {
-                  const repoId = String(
-                    repo.id ?? repo.repoId ?? repo.name ?? `repo-${index}`,
-                  );
-                  const selected = selectedRepos.includes(repoId);
+                  const repoId = String(repo.id ?? repo.repoId ?? repo.name ?? `repo-${index}`)
+                  const selected = selectedRepos.includes(repoId)
                   return (
                     <button
                       key={repoId}
                       type="button"
-                      onClick={() =>
-                        toggleSelection("githubRepoIds", selectedRepos, repoId)
-                      }
+                      onClick={() => toggleSelection('githubRepoIds', selectedRepos, repoId)}
                       className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                         selected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-foreground hover:bg-accent"
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-background text-foreground hover:bg-accent'
                       }`}
                     >
                       {repo.name ?? repoId}
                     </button>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -418,15 +393,11 @@ export function ProjectFormDialog({ open, onOpenChange, project = null }) {
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending
-                ? "Saving…"
-                : isEdit
-                  ? "Save Changes"
-                  : "Create Project"}
+              {isPending ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Project'}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

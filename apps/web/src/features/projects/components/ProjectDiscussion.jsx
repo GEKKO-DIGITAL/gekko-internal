@@ -1,7 +1,7 @@
-"use client";
+'use client'
 
-import { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
   Download,
@@ -12,18 +12,12 @@ import {
   Send,
   Trash2,
   X,
-} from "lucide-react";
-import { FEATURES } from "@gekko/constants";
-import { ProjectCommentCreateSchema } from "@gekko/schemas";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+} from 'lucide-react'
+import { FEATURES } from '@gekko/constants'
+import { ProjectCommentCreateSchema } from '@gekko/schemas'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -31,28 +25,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { useFeature } from "@/features/employees/hooks/useFeature";
-import { useAuthStore } from "@/stores/auth.store";
-import {
-  getProjectAttachmentUrl,
-  uploadProjectAttachment,
-} from "../api/projects.api";
+} from '@/components/ui/dialog'
+import { useFeature } from '@/features/employees/hooks/useFeature'
+import { useAuthStore } from '@/stores/auth.store'
+import { getProjectAttachmentUrl, uploadProjectAttachment } from '../api/projects.api'
 import {
   useCreateProjectComment,
   useDeleteProjectComment,
   useProjectComments,
   useUpdateProjectComment,
-} from "../hooks/useProjectCollaboration";
-import {
-  formatFileSize,
-  formatProjectDateTime,
-  getInitials,
-} from "../utils/project-helpers";
+} from '../hooks/useProjectCollaboration'
+import { formatFileSize, formatProjectDateTime, getInitials } from '../utils/project-helpers'
 
-const MAX_CLIENT_BYTES = 10 * 1024 * 1024; // 10 MB
-const ACCEPTED_TYPES =
-  ".pdf,.png,.jpg,.jpeg,.gif,.webp,.docx,.xlsx,.pptx,.zip,.txt,.md,.csv,.json";
+const MAX_CLIENT_BYTES = 10 * 1024 * 1024 // 10 MB
+const ACCEPTED_TYPES = '.pdf,.png,.jpg,.jpeg,.gif,.webp,.docx,.xlsx,.pptx,.zip,.txt,.md,.csv,.json'
 
 /**
  * Internal project discussion feed with inline file attachment upload support.
@@ -60,146 +46,142 @@ const ACCEPTED_TYPES =
  * @param {{ projectId: string, compact?: boolean }} props
  */
 export function ProjectDiscussion({ projectId, compact = false }) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
-  const currentUid = useAuthStore((s) => s.user?.uid ?? null);
-  const queryClient = useQueryClient();
-  const fileInputRef = useRef(null);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
+  const currentUid = useAuthStore((s) => s.user?.uid ?? null)
+  const isSuperuser = Boolean(
+    currentUid &&
+    typeof process !== 'undefined' &&
+    currentUid === process.env.NEXT_PUBLIC_SUPERUSER_UID
+  )
+  const queryClient = useQueryClient()
+  const fileInputRef = useRef(null)
 
-  const {
-    data: comments = [],
-    isLoading,
-    error,
-  } = useProjectComments(projectId);
-  const createMutation = useCreateProjectComment(projectId);
-  const updateMutation = useUpdateProjectComment(projectId);
-  const deleteMutation = useDeleteProjectComment(projectId);
+  const { data: comments = [], isLoading, error } = useProjectComments(projectId)
+  const createMutation = useCreateProjectComment(projectId)
+  const updateMutation = useUpdateProjectComment(projectId)
+  const deleteMutation = useDeleteProjectComment(projectId)
 
-  const [newBody, setNewBody] = useState("");
-  const [pendingFiles, setPendingFiles] = useState([]);
-  const [isUploading, setIsUploading] = useState(false);
-  const [downloadingId, setDownloadingId] = useState(null);
-  const [formError, setFormError] = useState(null);
-  const [editingId, setEditingId] = useState(null);
-  const [editBody, setEditBody] = useState("");
-  const [deletingComment, setDeletingComment] = useState(null);
+  const [newBody, setNewBody] = useState('')
+  const [pendingFiles, setPendingFiles] = useState([])
+  const [isUploading, setIsUploading] = useState(false)
+  const [downloadingId, setDownloadingId] = useState(null)
+  const [formError, setFormError] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [editBody, setEditBody] = useState('')
+  const [deletingComment, setDeletingComment] = useState(null)
 
   function handleSelectFiles(e) {
-    const selected = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (selected.length === 0) return;
+    const selected = Array.from(e.target.files ?? [])
+    e.target.value = ''
+    if (selected.length === 0) return
 
-    setFormError(null);
-    const oversized = selected.find((f) => f.size > MAX_CLIENT_BYTES);
+    setFormError(null)
+    const oversized = selected.find((f) => f.size > MAX_CLIENT_BYTES)
     if (oversized) {
-      setFormError(`"${oversized.name}" exceeds the 10 MB maximum file size.`);
-      return;
+      setFormError(`"${oversized.name}" exceeds the 10 MB maximum file size.`)
+      return
     }
 
     setPendingFiles((prev) => {
-      const combined = [...prev, ...selected];
+      const combined = [...prev, ...selected]
       if (combined.length > 5) {
-        setFormError("You can attach up to 5 files per comment.");
-        return combined.slice(0, 5);
+        setFormError('You can attach up to 5 files per comment.')
+        return combined.slice(0, 5)
       }
-      return combined;
-    });
+      return combined
+    })
   }
 
   function removePendingFile(index) {
-    setPendingFiles((prev) => prev.filter((_, i) => i !== index));
+    setPendingFiles((prev) => prev.filter((_, i) => i !== index))
   }
 
   async function handlePost(e) {
-    e.preventDefault();
-    setFormError(null);
+    e.preventDefault()
+    setFormError(null)
 
-    const trimmed = newBody.trim();
+    const trimmed = newBody.trim()
     if (!trimmed && pendingFiles.length === 0) {
-      setFormError("Write a comment or attach a file before posting.");
-      return;
+      setFormError('Write a comment or attach a file before posting.')
+      return
     }
 
     try {
-      let uploadedAttachments = [];
+      let attachmentIds = []
       if (pendingFiles.length > 0) {
-        setIsUploading(true);
+        setIsUploading(true)
         const results = await Promise.all(
-          pendingFiles.map((file) => uploadProjectAttachment(projectId, file)),
-        );
-        uploadedAttachments = results.map((att) => ({
-          id: att.id,
-          originalName: att.originalName,
-          contentType: att.contentType,
-          sizeBytes: att.sizeBytes,
-        }));
+          pendingFiles.map((file) => uploadProjectAttachment(projectId, file))
+        )
+        attachmentIds = results.map((att) => att.id)
         queryClient.invalidateQueries({
-          queryKey: ["projects", projectId, "attachments"],
-        });
+          queryKey: ['projects', projectId, 'attachments'],
+        })
       }
 
       const parsed = ProjectCommentCreateSchema.safeParse({
         body: trimmed,
-        attachments: uploadedAttachments,
-      });
+        attachmentIds,
+      })
       if (!parsed.success) {
-        setFormError(parsed.error.issues[0]?.message ?? "Invalid comment");
-        return;
+        setFormError(parsed.error.issues[0]?.message ?? 'Invalid comment')
+        return
       }
 
-      await createMutation.mutateAsync(parsed.data);
-      setNewBody("");
-      setPendingFiles([]);
+      await createMutation.mutateAsync(parsed.data)
+      setNewBody('')
+      setPendingFiles([])
     } catch (err) {
-      setFormError(err.message ?? "Failed to post comment");
+      setFormError(err.message ?? 'Failed to post comment')
     } finally {
-      setIsUploading(false);
+      setIsUploading(false)
     }
   }
 
   async function handleDownloadAttachment(att) {
-    setFormError(null);
-    setDownloadingId(att.id);
+    setFormError(null)
+    setDownloadingId(att.id)
     try {
-      const { url } = await getProjectAttachmentUrl(projectId, att.id);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const { url } = await getProjectAttachmentUrl(projectId, att.id)
+      window.open(url, '_blank', 'noopener,noreferrer')
     } catch (err) {
-      setFormError(err.message ?? "Failed to download attachment");
+      setFormError(err.message ?? 'Failed to download attachment')
     } finally {
-      setDownloadingId(null);
+      setDownloadingId(null)
     }
   }
 
   async function handleSaveEdit(commentId) {
-    setFormError(null);
-    const trimmed = editBody.trim();
+    setFormError(null)
+    const trimmed = editBody.trim()
     if (!trimmed) {
-      setFormError("Comment cannot be empty");
-      return;
+      setFormError('Comment cannot be empty')
+      return
     }
     try {
-      await updateMutation.mutateAsync({ commentId, body: trimmed });
-      setEditingId(null);
-      setEditBody("");
+      await updateMutation.mutateAsync({ commentId, body: trimmed })
+      setEditingId(null)
+      setEditBody('')
     } catch (err) {
-      setFormError(err.message ?? "Failed to update comment");
+      setFormError(err.message ?? 'Failed to update comment')
     }
   }
 
   async function handleConfirmDelete() {
-    if (!deletingComment) return;
-    setFormError(null);
+    if (!deletingComment) return
+    setFormError(null)
     try {
-      await deleteMutation.mutateAsync(deletingComment.id);
-      setDeletingComment(null);
+      await deleteMutation.mutateAsync(deletingComment.id)
+      setDeletingComment(null)
     } catch (err) {
-      setFormError(err.message ?? "Failed to delete comment");
-      setDeletingComment(null);
+      setFormError(err.message ?? 'Failed to delete comment')
+      setDeletingComment(null)
     }
   }
 
-  if (!canView) return null;
+  if (!canView) return null
 
-  const isBusy = isUploading || createMutation.isPending;
+  const isBusy = isUploading || createMutation.isPending
 
   const bodyContent = (
     <div className="space-y-4">
@@ -221,17 +203,12 @@ export function ProjectDiscussion({ projectId, compact = false }) {
           No comments yet.
         </p>
       ) : (
-        <ol
-          className={
-            compact ? "max-h-72 space-y-2.5 overflow-y-auto pr-1" : "space-y-3"
-          }
-        >
+        <ol className={compact ? 'max-h-72 space-y-2.5 overflow-y-auto pr-1' : 'space-y-3'}>
           {comments.map((comment) => {
-            const isOwner = Boolean(
-              currentUid && comment.authorUid === currentUid,
-            );
-            const isEditing = editingId === comment.id;
-            const commentFiles = comment.attachments ?? [];
+            const isOwner = Boolean(currentUid && comment.authorUid === currentUid)
+            const canDelete = isOwner || isSuperuser
+            const isEditing = editingId === comment.id
+            const commentFiles = comment.attachments ?? []
 
             return (
               <li
@@ -243,10 +220,7 @@ export function ProjectDiscussion({ projectId, compact = false }) {
                   <div className="flex items-center gap-2">
                     <Avatar className="h-6 w-6">
                       {comment.authorPhotoUrl && (
-                        <AvatarImage
-                          src={comment.authorPhotoUrl}
-                          alt={comment.authorName}
-                        />
+                        <AvatarImage src={comment.authorPhotoUrl} alt={comment.authorName} />
                       )}
                       <AvatarFallback className="text-[10px]">
                         {getInitials(comment.authorName)}
@@ -262,32 +236,36 @@ export function ProjectDiscussion({ projectId, compact = false }) {
                     </div>
                   </div>
 
-                  {isOwner && !isEditing && (
+                  {(isOwner || canDelete) && !isEditing && (
                     <div className="flex items-center gap-0.5">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Edit comment"
-                        className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                        onClick={() => {
-                          setEditingId(comment.id);
-                          setEditBody(comment.body ?? "");
-                          setFormError(null);
-                        }}
-                      >
-                        <Edit2 className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Delete comment"
-                        className="h-6 w-6 text-muted-foreground hover:text-destructive"
-                        onClick={() => setDeletingComment(comment)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      {isOwner && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Edit comment"
+                          className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                          onClick={() => {
+                            setEditingId(comment.id)
+                            setEditBody(comment.body ?? '')
+                            setFormError(null)
+                          }}
+                        >
+                          <Edit2 className="h-3 w-3" />
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Delete comment"
+                          className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                          onClick={() => setDeletingComment(comment)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -307,8 +285,8 @@ export function ProjectDiscussion({ projectId, compact = false }) {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          setEditingId(null);
-                          setEditBody("");
+                          setEditingId(null)
+                          setEditBody('')
                         }}
                       >
                         Cancel
@@ -319,7 +297,7 @@ export function ProjectDiscussion({ projectId, compact = false }) {
                         disabled={updateMutation.isPending}
                         onClick={() => handleSaveEdit(comment.id)}
                       >
-                        {updateMutation.isPending ? "Saving…" : "Save"}
+                        {updateMutation.isPending ? 'Saving…' : 'Save'}
                       </Button>
                     </div>
                   </div>
@@ -342,9 +320,7 @@ export function ProjectDiscussion({ projectId, compact = false }) {
                             className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                           >
                             <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span className="max-w-44 truncate">
-                              {att.originalName}
-                            </span>
+                            <span className="max-w-44 truncate">{att.originalName}</span>
                             <span className="text-[10px] text-muted-foreground">
                               ({formatFileSize(att.sizeBytes)})
                             </span>
@@ -356,7 +332,7 @@ export function ProjectDiscussion({ projectId, compact = false }) {
                   </>
                 )}
               </li>
-            );
+            )
           })}
         </ol>
       )}
@@ -440,15 +416,15 @@ export function ProjectDiscussion({ projectId, compact = false }) {
       <Dialog
         open={Boolean(deletingComment)}
         onOpenChange={(open) => {
-          if (!open) setDeletingComment(null);
+          if (!open) setDeletingComment(null)
         }}
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Delete Comment</DialogTitle>
             <DialogDescription>
-              Are you sure you want to permanently delete this comment? This
-              action cannot be undone.
+              Are you sure you want to permanently delete this comment? This action cannot be
+              undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -460,13 +436,13 @@ export function ProjectDiscussion({ projectId, compact = false }) {
               disabled={deleteMutation.isPending}
               onClick={handleConfirmDelete}
             >
-              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+              {deleteMutation.isPending ? 'Deleting…' : 'Delete'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
-  );
+  )
 
   if (compact) {
     return (
@@ -474,7 +450,7 @@ export function ProjectDiscussion({ projectId, compact = false }) {
         <h3 className="text-sm font-semibold text-foreground">Comments</h3>
         {bodyContent}
       </div>
-    );
+    )
   }
 
   return (
@@ -485,11 +461,11 @@ export function ProjectDiscussion({ projectId, compact = false }) {
           Internal Discussion ({comments.length})
         </CardTitle>
         <CardDescription>
-          Internal team discussion with file attachments — not exposed to
-          clients or synced to Trello.
+          Internal team discussion with file attachments — not exposed to clients or synced to
+          Trello.
         </CardDescription>
       </CardHeader>
       <CardContent>{bodyContent}</CardContent>
     </Card>
-  );
+  )
 }

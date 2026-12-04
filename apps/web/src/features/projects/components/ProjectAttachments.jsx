@@ -1,24 +1,11 @@
-"use client";
+'use client'
 
-import { useRef, useState } from "react";
-import {
-  AlertCircle,
-  Download,
-  FileText,
-  Paperclip,
-  Trash2,
-  Upload,
-} from "lucide-react";
-import { FEATURES } from "@gekko/constants";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useRef, useState } from 'react'
+import { AlertCircle, Download, FileText, Paperclip, Trash2, Upload } from 'lucide-react'
+import { FEATURES } from '@gekko/constants'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -26,89 +13,83 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { useFeature } from "@/features/employees/hooks/useFeature";
-import { getProjectAttachmentUrl } from "../api/projects.api";
+} from '@/components/ui/dialog'
+import { useFeature } from '@/features/employees/hooks/useFeature'
+import { useAuthStore } from '@/stores/auth.store'
+import { getProjectAttachmentUrl } from '../api/projects.api'
 import {
   useDeleteProjectAttachment,
   useProjectAttachments,
   useUploadProjectAttachment,
-} from "../hooks/useProjectCollaboration";
-import {
-  formatFileSize,
-  formatProjectDateTime,
-} from "../utils/project-helpers";
+} from '../hooks/useProjectCollaboration'
+import { formatFileSize, formatProjectDateTime } from '../utils/project-helpers'
 
-const MAX_CLIENT_BYTES = 10 * 1024 * 1024; // 10 MB
-const ACCEPTED_TYPES =
-  ".pdf,.png,.jpg,.jpeg,.gif,.webp,.docx,.xlsx,.pptx,.zip,.txt,.md,.csv,.json";
+const MAX_CLIENT_BYTES = 10 * 1024 * 1024 // 10 MB
+const ACCEPTED_TYPES = '.pdf,.png,.jpg,.jpeg,.gif,.webp,.docx,.xlsx,.pptx,.zip,.txt,.md,.csv,.json'
 
 /**
  * Project file attachments section backed by GCP Cloud Storage & short-lived signed download URLs.
- * Viewers can upload/download; users with projects.edit can remove attachments.
+ * Viewers can upload/download and remove their own uploads; projects.edit can remove any attachment.
  * @param {{ projectId: string }} props
  */
 export function ProjectAttachments({ projectId }) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
-  const canEdit = useFeature(FEATURES.PROJECTS_EDIT);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
+  const canEdit = useFeature(FEATURES.PROJECTS_EDIT)
+  const currentUid = useAuthStore((s) => s.user?.uid ?? null)
 
-  const fileInputRef = useRef(null);
-  const {
-    data: attachments = [],
-    isLoading,
-    error,
-  } = useProjectAttachments(projectId);
-  const uploadMutation = useUploadProjectAttachment(projectId);
-  const deleteMutation = useDeleteProjectAttachment(projectId);
+  const fileInputRef = useRef(null)
+  const { data: attachments = [], isLoading, error } = useProjectAttachments(projectId)
+  const uploadMutation = useUploadProjectAttachment(projectId)
+  const deleteMutation = useDeleteProjectAttachment(projectId)
 
-  const [actionError, setActionError] = useState(null);
-  const [downloadingId, setDownloadingId] = useState(null);
-  const [deletingAttachment, setDeletingAttachment] = useState(null);
+  const [actionError, setActionError] = useState(null)
+  const [downloadingId, setDownloadingId] = useState(null)
+  const [deletingAttachment, setDeletingAttachment] = useState(null)
 
   async function handleFileSelect(e) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
 
-    setActionError(null);
+    setActionError(null)
     if (file.size > MAX_CLIENT_BYTES) {
-      setActionError("File exceeds the 10 MB maximum size limit.");
-      return;
+      setActionError('File exceeds the 10 MB maximum size limit.')
+      return
     }
 
     try {
-      await uploadMutation.mutateAsync(file);
+      await uploadMutation.mutateAsync(file)
     } catch (err) {
-      setActionError(err.message ?? "Failed to upload file");
+      setActionError(err.message ?? 'Failed to upload file')
     }
   }
 
   async function handleDownload(attachment) {
-    setActionError(null);
-    setDownloadingId(attachment.id);
+    setActionError(null)
+    setDownloadingId(attachment.id)
     try {
-      const { url } = await getProjectAttachmentUrl(projectId, attachment.id);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const { url } = await getProjectAttachmentUrl(projectId, attachment.id)
+      window.open(url, '_blank', 'noopener,noreferrer')
     } catch (err) {
-      setActionError(err.message ?? "Failed to generate download link");
+      setActionError(err.message ?? 'Failed to generate download link')
     } finally {
-      setDownloadingId(null);
+      setDownloadingId(null)
     }
   }
 
   async function handleConfirmDelete() {
-    if (!deletingAttachment) return;
-    setActionError(null);
+    if (!deletingAttachment) return
+    setActionError(null)
     try {
-      await deleteMutation.mutateAsync(deletingAttachment.id);
-      setDeletingAttachment(null);
+      await deleteMutation.mutateAsync(deletingAttachment.id)
+      setDeletingAttachment(null)
     } catch (err) {
-      setActionError(err.message ?? "Failed to remove attachment");
-      setDeletingAttachment(null);
+      setActionError(err.message ?? 'Failed to remove attachment')
+      setDeletingAttachment(null)
     }
   }
 
-  if (!canView) return null;
+  if (!canView) return null
 
   return (
     <Card>
@@ -119,8 +100,7 @@ export function ProjectAttachments({ projectId }) {
             Project Files ({attachments.length})
           </CardTitle>
           <CardDescription>
-            Stored privately in Cloud Storage and served via short-lived signed
-            URLs (max 10 MB).
+            Stored privately in Cloud Storage and served via short-lived signed URLs (max 10 MB).
           </CardDescription>
         </div>
 
@@ -140,7 +120,7 @@ export function ProjectAttachments({ projectId }) {
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="h-4 w-4" />
-            {uploadMutation.isPending ? "Uploading…" : "Upload File"}
+            {uploadMutation.isPending ? 'Uploading…' : 'Upload File'}
           </Button>
         </div>
       </CardHeader>
@@ -160,8 +140,8 @@ export function ProjectAttachments({ projectId }) {
           <p className="text-sm text-muted-foreground">Loading files…</p>
         ) : attachments.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            No project files uploaded yet. Supported types: PDF, images, Office
-            docs, ZIP, TXT, MD, CSV, JSON.
+            No project files uploaded yet. Supported types: PDF, images, Office docs, ZIP, TXT, MD,
+            CSV, JSON.
           </div>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
@@ -185,9 +165,7 @@ export function ProjectAttachments({ projectId }) {
                       </Badge>
                       <span>{formatFileSize(att.sizeBytes)}</span>
                       <span>·</span>
-                      <span>
-                        Uploaded by {att.uploadedByName ?? att.uploadedBy}
-                      </span>
+                      <span>Uploaded by {att.uploadedByName ?? att.uploadedBy}</span>
                       <span>·</span>
                       <span>{formatProjectDateTime(att.uploadedAt)}</span>
                     </div>
@@ -203,9 +181,9 @@ export function ProjectAttachments({ projectId }) {
                     onClick={() => handleDownload(att)}
                   >
                     <Download className="h-3.5 w-3.5" />
-                    {downloadingId === att.id ? "Preparing…" : "Download"}
+                    {downloadingId === att.id ? 'Preparing…' : 'Download'}
                   </Button>
-                  {canEdit && (
+                  {(canEdit || (currentUid && att.uploadedBy === currentUid)) && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -228,7 +206,7 @@ export function ProjectAttachments({ projectId }) {
       <Dialog
         open={Boolean(deletingAttachment)}
         onOpenChange={(open) => {
-          if (!open) setDeletingAttachment(null);
+          if (!open) setDeletingAttachment(null)
         }}
       >
         <DialogContent className="sm:max-w-md">
@@ -240,10 +218,7 @@ export function ProjectAttachments({ projectId }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeletingAttachment(null)}
-            >
+            <Button variant="outline" onClick={() => setDeletingAttachment(null)}>
               Cancel
             </Button>
             <Button
@@ -251,11 +226,11 @@ export function ProjectAttachments({ projectId }) {
               disabled={deleteMutation.isPending}
               onClick={handleConfirmDelete}
             >
-              {deleteMutation.isPending ? "Removing…" : "Remove File"}
+              {deleteMutation.isPending ? 'Removing…' : 'Remove File'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </Card>
-  );
+  )
 }

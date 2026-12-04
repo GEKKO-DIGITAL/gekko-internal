@@ -1,14 +1,14 @@
-"use client";
+'use client'
 
-import { useQuery } from "@tanstack/react-query";
-import { FEATURES } from "@gekko/constants";
-import { useFeature } from "@/features/employees/hooks/useFeature";
+import { useQuery } from '@tanstack/react-query'
+import { FEATURES } from '@gekko/constants'
+import { useFeature } from '@/features/employees/hooks/useFeature'
 import {
   listProjects,
   listEmployeeOptions,
   listClientOptions,
   listGithubRepoOptions,
-} from "../api/projects.api";
+} from '../api/projects.api'
 
 /**
  * Fetches all projects for the Kanban board.
@@ -16,15 +16,15 @@ import {
  * @param {object} [options]
  */
 export function useProjects(options = {}) {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
 
   return useQuery({
-    queryKey: ["projects"],
+    queryKey: ['projects'],
     queryFn: () => listProjects(),
     enabled: canView && (options.enabled ?? true),
     staleTime: 30_000,
     ...options,
-  });
+  })
 }
 
 /**
@@ -33,38 +33,35 @@ export function useProjects(options = {}) {
  * @param {boolean} enabled
  */
 export function useProjectFormOptions(enabled = true) {
-  const canViewEmployees = useFeature(FEATURES.EMPLOYEES_VIEW);
-  const canViewClients = useFeature(FEATURES.CLIENTS_VIEW);
-  const canViewGithub = useFeature(FEATURES.GITHUB_VIEW);
+  const canViewEmployees = useFeature(FEATURES.EMPLOYEES_VIEW)
+  const canViewClients = useFeature(FEATURES.CLIENTS_VIEW)
+  const canViewGithub = useFeature(FEATURES.GITHUB_VIEW)
 
   const employeesQuery = useQuery({
-    queryKey: ["employees", "options"],
+    queryKey: ['employees', 'options'],
     queryFn: listEmployeeOptions,
     enabled: enabled && canViewEmployees,
     staleTime: 60_000,
-  });
+  })
 
   const clientsQuery = useQuery({
-    queryKey: ["clients", "options"],
+    queryKey: ['clients', 'options'],
     queryFn: listClientOptions,
     enabled: enabled && canViewClients,
     staleTime: 60_000,
-  });
+  })
 
   const reposQuery = useQuery({
-    queryKey: ["github", "repos", "options"],
+    queryKey: ['github', 'repos', 'options'],
     queryFn: listGithubRepoOptions,
     enabled: enabled && canViewGithub,
     staleTime: 60_000,
-  });
+  })
 
   return {
     employees: employeesQuery.data ?? [],
     clients: clientsQuery.data ?? [],
     repos: reposQuery.data ?? [],
-    isLoading:
-      employeesQuery.isLoading ||
-      clientsQuery.isLoading ||
-      reposQuery.isLoading,
-  };
+    isLoading: employeesQuery.isLoading || clientsQuery.isLoading || reposQuery.isLoading,
+  }
 }

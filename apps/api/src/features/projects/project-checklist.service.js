@@ -1,13 +1,13 @@
-import { db, FieldValue } from "../../config/firebase.js";
-import { AppError } from "../../lib/errors.js";
+import { db, FieldValue } from '../../config/firebase.js'
+import { AppError } from '../../lib/errors.js'
 
 /**
  * Ensures the parent project document exists.
  * @param {string} projectId
  */
 async function ensureProjectExists(projectId) {
-  const snap = await db.collection("projects").doc(projectId).get();
-  if (!snap.exists) throw new AppError(404, "NOT_FOUND", "Project not found");
+  const snap = await db.collection('projects').doc(projectId).get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Project not found')
 }
 
 /**
@@ -16,12 +16,11 @@ async function ensureProjectExists(projectId) {
  * @returns {Promise<string | null>}
  */
 async function resolveAssigneeName(assigneeUid) {
-  if (!assigneeUid) return null;
-  const snap = await db.collection("employees").doc(assigneeUid).get();
-  if (!snap.exists)
-    throw new AppError(404, "NOT_FOUND", "Assignee employee not found");
-  const emp = snap.data();
-  return emp.fullName ?? emp.name ?? emp.email ?? snap.id;
+  if (!assigneeUid) return null
+  const snap = await db.collection('employees').doc(assigneeUid).get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Assignee employee not found')
+  const emp = snap.data()
+  return emp.fullName ?? emp.name ?? emp.email ?? snap.id
 }
 
 /**
@@ -30,14 +29,14 @@ async function resolveAssigneeName(assigneeUid) {
  * @returns {Promise<object[]>}
  */
 export async function listChecklist(projectId) {
-  await ensureProjectExists(projectId);
+  await ensureProjectExists(projectId)
   const snap = await db
-    .collection("projects")
+    .collection('projects')
     .doc(projectId)
-    .collection("checklist")
-    .orderBy("createdAt", "asc")
-    .get();
-  return snap.docs.map((d) => d.data());
+    .collection('checklist')
+    .orderBy('createdAt', 'asc')
+    .get()
+  return snap.docs.map((d) => d.data())
 }
 
 /**
@@ -48,15 +47,11 @@ export async function listChecklist(projectId) {
  * @returns {Promise<object>}
  */
 export async function createChecklistItem(projectId, data, createdBy) {
-  await ensureProjectExists(projectId);
-  const assigneeUid = data.assigneeUid || null;
-  const assigneeName = await resolveAssigneeName(assigneeUid);
+  await ensureProjectExists(projectId)
+  const assigneeUid = data.assigneeUid || null
+  const assigneeName = await resolveAssigneeName(assigneeUid)
 
-  const ref = db
-    .collection("projects")
-    .doc(projectId)
-    .collection("checklist")
-    .doc();
+  const ref = db.collection('projects').doc(projectId).collection('checklist').doc()
   const doc = {
     id: ref.id,
     title: data.title,
@@ -69,9 +64,9 @@ export async function createChecklistItem(projectId, data, createdBy) {
     updatedAt: FieldValue.serverTimestamp(),
     completedBy: null,
     completedAt: null,
-  };
-  await ref.set(doc);
-  return doc;
+  }
+  await ref.set(doc)
+  return doc
 }
 
 /**
@@ -83,42 +78,37 @@ export async function createChecklistItem(projectId, data, createdBy) {
  * @returns {Promise<object>}
  */
 export async function updateChecklistItem(projectId, itemId, data, actorUid) {
-  await ensureProjectExists(projectId);
-  const ref = db
-    .collection("projects")
-    .doc(projectId)
-    .collection("checklist")
-    .doc(itemId);
-  const snap = await ref.get();
-  if (!snap.exists)
-    throw new AppError(404, "NOT_FOUND", "Checklist item not found");
+  await ensureProjectExists(projectId)
+  const ref = db.collection('projects').doc(projectId).collection('checklist').doc(itemId)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Checklist item not found')
 
   const updates = {
     updatedAt: FieldValue.serverTimestamp(),
-  };
+  }
 
-  if (data.title !== undefined) updates.title = data.title;
-  if (data.dueDate !== undefined) updates.dueDate = data.dueDate || null;
+  if (data.title !== undefined) updates.title = data.title
+  if (data.dueDate !== undefined) updates.dueDate = data.dueDate || null
 
   if (data.assigneeUid !== undefined) {
-    const nextAssigneeUid = data.assigneeUid || null;
-    updates.assigneeUid = nextAssigneeUid;
-    updates.assigneeName = await resolveAssigneeName(nextAssigneeUid);
+    const nextAssigneeUid = data.assigneeUid || null
+    updates.assigneeUid = nextAssigneeUid
+    updates.assigneeName = await resolveAssigneeName(nextAssigneeUid)
   }
 
   if (data.isCompleted !== undefined) {
-    updates.isCompleted = data.isCompleted;
+    updates.isCompleted = data.isCompleted
     if (data.isCompleted) {
-      updates.completedBy = actorUid;
-      updates.completedAt = FieldValue.serverTimestamp();
+      updates.completedBy = actorUid
+      updates.completedAt = FieldValue.serverTimestamp()
     } else {
-      updates.completedBy = null;
-      updates.completedAt = null;
+      updates.completedBy = null
+      updates.completedAt = null
     }
   }
 
-  await ref.update(updates);
-  return (await ref.get()).data();
+  await ref.update(updates)
+  return (await ref.get()).data()
 }
 
 /**
@@ -128,14 +118,9 @@ export async function updateChecklistItem(projectId, itemId, data, actorUid) {
  * @returns {Promise<void>}
  */
 export async function deleteChecklistItem(projectId, itemId) {
-  await ensureProjectExists(projectId);
-  const ref = db
-    .collection("projects")
-    .doc(projectId)
-    .collection("checklist")
-    .doc(itemId);
-  const snap = await ref.get();
-  if (!snap.exists)
-    throw new AppError(404, "NOT_FOUND", "Checklist item not found");
-  await ref.delete();
+  await ensureProjectExists(projectId)
+  const ref = db.collection('projects').doc(projectId).collection('checklist').doc(itemId)
+  const snap = await ref.get()
+  if (!snap.exists) throw new AppError(404, 'NOT_FOUND', 'Checklist item not found')
+  await ref.delete()
 }

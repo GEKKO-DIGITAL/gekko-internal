@@ -1,5 +1,5 @@
-import { KanbanBoard } from "@/features/projects/components/KanbanBoard";
+import { KanbanBoard } from '@/features/projects/components/KanbanBoard'
 
 export default function ProjectsPage() {
-  return <KanbanBoard />;
+  return <KanbanBoard />
 }

@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { useMemo, useState } from "react";
+import { useMemo, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -8,42 +8,34 @@ import {
   closestCorners,
   useSensor,
   useSensors,
-} from "@dnd-kit/core";
-import { AlertCircle, Plus, Search } from "lucide-react";
-import {
-  FEATURES,
-  KANBAN_COLUMNS,
-  PROJECT_STATUSES,
-  SDLC_STAGES,
-} from "@gekko/constants";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useFeature } from "@/features/employees/hooks/useFeature";
-import { cn } from "@/lib/utils";
-import { useProjects } from "../hooks/useProjects";
-import {
-  useUpdateProjectStage,
-  useUpdateProjectStatus,
-} from "../hooks/useProjectMutations";
+} from '@dnd-kit/core'
+import { AlertCircle, Plus, Search } from 'lucide-react'
+import { FEATURES, KANBAN_COLUMNS, PROJECT_STATUSES, SDLC_STAGES } from '@gekko/constants'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useFeature } from '@/features/employees/hooks/useFeature'
+import { cn } from '@/lib/utils'
+import { useProjects } from '../hooks/useProjects'
+import { useUpdateProjectStage, useUpdateProjectStatus } from '../hooks/useProjectMutations'
 import {
   PROJECT_STATUS_META,
   SDLC_STAGE_META,
   getKanbanColumnForStage,
   resolveTargetStageFromDrop,
-} from "../utils/project-helpers";
-import { KanbanColumn } from "./KanbanColumn";
-import { ProjectCardContent } from "./ProjectCard";
-import { ProjectFormDialog } from "./ProjectFormDialog";
+} from '../utils/project-helpers'
+import { KanbanColumn } from './KanbanColumn'
+import { ProjectCardContent } from './ProjectCard'
+import { ProjectFormDialog } from './ProjectFormDialog'
 
 const STATUS_FILTER_OPTIONS = [
-  { id: "workflow", label: "Workflow" },
-  { id: "all", label: "All" },
+  { id: 'workflow', label: 'Workflow' },
+  { id: 'all', label: 'All' },
   ...PROJECT_STATUSES.map((status) => ({
     id: status,
     label: PROJECT_STATUS_META[status]?.label ?? status,
   })),
-];
+]
 
 /**
  * 4-column grouped SDLC Kanban board (Planned, In Progress, Quality & Release, Completed).
@@ -51,26 +43,26 @@ const STATUS_FILTER_OPTIONS = [
  * never Kanban columns.
  */
 export function KanbanBoard() {
-  const canView = useFeature(FEATURES.PROJECTS_VIEW);
-  const canCreate = useFeature(FEATURES.PROJECTS_CREATE);
-  const canEdit = useFeature(FEATURES.PROJECTS_EDIT);
+  const canView = useFeature(FEATURES.PROJECTS_VIEW)
+  const canCreate = useFeature(FEATURES.PROJECTS_CREATE)
+  const canEdit = useFeature(FEATURES.PROJECTS_EDIT)
 
-  const { data: projects = [], isLoading, error } = useProjects();
-  const moveStageMutation = useUpdateProjectStage();
-  const updateStatusMutation = useUpdateProjectStatus();
+  const { data: projects = [], isLoading, error } = useProjects()
+  const moveStageMutation = useUpdateProjectStage()
+  const updateStatusMutation = useUpdateProjectStatus()
 
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("workflow");
-  const [stageFilter, setStageFilter] = useState("all");
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState(null);
-  const [actionError, setActionError] = useState(null);
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('workflow')
+  const [stageFilter, setStageFilter] = useState('all')
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [activeProject, setActiveProject] = useState(null)
+  const [actionError, setActionError] = useState(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
-    }),
-  );
+    })
+  )
 
   const statusCounts = useMemo(() => {
     const counts = {
@@ -81,107 +73,95 @@ export function KanbanBoard() {
       on_hold: 0,
       cancelled: 0,
       completed: 0,
-    };
-    for (const project of projects) {
-      const st = project.status ?? "active";
-      if (counts[st] !== undefined) counts[st] += 1;
-      if (st !== "on_hold" && st !== "cancelled") counts.workflow += 1;
     }
-    return counts;
-  }, [projects]);
+    for (const project of projects) {
+      const st = project.status ?? 'active'
+      if (counts[st] !== undefined) counts[st] += 1
+      if (st !== 'on_hold' && st !== 'cancelled') counts.workflow += 1
+    }
+    return counts
+  }, [projects])
 
   const filteredProjects = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = search.trim().toLowerCase()
     return projects.filter((project) => {
-      const st = project.status ?? "active";
-      if (
-        statusFilter === "workflow" &&
-        (st === "on_hold" || st === "cancelled")
-      ) {
-        return false;
+      const st = project.status ?? 'active'
+      if (statusFilter === 'workflow' && (st === 'on_hold' || st === 'cancelled')) {
+        return false
       }
-      if (
-        statusFilter !== "workflow" &&
-        statusFilter !== "all" &&
-        st !== statusFilter
-      ) {
-        return false;
+      if (statusFilter !== 'workflow' && statusFilter !== 'all' && st !== statusFilter) {
+        return false
       }
-      if (stageFilter !== "all" && project.sdlcStage !== stageFilter) {
-        return false;
+      if (stageFilter !== 'all' && project.sdlcStage !== stageFilter) {
+        return false
       }
-      if (!query) return true;
-      const nameMatch = project.name?.toLowerCase().includes(query);
-      const clientMatch = project.clientName?.toLowerCase().includes(query);
-      const techMatch = (project.techStack ?? []).some((t) =>
-        t.toLowerCase().includes(query),
-      );
-      const stageMatch = project.sdlcStage?.toLowerCase().includes(query);
-      return nameMatch || clientMatch || techMatch || stageMatch;
-    });
-  }, [projects, search, statusFilter, stageFilter]);
+      if (!query) return true
+      const nameMatch = project.name?.toLowerCase().includes(query)
+      const clientMatch = project.clientName?.toLowerCase().includes(query)
+      const techMatch = (project.techStack ?? []).some((t) => t.toLowerCase().includes(query))
+      const stageMatch = project.sdlcStage?.toLowerCase().includes(query)
+      return nameMatch || clientMatch || techMatch || stageMatch
+    })
+  }, [projects, search, statusFilter, stageFilter])
 
   const projectsByColumn = useMemo(() => {
-    const grouped = Object.fromEntries(
-      KANBAN_COLUMNS.map((col) => [col.id, []]),
-    );
+    const grouped = Object.fromEntries(KANBAN_COLUMNS.map((col) => [col.id, []]))
     for (const project of filteredProjects) {
-      const colId = getKanbanColumnForStage(project.sdlcStage);
-      grouped[colId].push(project);
+      const colId = getKanbanColumnForStage(project.sdlcStage)
+      grouped[colId].push(project)
     }
-    return grouped;
-  }, [filteredProjects]);
+    return grouped
+  }, [filteredProjects])
 
   function handleStageMove(projectId, targetStage) {
-    if (!canEdit) return;
-    const current = projects.find((p) => p.id === projectId);
-    if (!current || current.sdlcStage === targetStage) return;
+    if (!canEdit) return
+    const current = projects.find((p) => p.id === projectId)
+    if (!current || current.sdlcStage === targetStage) return
 
-    setActionError(null);
+    setActionError(null)
     moveStageMutation.mutate(
       { id: projectId, sdlcStage: targetStage },
       {
         onError: (err) => {
           setActionError(
-            err.message ??
-              "Could not update project stage. Reverted to previous column.",
-          );
+            err.message ?? 'Could not update project stage. Reverted to previous column.'
+          )
         },
-      },
-    );
+      }
+    )
   }
 
   function handleStatusChange(projectId, nextStatus) {
-    if (!canEdit) return;
-    const current = projects.find((p) => p.id === projectId);
-    if (!current || current.status === nextStatus) return;
+    if (!canEdit) return
+    const current = projects.find((p) => p.id === projectId)
+    if (!current || current.status === nextStatus) return
 
-    setActionError(null);
+    setActionError(null)
     updateStatusMutation.mutate(
       { id: projectId, status: nextStatus },
       {
         onError: (err) => {
-          setActionError(err.message ?? "Could not update project status.");
+          setActionError(err.message ?? 'Could not update project status.')
         },
-      },
-    );
+      }
+    )
   }
 
   function handleDragStart(event) {
-    const dragged = projects.find((p) => p.id === event.active.id) ?? null;
-    setActiveProject(dragged);
-    setActionError(null);
+    const dragged = projects.find((p) => p.id === event.active.id) ?? null
+    setActiveProject(dragged)
+    setActionError(null)
   }
 
   function handleDragEnd(event) {
-    setActiveProject(null);
-    const { active, over } = event;
-    if (!over || !canEdit) return;
+    setActiveProject(null)
+    const { active, over } = event
+    if (!over || !canEdit) return
 
-    const targetStage = resolveTargetStageFromDrop(over.id);
-    if (!targetStage) return;
+    const targetStage = resolveTargetStageFromDrop(over.id)
+    if (!targetStage) return
 
-    handleStageMove(String(active.id), targetStage);
+    handleStageMove(String(active.id), targetStage)
   }
 
   if (!canView) {
@@ -189,7 +169,7 @@ export function KanbanBoard() {
       <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
         You do not have permission to view projects.
       </div>
-    );
+    )
   }
 
   return (
@@ -197,20 +177,15 @@ export function KanbanBoard() {
       {/* Header & Primary Action */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Projects
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Projects</h1>
           <p className="text-sm text-muted-foreground">
-            Four workflow columns grouped by exact SDLC stage. Filter by status
-            to inspect On Hold or Cancelled projects.
+            Four workflow columns grouped by exact SDLC stage. Filter by status to inspect On Hold
+            or Cancelled projects.
           </p>
         </div>
 
         {canCreate && (
-          <Button
-            onClick={() => setIsCreateOpen(true)}
-            className="self-start sm:self-auto"
-          >
+          <Button onClick={() => setIsCreateOpen(true)} className="self-start sm:self-auto">
             <Plus className="h-4 w-4" />
             New Project
           </Button>
@@ -225,8 +200,8 @@ export function KanbanBoard() {
           aria-label="Filter projects by status"
         >
           {STATUS_FILTER_OPTIONS.map((opt) => {
-            const active = statusFilter === opt.id;
-            const count = statusCounts[opt.id] ?? 0;
+            const active = statusFilter === opt.id
+            const count = statusCounts[opt.id] ?? 0
             return (
               <button
                 key={opt.id}
@@ -234,21 +209,21 @@ export function KanbanBoard() {
                 aria-pressed={active}
                 onClick={() => setStatusFilter(opt.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                   active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
                 )}
               >
                 <span>{opt.label}</span>
                 <Badge
-                  variant={active ? "secondary" : "outline"}
+                  variant={active ? 'secondary' : 'outline'}
                   className="h-4 min-w-4 justify-center px-1 text-[10px]"
                 >
                   {count}
                 </Badge>
               </button>
-            );
+            )
           })}
         </div>
 
@@ -300,11 +275,7 @@ export function KanbanBoard() {
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{actionError}</span>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setActionError(null)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setActionError(null)}>
             Dismiss
           </Button>
         </div>
@@ -354,5 +325,5 @@ export function KanbanBoard() {
 
       <ProjectFormDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
     </div>
-  );
+  )
 }
