@@ -58,7 +58,7 @@ export const LEAD_STATUSES = [
 
 export const EMPLOYEE_STATUSES = ["pending", "active", "deactivated"];
 
-export const LEAVE_STATUSES = ["pending", "approved", "rejected"];
+export const LEAVE_STATUSES = ["pending", "approved", "rejected", "cancelled"];
 
 export const INVOICE_STATUSES = ["draft", "sent", "paid", "overdue"];
 

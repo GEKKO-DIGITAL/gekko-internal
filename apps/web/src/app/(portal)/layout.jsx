@@ -110,7 +110,11 @@ export default function PortalLayout({ children }) {
 
         // Load employee profile + feature array from /api/auth/me (works for all active employees)
         const { data } = await apiClient.get("/api/auth/me");
-        setUser(firebaseUser, data.data?.features ?? []);
+        setUser(
+          firebaseUser,
+          data.data?.features ?? [],
+          Boolean(data.data?.isSuperuser),
+        );
       } catch (err) {
         console.error("[Portal] Auth error:", err);
         syncAuthCookie(null);
