@@ -11,6 +11,7 @@ import "./capabilities.css";
 import "./process.css";
 import "./standards.css";
 import "./contact.css";
+import "./pages.css";
 import "./brand.css";
 import "./scene-colour.css";
 import "./responsive.css";
@@ -58,7 +59,8 @@ const bingVerification = process.env.BING_SITE_VERIFICATION;
 
 export const metadata = {
   metadataBase: new URL(site.url),
-  title: site.title,
+  // Inner pages set a short title; the site name is added after it.
+  title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
   creator: site.name,
@@ -111,7 +113,7 @@ export const viewport = {
 
 // Runs before first paint so a returning visitor never sees a theme flash.
 // Dark is the default; a saved "light" choice overrides it.
-// It also decides whether the welcome sequence plays: on every load/refresh, except
+// It also decides whether the welcome sequence plays: on every load of the home page, except
 // for visitors who prefer reduced motion. A timeout clears it if anything stalls.
 const themeScript = `
 (function () {
@@ -122,7 +124,8 @@ const themeScript = `
   } catch (e) {
     root.dataset.theme = "dark";
   }
-  var play = true;
+  // The welcome sequence plays on the home page only.
+  var play = location.pathname === "/";
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) play = false;
   } catch (e) {}

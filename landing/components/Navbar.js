@@ -7,6 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -27,12 +29,16 @@ const ACTIVE_LINE = 0.38;
 
 const pad = (n) => String(n + 1).padStart(2, "0");
 
+const { contactLink } = site;
+
 /**
  * Floating glass navbar: brand lockup, numbered section links with a sliding
  * highlight that follows the current section, a scroll-progress line, and a
  * full-width drawer on phones.
  */
 export default function Navbar() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [play, setPlay] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -75,9 +81,17 @@ export default function Navbar() {
       const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       progressRef.current?.style.setProperty("--p", progress.toFixed(4));
 
+      // Off the home page the current item is simply the page you are on.
+      if (!onHome) {
+        const page = site.nav.find((item) => item.href === pathname);
+        const current = page ? page.href : null;
+        setActiveId((prev) => (prev === current ? prev : current));
+        return;
+      }
+
       let current = null;
       for (const item of site.nav) {
-        const el = document.querySelector(item.href);
+        const el = document.querySelector(item.section);
         if (
           el &&
           el.getBoundingClientRect().top <= window.innerHeight * ACTIVE_LINE
@@ -86,7 +100,7 @@ export default function Navbar() {
         }
       }
       // Past the last section (contact + footer) nothing in the menu is current.
-      const contact = document.querySelector("#contact");
+      const contact = document.querySelector(contactLink.section);
       if (
         contact &&
         contact.getBoundingClientRect().top <= window.innerHeight * ACTIVE_LINE
@@ -106,7 +120,24 @@ export default function Navbar() {
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [onHome, pathname]);
+
+  // Menu items are real pages. On the home page a plain click scrolls to the
+  // matching section instead; new-tab clicks still open the page.
+  const goTo = useCallback(
+    (event, item) => {
+      setMenuOpen(false);
+      if (!onHome || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const el = document.querySelector(item.section);
+      if (!el) return;
+      event.preventDefault();
+      el.scrollIntoView();
+      history.replaceState(null, "", item.section);
+    },
+    [onHome],
+  );
 
   // Slide the highlight under the hovered link, or else the current one.
   const targetId = hoverId ?? activeId;
@@ -155,33 +186,41 @@ export default function Navbar() {
               style={{ "--px": `${pill.x}px`, "--pw": `${pill.w}px` }}
             />
             {site.nav.map((item, index) => (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
+                onClick={(event) => goTo(event, item)}
                 ref={(el) => {
                   linkRefs.current[item.href] = el;
                 }}
                 data-active={activeId === item.href ? "true" : "false"}
-                aria-current={activeId === item.href ? "location" : undefined}
+                aria-current={
+                  activeId === item.href
+                    ? onHome
+                      ? "location"
+                      : "page"
+                    : undefined
+                }
                 onPointerEnter={() => setHoverId(item.href)}
                 onFocus={() => setHoverId(item.href)}
                 onBlur={() => setHoverId(null)}
               >
                 <span className="nav-num">{pad(index)}</span>
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           <div className="nav-actions">
             <ThemeToggle />
-            <a
-              href="#contact"
+            <Link
+              href={contactLink.href}
+              onClick={(event) => goTo(event, contactLink)}
               className="btn btn-primary btn-sm nav-cta nav-cta-desktop"
             >
               Automate a workflow
               <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
-            </a>
+            </Link>
             <button
               type="button"
               className="menu-toggle"
@@ -204,27 +243,34 @@ export default function Navbar() {
           <div className="mobile-drawer">
             <div className="mobile-drawer-inner">
               {site.nav.map((item, index) => (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
                   data-active={activeId === item.href ? "true" : "false"}
+                  aria-current={
+                    activeId === item.href
+                      ? onHome
+                        ? "location"
+                        : "page"
+                      : undefined
+                  }
                   style={{ "--i": index }}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(event) => goTo(event, item)}
                 >
                   <span className="nav-num">{pad(index)}</span>
                   <span className="drawer-label">{item.label}</span>
                   <ArrowRight size={16} weight="bold" aria-hidden="true" />
-                </a>
+                </Link>
               ))}
-              <a
-                href="#contact"
+              <Link
+                href={contactLink.href}
                 className="btn btn-primary drawer-cta"
                 style={{ "--i": site.nav.length }}
-                onClick={() => setMenuOpen(false)}
+                onClick={(event) => goTo(event, contactLink)}
               >
                 Automate a workflow
                 <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
-              </a>
+              </Link>
               <a
                 href={`mailto:${site.email}`}
                 className="drawer-mail"
