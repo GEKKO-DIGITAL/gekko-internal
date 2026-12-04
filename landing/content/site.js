@@ -29,12 +29,87 @@ export const site = {
     skip: "Skip intro",
   },
 
+  // Every menu item is a real page, so search engines can list them under the
+  // main result (sitelinks). On the home page a click scrolls to `section`.
   nav: [
-    { label: "The Shift", href: "#transform" },
-    { label: "Capabilities", href: "#capabilities" },
-    { label: "Process", href: "#process" },
-    { label: "Standards", href: "#standards" },
+    { label: "About", href: "/about", section: "#transform" },
+    { label: "Services", href: "/services", section: "#capabilities" },
+    { label: "Process", href: "/process", section: "#process" },
+    { label: "Standards", href: "/standards", section: "#standards" },
   ],
+  contactLink: { label: "Contact", href: "/contact", section: "#contact" },
+
+  // One entry per page besides home. `title` is the browser and search
+  // result title (the site name is added after it), `heading` is the page's
+  // main heading, and `description` is the search result snippet.
+  pages: {
+    about: {
+      path: "/about",
+      crumb: "About",
+      title: "About Us",
+      heading: "About *QbitKernels*",
+      description:
+        "QbitKernels is a founder-led software studio in Chattogram, Bangladesh, turning manual business workflows into automated software for teams worldwide.",
+      intro:
+        "We are a founder-led software studio in Chattogram, Bangladesh, working with teams around the world. We take the work still running on paper, spreadsheets and manual handoffs, and turn it into software that runs itself.",
+      facts: [
+        { label: "Based in", value: "Chattogram, Bangladesh" },
+        { label: "Works with", value: "Teams worldwide" },
+        { label: "Builds", value: "Web, mobile, AI, cloud & IoT" },
+        { label: "First reply", value: "Within 24 hours" },
+      ],
+      type: "AboutPage",
+    },
+    services: {
+      path: "/services",
+      crumb: "Services",
+      title: "Services: Custom Software, AI & Automation",
+      heading: "Services: *software for every layer*",
+      description:
+        "Custom software services from QbitKernels: internal systems and ERPs, web and mobile apps, AI agents, system integrations, cloud infrastructure and IoT.",
+      intro:
+        "Internal systems, web and mobile apps, AI automation, integrations, cloud and connected hardware. We pick the right technology for the problem and build the whole system end to end.",
+      type: "WebPage",
+    },
+    process: {
+      path: "/process",
+      crumb: "Process",
+      title: "How We Work",
+      heading: "How we *work*",
+      description:
+        "How QbitKernels delivers software in four phases: shadow and map your workflow, prototype fast, build and automate, then roll out and evolve.",
+      intro:
+        "Four phases, from shadowing how your team works today to software they use every day: shadow and map, prototype fast, build and automate, roll out and evolve.",
+      type: "WebPage",
+    },
+    standards: {
+      path: "/standards",
+      crumb: "Standards",
+      title: "Engineering Standards",
+      heading: "Engineering *standards*",
+      description:
+        "The engineering standards behind every QbitKernels build: problem-first design, direct access to the builders, software for real operators and zero lock-in.",
+      intro:
+        "The commitments behind every build: the right technology for the problem, direct access to the people writing the code, and full ownership of your code, data and accounts.",
+      type: "WebPage",
+    },
+    contact: {
+      path: "/contact",
+      crumb: "Contact",
+      title: "Contact Us",
+      heading: "Contact *QbitKernels*",
+      description:
+        "Contact QbitKernels to automate a business workflow. Email qbitkernels@gmail.com and get a reply within 24 hours, plus a free 30-minute workflow teardown.",
+      intro:
+        "Tell us what is still manual in your business. We reply within 24 hours with honest thoughts, not a sales pitch, and offer a free 30-minute workflow teardown.",
+      facts: [
+        { label: "Email", value: "qbitkernels@gmail.com", href: "mailto:qbitkernels@gmail.com" },
+        { label: "Location", value: "Chattogram, Bangladesh" },
+        { label: "Reply time", value: "Within 24 hours" },
+      ],
+      type: "ContactPage",
+    },
+  },
 
   hero: {
     // Headline: "Stop doing it by hand. / Let <Qbit><Kernels> automate it." (the name floats).

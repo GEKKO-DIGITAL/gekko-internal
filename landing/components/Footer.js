@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/content/site";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
@@ -22,12 +23,12 @@ export default function Footer() {
 
           <nav className="footer-col" aria-label="Footer">
             <span className="footer-title">{footer.navTitle}</span>
-            {site.nav.map((item) => (
-              <a key={item.href} href={item.href}>
+            <Link href="/">Home</Link>
+            {[...site.nav, site.contactLink].map((item) => (
+              <Link key={item.href} href={item.href}>
                 {item.label}
-              </a>
+              </Link>
             ))}
-            <a href="#contact">Contact</a>
           </nav>
 
           <div className="footer-col">

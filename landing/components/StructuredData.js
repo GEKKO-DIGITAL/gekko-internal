@@ -1,11 +1,15 @@
 import { site } from "@/content/site";
 
 // Structured data (JSON-LD) for search engines and AI assistants. It describes
-// who the company is and what it offers, using the same text the page shows.
+// who the company is, what it offers and where the page sits in the site,
+// using the same text the pages show.
 // Check it with https://validator.schema.org and Google's Rich Results Test.
-export default function StructuredData() {
+//
+// Pass `page` (a key of site.pages) on inner pages; leave it out on home.
+export default function StructuredData({ page: pageKey } = {}) {
   const orgId = `${site.url}/#organization`;
   const siteId = `${site.url}/#website`;
+  const page = pageKey ? site.pages[pageKey] : null;
 
   const services = site.capabilities.items.map((item) => ({
     "@type": "Offer",
@@ -46,6 +50,7 @@ export default function StructuredData() {
         "@type": "ContactPoint",
         contactType: "sales",
         email: site.email,
+        url: `${site.url}${site.contactLink.href}`,
         availableLanguage: "English",
       },
       knowsAbout: [...site.surfacesStrip.items, ...technologies],
@@ -66,7 +71,33 @@ export default function StructuredData() {
       inLanguage: "en",
       publisher: { "@id": orgId },
     },
-    {
+  ];
+
+  if (page) {
+    const url = `${site.url}${page.path}`;
+    graph.push(
+      {
+        "@type": page.type,
+        "@id": `${url}#webpage`,
+        url,
+        name: `${page.title} | ${site.name}`,
+        description: page.description,
+        inLanguage: "en",
+        isPartOf: { "@id": siteId },
+        about: { "@id": orgId },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+          { "@type": "ListItem", position: 2, name: page.crumb, item: url },
+        ],
+      },
+    );
+  } else {
+    graph.push({
       "@type": "WebPage",
       "@id": `${site.url}/#webpage`,
       url: site.url,
@@ -75,8 +106,8 @@ export default function StructuredData() {
       inLanguage: "en",
       isPartOf: { "@id": siteId },
       about: { "@id": orgId },
-    },
-  ];
+    });
+  }
 
   const json = JSON.stringify({
     "@context": "https://schema.org",
