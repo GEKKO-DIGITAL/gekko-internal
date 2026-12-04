@@ -77,7 +77,8 @@
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: color 0.15s ease,
+  transition:
+    color 0.15s ease,
     border-color 0.15s ease,
     background-color 0.15s ease;
 }
@@ -283,7 +284,8 @@
   border-radius: 50%;
   background: var(--surface);
   color: var(--text-2);
-  transition: background-color 0.4s ease,
+  transition:
+    background-color 0.4s ease,
     border-color 0.4s ease,
     color 0.4s ease;
 }
@@ -331,7 +333,9 @@
 
 .footer-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns:
+    minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr)
+    minmax(0, 1.2fr);
   gap: 40px;
 }
 
@@ -411,7 +415,11 @@
 .footer-wordmark {
   margin-top: 48px;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--border-strong) 10%, transparent 92%);
+  background: linear-gradient(
+    180deg,
+    var(--border-strong) 10%,
+    transparent 92%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
