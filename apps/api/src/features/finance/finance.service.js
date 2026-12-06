@@ -129,7 +129,8 @@ export async function monthlyReport(month) {
 }
 
 export async function projectReport(projectId) {
-  const [income, expenses] = await Promise.all([
+  const [projectSnap, income, expenses] = await Promise.all([
+    db.collection('projects').doc(projectId).get(),
     db
       .collection('finance')
       .doc('income')
@@ -143,9 +144,10 @@ export async function projectReport(projectId) {
       .where('projectId', '==', projectId)
       .get(),
   ])
+  const budget = projectSnap.exists ? (projectSnap.data()?.budget ?? null) : null
   const totalIncome = income.docs.reduce((s, d) => s + d.data().amount, 0)
   const totalExpenses = expenses.docs.reduce((s, d) => s + d.data().amount, 0)
-  return { projectId, totalIncome, totalExpenses, net: totalIncome - totalExpenses }
+  return { projectId, budget, totalIncome, totalExpenses, net: totalIncome - totalExpenses }
 }
 
 export async function listRevenueShares() {

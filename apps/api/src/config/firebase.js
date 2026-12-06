@@ -10,6 +10,7 @@ const app = initializeApp({
     privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
     clientEmail: env.FIREBASE_CLIENT_EMAIL,
   }),
+  storageBucket: env.FIREBASE_STORAGE_BUCKET,
 })
 
 export const db = getFirestore(app)
