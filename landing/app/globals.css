@@ -800,6 +800,14 @@ button {
   padding: 96px 0;
 }
 
+/* Sections that are off screen are not styled, laid out or painted (their
+   looping animations included) until they come near the viewport. The browser
+   remembers each section's real height once it has rendered it. */
+main > .section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1100px;
+}
+
 .section-alt {
   background: var(--bg-alt);
   border-top: 1px solid var(--border);

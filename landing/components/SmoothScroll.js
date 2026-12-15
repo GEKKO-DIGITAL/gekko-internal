@@ -11,14 +11,49 @@ let lenis = null;
  * @param {Element} el
  */
 export function scrollToElement(el) {
+  // Where the target should end up: just under the navbar (scroll-padding-top).
+  const stop =
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+    0;
+  const missed = () => Math.abs(el.getBoundingClientRect().top - stop) > 6;
+
   if (!lenis) {
-    el.scrollIntoView();
+    // Native smooth scroll has the same issue: correct once it ends. The
+    // listener is dropped after a few seconds so a later scroll by the
+    // visitor never triggers it.
+    const nativeGlide = (attempt) => {
+      el.scrollIntoView();
+      if (attempt >= 2) return;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      window.addEventListener(
+        "scrollend",
+        () => {
+          clearTimeout(timer);
+          controller.abort();
+          if (missed()) nativeGlide(attempt + 1);
+        },
+        { once: true, signal: controller.signal },
+      );
+    };
+    nativeGlide(0);
     return;
   }
+  const instance = lenis;
+
+  // Sections off screen are not rendered (content-visibility: auto), so their
+  // heights are estimates until the glide passes them and they grow. The
+  // target then moves; when a glide ends, check and correct, a few times at most.
+  const glide = (attempt) =>
+    instance.scrollTo(el, {
+      onComplete: () => {
+        if (attempt < 3 && missed()) glide(attempt + 1);
+      },
+    });
+
   // Wait a frame: called from a link click, the same click also reaches
   // Lenis's stopInertiaOnNavigate handler, which would cancel this scroll.
-  const instance = lenis;
-  requestAnimationFrame(() => instance.scrollTo(el));
+  requestAnimationFrame(() => glide(0));
 }
 
 /**
@@ -31,6 +66,26 @@ export function scrollToElement(el) {
  * smooth there, and Lenis leaves it native anyway).
  */
 export default function SmoothScroll() {
+  // Same-page links (#contact, #top…) go through scrollToElement, so they get
+  // the same correction for not-yet-rendered sections, with or without Lenis.
+  useEffect(() => {
+    const onClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const link = event.target.closest?.('a[href^="#"]');
+      const hash = link?.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      scrollToElement(target);
+      history.replaceState(null, "", hash);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     const skip =
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -43,9 +98,7 @@ export default function SmoothScroll() {
       lenis = new Lenis({
         autoRaf: true,
         lerp: 0.12,
-        // Same-page anchor links (#top, #work…) glide too; Lenis honours
-        // scroll-padding-top, so targets stop below the navbar.
-        anchors: true,
+        // Same-page anchor links are handled above, not by Lenis.
         // Pause whenever something sets overflow: hidden on <html>, like the
         // welcome sequence and the image lightbox.
         autoToggle: true,
