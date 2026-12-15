@@ -392,6 +392,23 @@
   transition: color 0.15s ease;
 }
 
+.footer-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.footer-profile svg {
+  flex: none;
+  color: var(--text-3);
+  transition: color 0.15s ease, transform 0.2s var(--expo);
+}
+
+.footer-profile:hover svg {
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
 .footer-col a:hover,
 .footer-bottom a:hover {
   color: var(--text);
@@ -413,23 +430,58 @@
 }
 
 .footer-wordmark {
+  display: flex;
+  justify-content: center;
   margin-top: 48px;
-  overflow: hidden;
+  /* Room for the Q's tail and other descenders; only sideways overflow is cut. */
+  padding-bottom: 0.08em;
+  overflow-x: clip;
+  font-size: clamp(52px, 14.5vw, 190px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Each letter carries the same top-to-bottom fade, so the word reads as one
+   piece. The fade stops well short of transparent, so every letter stays legible. */
+.footer-wordmark span {
+  display: inline-block;
   background: linear-gradient(
     180deg,
-    var(--border-strong) 10%,
-    transparent 92%
+    color-mix(in srgb, var(--text) 30%, transparent) 0%,
+    color-mix(in srgb, var(--text) 9%, transparent) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-size: clamp(52px, 14.5vw, 190px);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
-  text-align: center;
-  white-space: nowrap;
-  user-select: none;
+}
+
+/* Letters rise into place, one after another, as the footer scrolls into view.
+   Driven by the scroll position in CSS, so no script runs while scrolling. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-wordmark span {
+      animation: wordmark-rise linear both;
+      animation-timeline: view();
+      /* Finishes by the time the word is fully on screen, which the page can always reach. */
+      animation-range: entry calc(var(--i) * 3%) entry calc(45% + var(--i) * 5%);
+    }
+  }
+}
+
+@keyframes wordmark-rise {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 .footer-bottom {

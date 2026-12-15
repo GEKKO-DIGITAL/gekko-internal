@@ -41,6 +41,20 @@ export default function HeroShowcase() {
   const [hovered, setHovered] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [inView, setInView] = useState(true);
+  // The first load draws only the opening scene. The other two are built once
+  // the browser is idle, well before the first switch, which halves the work
+  // of the first paint.
+  const [allScenes, setAllScenes] = useState(false);
+
+  useEffect(() => {
+    const mount = () => setAllScenes(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(mount, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(mount, 1200);
+    return () => clearTimeout(id);
+  }, []);
 
   // Pressing Play is an explicit request, so it overrides hover/focus pauses.
   const running =
@@ -60,10 +74,13 @@ export default function HeroShowcase() {
     return () => query.removeEventListener("change", onChange);
   }, []);
 
-  // Fit the fixed-size scenes to the available width.
+  // Fit the fixed-size scenes to the available width. CSS does this on its
+  // own (see .hs in hero-showcase.css); this only runs in old browsers that
+  // can't divide lengths there.
   useEffect(() => {
     const el = rootRef.current;
-    if (!el) return undefined;
+    if (!el || CSS.supports("width", "calc(1px * tan(atan2(1cqw, 1px)))"))
+      return undefined;
     const update = () => {
       const width = el.clientWidth;
       el.style.setProperty(
@@ -264,7 +281,7 @@ export default function HeroShowcase() {
             >
               <p className="sr-only">{scene.description}</p>
               <div className="hs-scene-art" aria-hidden="true">
-                <Scene data={data[scene.id]} />
+                {isActive || allScenes ? <Scene data={data[scene.id]} /> : null}
               </div>
             </div>
           );

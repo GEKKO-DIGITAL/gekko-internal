@@ -4,6 +4,7 @@ import {
   Manrope,
   Space_Grotesk,
 } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./hero-showcase.css";
 import "./shift-story.css";
@@ -12,11 +13,14 @@ import "./process.css";
 import "./standards.css";
 import "./contact.css";
 import "./pages.css";
+import "./work.css";
 import "./brand.css";
 import "./scene-colour.css";
 import "./responsive.css";
+import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/content/site";
 import Intro from "@/components/Intro";
+import SmoothScroll from "@/components/SmoothScroll";
 
 // Type system
 // - Manrope: body and interface text (clean, friendly, very readable)
@@ -131,6 +135,9 @@ const themeScript = `
   } catch (e) {}
   root.dataset.intro = play ? "play" : "done";
   if (play) {
+    // The hero sits under the welcome overlay, so it skips its own fade-in and
+    // paints at once (it counts as the page's first large paint that way).
+    root.dataset.introLoad = "";
     setTimeout(function () {
       if (root.dataset.intro === "play") root.dataset.intro = "done";
     }, 9000);
@@ -151,7 +158,10 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Intro />
+        <SmoothScroll />
         {children}
+        {/* Vercel Web Analytics: cookieless visitor and page-view counts. */}
+        <Analytics />
       </body>
     </html>
   );

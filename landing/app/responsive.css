@@ -26,7 +26,7 @@
 @media (min-width: 1500px) {
   /* The navbar scales with the page so it never looks tiny on big monitors. */
   .nav .nav-shell.container {
-    max-width: 1180px;
+    max-width: 1360px;
     transform: scale(var(--z));
     transform-origin: 50% 0;
   }

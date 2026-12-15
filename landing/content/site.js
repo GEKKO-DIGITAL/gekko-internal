@@ -17,15 +17,22 @@ export const site = {
   profiles: [
     {
       label: "LinkedIn",
+      icon: "linkedin",
       href: "https://www.linkedin.com/company/qbit-kernels",
     },
     {
       label: "Facebook",
+      icon: "facebook",
       href: "https://www.facebook.com/profile.php?id=61597206987700",
     },
-    { label: "Instagram", href: "https://www.instagram.com/qbitkernels/" },
+    {
+      label: "Instagram",
+      icon: "instagram",
+      href: "https://www.instagram.com/qbitkernels/",
+    },
     {
       label: "Upwork",
+      icon: "upwork",
       href: "https://www.upwork.com/agencies/2124132179565958277/",
     },
   ],
@@ -52,6 +59,7 @@ export const site = {
     { label: "Services", href: "/services", section: "#capabilities" },
     { label: "Process", href: "/process", section: "#process" },
     { label: "Standards", href: "/standards", section: "#standards" },
+    { label: "Work", href: "/work", section: "#work" },
   ],
   contactLink: { label: "Contact", href: "/contact", section: "#contact" },
 
@@ -108,6 +116,17 @@ export const site = {
       intro:
         "The commitments behind every build: the right technology for the problem, direct access to the people writing the code, and full ownership of your code, data and accounts.",
       type: "WebPage",
+    },
+    work: {
+      path: "/work",
+      crumb: "Work",
+      title: "Selected Work & Case Studies",
+      heading: "Selected *work*",
+      description:
+        "Completed client platforms and workflow automation case studies engineered by QbitKernels, including the MRSL Web Platform for IIUC.",
+      intro:
+        "Real platforms shipped to production. Every case study breaks down the manual bottlenecks, the architecture we chose, and how our plan turned into running code.",
+      type: "CollectionPage",
     },
     contact: {
       path: "/contact",
@@ -912,7 +931,7 @@ export const site = {
   },
 
   cta: {
-    eyebrow: "05 · Start a Conversation",
+    eyebrow: "06 · Start a Conversation",
     title: "Tell us what's still manual. *We'll show you how to automate it.*",
     text: "Pick what slows your team down today to draft a quick workflow brief — or email us directly. We respond within 24 hours with honest thoughts, not a sales pitch.",
     bottlenecks: [

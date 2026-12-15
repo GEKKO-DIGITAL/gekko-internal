@@ -19,6 +19,8 @@ import {
 import { site } from "@/content/site";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
+import SocialIcon from "./shared/SocialIcon";
+import { scrollToElement } from "./SmoothScroll";
 
 // The navbar mark replays its animation this often, and for this long.
 const REPLAY_EVERY_MS = 9000;
@@ -81,9 +83,12 @@ export default function Navbar() {
       const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       progressRef.current?.style.setProperty("--p", progress.toFixed(4));
 
-      // Off the home page the current item is simply the page you are on.
+      // Off the home page the current item is simply the page you are on (including sub-pages like /work/mrsl).
       if (!onHome) {
-        const page = site.nav.find((item) => item.href === pathname);
+        const page = site.nav.find(
+          (item) =>
+            pathname === item.href || pathname.startsWith(`${item.href}/`),
+        );
         const current = page ? page.href : null;
         setActiveId((prev) => (prev === current ? prev : current));
         return;
@@ -133,7 +138,7 @@ export default function Navbar() {
       const el = document.querySelector(item.section);
       if (!el) return;
       event.preventDefault();
-      el.scrollIntoView();
+      scrollToElement(el);
       history.replaceState(null, "", item.section);
     },
     [onHome],
@@ -279,6 +284,22 @@ export default function Navbar() {
                 <EnvelopeSimple size={15} weight="duotone" aria-hidden="true" />
                 {site.email}
               </a>
+              <div
+                className="drawer-social"
+                style={{ "--i": site.nav.length + 2 }}
+              >
+                {site.profiles.map((profile) => (
+                  <a
+                    key={profile.href}
+                    href={profile.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${profile.label} (${site.footer.newTabHint})`}
+                  >
+                    <SocialIcon name={profile.icon} size={18} />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         )}
