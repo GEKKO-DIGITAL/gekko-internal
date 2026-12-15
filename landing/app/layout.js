@@ -17,6 +17,7 @@ import "./work.css";
 import "./brand.css";
 import "./scene-colour.css";
 import "./responsive.css";
+import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/content/site";
 import Intro from "@/components/Intro";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -156,6 +157,8 @@ export default function RootLayout({ children }) {
         <Intro />
         <SmoothScroll />
         {children}
+        {/* Vercel Web Analytics: cookieless visitor and page-view counts. */}
+        <Analytics />
       </body>
     </html>
   );
