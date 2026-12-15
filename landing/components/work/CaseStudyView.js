@@ -10,6 +10,7 @@ import Accent from "@/components/shared/Accent";
 import Icon from "@/components/hero/icons";
 import DirectorReviewsSlider from "./DirectorReviewsSlider";
 import ExpandableImage from "./ExpandableImage";
+import MetricsBand from "./MetricsBand";
 import ProjectGallery from "./ProjectGallery";
 
 /**
@@ -167,6 +168,9 @@ export default function CaseStudyView({ project }) {
             </aside>
           </div>
         </section>
+
+        {/* ── Headline numbers, counting up on first view ── */}
+        <MetricsBand metrics={project.metrics} />
 
         {/* ── Card 3: Reviews from the Two Joint Directors (animated & mouse-slidable) ── */}
         <DirectorReviewsSlider items={directorReviews.items} />
