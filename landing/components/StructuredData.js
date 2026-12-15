@@ -5,8 +5,8 @@ import { site } from "@/content/site";
 // using the same text the pages show.
 // Check it with https://validator.schema.org and Google's Rich Results Test.
 //
-// Pass `page` (a key of site.pages) on inner pages; leave it out on home.
-export default function StructuredData({ page: pageKey } = {}) {
+// Pass `page` (a key of site.pages) on inner pages, `caseStudy` on /work/[slug], or neither on home.
+export default function StructuredData({ page: pageKey, caseStudy } = {}) {
   const orgId = `${site.url}/#organization`;
   const siteId = `${site.url}/#website`;
   const page = pageKey ? site.pages[pageKey] : null;
@@ -79,7 +79,38 @@ export default function StructuredData({ page: pageKey } = {}) {
     },
   ];
 
-  if (page) {
+  if (caseStudy) {
+    const workUrl = `${site.url}/work`;
+    const url = `${workUrl}/${caseStudy.slug}`;
+    graph.push(
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `${caseStudy.shortName} Case Study | ${site.name}`,
+        description: caseStudy.description,
+        primaryImageOfPage: `${site.url}${caseStudy.image}`,
+        inLanguage: "en",
+        isPartOf: { "@id": siteId },
+        about: { "@id": orgId },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+          { "@type": "ListItem", position: 2, name: "Work", item: workUrl },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: caseStudy.shortName,
+            item: url,
+          },
+        ],
+      },
+    );
+  } else if (page) {
     const url = `${site.url}${page.path}`;
     graph.push(
       {

@@ -81,9 +81,12 @@ export default function Navbar() {
       const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       progressRef.current?.style.setProperty("--p", progress.toFixed(4));
 
-      // Off the home page the current item is simply the page you are on.
+      // Off the home page the current item is simply the page you are on (including sub-pages like /work/mrsl).
       if (!onHome) {
-        const page = site.nav.find((item) => item.href === pathname);
+        const page = site.nav.find(
+          (item) =>
+            pathname === item.href || pathname.startsWith(`${item.href}/`),
+        );
         const current = page ? page.href : null;
         setActiveId((prev) => (prev === current ? prev : current));
         return;

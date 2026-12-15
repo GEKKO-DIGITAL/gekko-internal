@@ -1,6 +1,7 @@
 import { site } from "../content/site";
+import { portfolio } from "../content/portfolio";
 
-// Served at /sitemap.xml: the home page and every inner page.
+// Served at /sitemap.xml: the home page, every inner page, and every case study.
 export default function sitemap() {
   const lastModified = new Date();
   return [
@@ -10,6 +11,12 @@ export default function sitemap() {
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
+    })),
+    ...portfolio.projects.map((project) => ({
+      url: `${site.url}/work/${project.slug}`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
     })),
   ];
 }
