@@ -677,6 +677,25 @@ button {
   animation: rise 0.65s ease both;
 }
 
+/* Under the welcome overlay nobody sees the fade-in, but starting it at a
+   hair above zero opacity lets the headline count as painted from the first
+   frame, so it is the page's first large paint (see the head script in
+   layout.js), not the intro's wordmark. */
+html[data-intro-load] .hero-inner {
+  animation-name: rise-under-intro;
+}
+
+@keyframes rise-under-intro {
+  from {
+    opacity: 0.01;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .hero-title {
   max-width: 1080px;
   font-family: var(--font-brand), var(--font-sans), ui-sans-serif, system-ui, sans-serif;

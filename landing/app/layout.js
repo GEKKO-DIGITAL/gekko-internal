@@ -135,6 +135,9 @@ const themeScript = `
   } catch (e) {}
   root.dataset.intro = play ? "play" : "done";
   if (play) {
+    // The hero sits under the welcome overlay, so it skips its own fade-in and
+    // paints at once (it counts as the page's first large paint that way).
+    root.dataset.introLoad = "";
     setTimeout(function () {
       if (root.dataset.intro === "play") root.dataset.intro = "done";
     }, 9000);
