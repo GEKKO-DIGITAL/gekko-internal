@@ -39,7 +39,10 @@ export default function Work({ showHeader = true } = {}) {
                 <img
                   src={project.coverImage}
                   alt={project.coverAlt}
+                  width={project.coverWidth}
+                  height={project.coverHeight}
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="work-card-hover-pill" aria-hidden="true">
                   View case study

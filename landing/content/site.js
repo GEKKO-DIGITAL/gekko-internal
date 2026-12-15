@@ -17,15 +17,22 @@ export const site = {
   profiles: [
     {
       label: "LinkedIn",
+      icon: "linkedin",
       href: "https://www.linkedin.com/company/qbit-kernels",
     },
     {
       label: "Facebook",
+      icon: "facebook",
       href: "https://www.facebook.com/profile.php?id=61597206987700",
     },
-    { label: "Instagram", href: "https://www.instagram.com/qbitkernels/" },
+    {
+      label: "Instagram",
+      icon: "instagram",
+      href: "https://www.instagram.com/qbitkernels/",
+    },
     {
       label: "Upwork",
+      icon: "upwork",
       href: "https://www.upwork.com/agencies/2124132179565958277/",
     },
   ],

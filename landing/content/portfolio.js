@@ -1,6 +1,9 @@
 // Portfolio & client case study data.
 // Add new completed client projects to `portfolio.projects` to list them on `/` and `/work`
 // and automatically generate `/work/[slug]`.
+//
+// Images live in public/work/<slug>/ as WebP. Browsers cache them for 30 days
+// (see vercel.json), so give a changed image a new file name.
 
 export const portfolio = {
   eyebrow: "05 · Selected work",
@@ -28,13 +31,13 @@ export const portfolio = {
       // Optional founding year (not shown yet); leave null until confirmed.
       founded: null,
       liveUrl: "https://mrsl-portal.vercel.app/",
-      coverImage: "/work/mrsl/landing-page.png",
+      coverImage: "/work/mrsl/landing-page.webp",
       // Pixel size of coverImage, used for the link-preview (Open Graph) tags.
       coverWidth: 1897,
       coverHeight: 888,
       coverAlt:
         "Materials Research and Simulation Lab (MRSL) public homepage with live member counters and graphene-lattice hero",
-      mobileImage: "/work/mrsl/landing-mobile.jpg",
+      mobileImage: "/work/mrsl/landing-mobile.webp",
       mobileAlt:
         "Materials Research and Simulation Lab (MRSL) mobile homepage view showing live student count and research hero",
       scope: [
@@ -219,7 +222,7 @@ export const portfolio = {
           {
             num: "01",
             title: "Public Research Showcase & Structured Research Areas",
-            image: "/work/mrsl/research-areas.png",
+            image: "/work/mrsl/research-areas.webp",
             alt: "MRSL Research Areas page showing four domain cards with researcher and publication links",
             description:
               "Presents MRSL's four scientific domains — Perovskite Solar Cells, First-Principles Materials Modelling (DFT), Heusler Alloys and Intermetallics, and Electronics and Embedded Systems — alongside an interactive graphene-lattice homepage, leadership tiers, and dynamic spotlight carousels. Each research group links directly to its active researchers and published papers, while automated reconciliation and tag-invalidated caching keep public counts accurate and pages fast.",
@@ -227,7 +230,7 @@ export const portfolio = {
           {
             num: "02",
             title: "Searchable MRSL Publications Catalog",
-            image: "/work/mrsl/publications.png",
+            image: "/work/mrsl/publications.webp",
             alt: "MRSL Publications catalog featuring keyword search, year and type filters, and table view",
             description:
               "Centralizes MRSL-affiliated journal articles, conference papers, book chapters, theses, preprints, and patents into a verifiable, searchable archive. Visitors filter by keyword, year, research area, or publication type across Table and List views with normalized DOI links, backed by database-native prefix search and a structured member submission and faculty review workflow.",
@@ -235,7 +238,7 @@ export const portfolio = {
           {
             num: "03",
             title: "Unified People Directory & Member Self-Service Portal",
-            image: "/work/mrsl/students-directory.png",
+            image: "/work/mrsl/students-directory.webp",
             alt: "MRSL Students directory displaying running student cards organized by batch with filter controls",
             description:
               "Organizes supervisors, running students, global alumni, and mentors into filterable directories sorted by batch or graduation year, where assigning an alumnus as Mentor dynamically promotes them into the Mentors directory. Paired with an authenticated member portal, students and alumni update their own profiles, scholarly links, portraits, PDF CVs (up to 4 MiB), and graduation or supervisor requests without faculty back-and-forth.",
@@ -243,7 +246,7 @@ export const portfolio = {
           {
             num: "04",
             title: "Admin CMS, Approval Queues & Audit Control Room",
-            image: "/work/mrsl/admin-dashboard.png",
+            image: "/work/mrsl/admin-dashboard.webp",
             alt: "MRSL Admin dashboard displaying registration queues, active member stats, and recent audit activity with student details blurred for privacy",
             privacyNote:
               "Student names and IDs in the live queue are blurred for privacy.",
@@ -283,7 +286,7 @@ export const portfolio = {
           title: "Public Homepage — Desktop View",
           caption:
             "Interactive graphene-lattice hero, automatically reconciled member counters, and live news ticker.",
-          image: "/work/mrsl/landing-page.png",
+          image: "/work/mrsl/landing-page.webp",
           alt: "Full-width MRSL public homepage on desktop",
           tag: "Desktop · Public",
         },
@@ -291,7 +294,7 @@ export const portfolio = {
           title: "Responsive Mobile Experience",
           caption:
             "Mobile-first layout engineered for students, alumni, and visitors browsing research areas, live counts, and directories on phones.",
-          image: "/work/mrsl/landing-mobile.jpg",
+          image: "/work/mrsl/landing-mobile.webp",
           alt: "MRSL public homepage rendered on mobile",
           tag: "Mobile · Responsive",
           highlights: [
@@ -305,7 +308,7 @@ export const portfolio = {
             title: "Research Areas Catalog",
             caption:
               "Four core scientific domains linking directly to active researchers and published output.",
-            image: "/work/mrsl/research-areas.png",
+            image: "/work/mrsl/research-areas.webp",
             alt: "MRSL Research Areas page",
             tag: "Desktop · Research",
           },
@@ -313,7 +316,7 @@ export const portfolio = {
             title: "Publications Archive",
             caption:
               "Filterable MRSL-affiliated papers with keyword search, year/type dropdowns, and DOI links.",
-            image: "/work/mrsl/publications.png",
+            image: "/work/mrsl/publications.webp",
             alt: "MRSL Publications archive",
             tag: "Desktop · Publications",
           },
@@ -321,7 +324,7 @@ export const portfolio = {
             title: "People & Student Directory",
             caption:
               "Batch-sorted running students directory with unified supervisor, batch, and gender filters.",
-            image: "/work/mrsl/students-directory.png",
+            image: "/work/mrsl/students-directory.webp",
             alt: "MRSL Students directory",
             tag: "Desktop · Directory",
           },
@@ -329,7 +332,7 @@ export const portfolio = {
             title: "Admin Operations Dashboard",
             caption:
               "Approval queues, active cohort counts, and audit log (student identifiers blurred for privacy).",
-            image: "/work/mrsl/admin-dashboard.png",
+            image: "/work/mrsl/admin-dashboard.webp",
             alt: "MRSL Admin operations dashboard with privacy blur",
             tag: "Desktop · Admin CMS",
           },

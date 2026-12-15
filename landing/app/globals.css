@@ -104,6 +104,11 @@ html {
   scroll-padding-top: 84px;
 }
 
+/* Lenis eases the scroll itself; native smooth scrolling would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -169,10 +174,6 @@ button {
   main,
   footer {
     zoom: var(--z);
-  }
-
-  .nav .container {
-    max-width: calc(1360px * var(--z));
   }
 }
 
@@ -255,7 +256,33 @@ button {
 
 .nav .nav-shell.container {
   position: relative;
-  max-width: 1180px;
+  /* Same width as .container, so the capsule lines up with the page content. */
+  max-width: 1360px;
+}
+
+/* Content scrolling under the navbar is blurred, strongest at the top edge
+   and fading out below the capsule. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 72%, transparent),
+    color-mix(in srgb, var(--bg) 0%, transparent)
+  );
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.nav[data-scrolled="true"]::before {
+  opacity: 1;
 }
 
 .nav-inner {
@@ -481,7 +508,7 @@ button {
   animation-delay: calc(var(--i, 0) * 50ms + 60ms);
 }
 
-.mobile-drawer-inner a:not(.btn):not(.drawer-mail) {
+.mobile-drawer-inner > a:not(.btn):not(.drawer-mail) {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -494,22 +521,22 @@ button {
   transition: background-color 0.2s ease;
 }
 
-.mobile-drawer-inner a:not(.btn):not(.drawer-mail) .nav-num {
+.mobile-drawer-inner > a:not(.btn):not(.drawer-mail) .nav-num {
   font-size: 11px;
   color: var(--brand);
 }
 
-.mobile-drawer-inner a:not(.btn):not(.drawer-mail) svg {
+.mobile-drawer-inner > a:not(.btn):not(.drawer-mail) svg {
   color: var(--text-3);
   transition: color 0.2s ease, transform 0.25s var(--expo);
 }
 
-.mobile-drawer-inner a:not(.btn):not(.drawer-mail):hover,
+.mobile-drawer-inner > a:not(.btn):not(.drawer-mail):hover,
 .mobile-drawer-inner a[data-active="true"] {
   background: var(--brand-soft);
 }
 
-.mobile-drawer-inner a:not(.btn):not(.drawer-mail):hover svg {
+.mobile-drawer-inner > a:not(.btn):not(.drawer-mail):hover svg {
   color: var(--brand);
   transform: translateX(3px);
 }
@@ -532,6 +559,30 @@ button {
   padding: 12px 0 6px;
   font-size: 13px;
   color: var(--text-3);
+}
+
+.drawer-social {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+.drawer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.drawer-social a:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
 }
 
 .drawer-mail svg {

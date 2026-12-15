@@ -96,7 +96,10 @@ export default function CaseStudyView({ project }) {
                 <img
                   src={project.coverImage}
                   alt={project.coverAlt}
+                  width={project.coverWidth}
+                  height={project.coverHeight}
                   className="cs-browser-img"
+                  fetchPriority="high"
                 />
               </div>
             </div>
@@ -108,6 +111,7 @@ export default function CaseStudyView({ project }) {
                   <img
                     src={project.mobileImage ?? project.coverImage}
                     alt={project.mobileAlt ?? project.coverAlt}
+                    decoding="async"
                   />
                 </div>
               </div>

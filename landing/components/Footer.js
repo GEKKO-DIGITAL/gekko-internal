@@ -3,6 +3,7 @@ import { site } from "@/content/site";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import Icon from "./hero/icons";
+import SocialIcon from "./shared/SocialIcon";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -39,7 +40,9 @@ export default function Footer() {
                 href={profile.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="footer-profile"
               >
+                <SocialIcon name={profile.icon} size={15} />
                 {profile.label}
                 <span className="sr-only"> ({footer.newTabHint})</span>
               </a>
@@ -61,7 +64,11 @@ export default function Footer() {
         </div>
 
         <p className="footer-wordmark" aria-hidden="true">
-          {footer.wordmark}
+          {Array.from(footer.wordmark).map((letter, i) => (
+            <span key={i} style={{ "--i": i }}>
+              {letter}
+            </span>
+          ))}
         </p>
 
         <div className="footer-bottom">

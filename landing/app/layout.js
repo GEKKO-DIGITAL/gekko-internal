@@ -4,6 +4,7 @@ import {
   Manrope,
   Space_Grotesk,
 } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./hero-showcase.css";
 import "./shift-story.css";
@@ -18,6 +19,7 @@ import "./scene-colour.css";
 import "./responsive.css";
 import { site } from "@/content/site";
 import Intro from "@/components/Intro";
+import SmoothScroll from "@/components/SmoothScroll";
 
 // Type system
 // - Manrope: body and interface text (clean, friendly, very readable)
@@ -152,6 +154,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Intro />
+        <SmoothScroll />
         {children}
       </body>
     </html>

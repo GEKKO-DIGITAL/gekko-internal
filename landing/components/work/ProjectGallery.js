@@ -41,6 +41,7 @@ export default function ProjectGallery({ gallery }) {
                 src={gallery.featured.image}
                 alt={gallery.featured.alt}
                 loading="lazy"
+                  decoding="async"
               />
               <span className="cs-gallery-expand" aria-hidden="true">
                 <ArrowsOutSimple size={14} weight="bold" />
@@ -68,7 +69,8 @@ export default function ProjectGallery({ gallery }) {
                   onClick={() => open(item)}
                   aria-label={`Inspect ${item.title} full size`}
                 >
-                  <img src={item.image} alt={item.alt} loading="lazy" />
+                  <img src={item.image} alt={item.alt} loading="lazy"
+                  decoding="async" />
                   <span className="cs-gallery-expand" aria-hidden="true">
                     <ArrowsOutSimple size={14} weight="bold" />
                     Expand
@@ -116,6 +118,7 @@ export default function ProjectGallery({ gallery }) {
                     src={gallery.mobilePair.image}
                     alt={gallery.mobilePair.alt}
                     loading="lazy"
+                  decoding="async"
                   />
                 </div>
               </div>

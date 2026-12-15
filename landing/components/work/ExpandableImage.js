@@ -21,7 +21,7 @@ export default function ExpandableImage({ src, alt, title, caption, tag }) {
         onClick={() => setOpen(true)}
         aria-label={`Inspect ${title} full size`}
       >
-        <img src={src} alt={alt} loading="lazy" />
+        <img src={src} alt={alt} loading="lazy" decoding="async" />
         <span className="cs-gallery-expand" aria-hidden="true">
           <ArrowsOutSimple size={14} weight="bold" />
           Inspect full size
