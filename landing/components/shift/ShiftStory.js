@@ -48,7 +48,10 @@ export default function ShiftStory() {
       stepRefs.current.forEach((el, i) => {
         if (el && el.getBoundingClientRect().top <= mid) chapter = i;
       });
-      const rect = stepRefs.current[chapter].getBoundingClientRect();
+      const activeEl = stepRefs.current[chapter];
+      if (!activeEl) return;
+      const rect = activeEl.getBoundingClientRect();
+      if (!rect.height) return;
       const local = (mid - rect.top) / rect.height;
       const phase = local >= AFTER_AT ? "after" : "before";
       setView((prev) =>
@@ -83,7 +86,7 @@ export default function ShiftStory() {
         "--sc",
         String(clamp(el.clientWidth / CANVAS_WIDTH, 0.5, 1.2)),
       );
-      wrap.parentElement.style.setProperty(
+      wrap.parentElement?.style.setProperty(
         "--stage-h",
         `${wrap.offsetHeight}px`,
       );

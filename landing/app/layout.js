@@ -12,6 +12,7 @@ import "./process.css";
 import "./standards.css";
 import "./contact.css";
 import "./pages.css";
+import "./work.css";
 import "./brand.css";
 import "./scene-colour.css";
 import "./responsive.css";

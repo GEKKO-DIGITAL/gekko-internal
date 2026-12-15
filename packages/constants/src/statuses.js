@@ -8,7 +8,38 @@ export const SDLC_STAGES = [
   'completed',
 ]
 
-export const PROJECT_STATUSES = ['active', 'on_hold', 'cancelled', 'completed']
+export const PROJECT_STATUSES = ['planned', 'active', 'on_hold', 'cancelled', 'completed']
+
+/**
+ * Four presentation-only Kanban columns grouping exact SDLC stages.
+ * Underlying project documents always store one of the 7 exact SDLC_STAGES.
+ */
+export const KANBAN_COLUMNS = [
+  {
+    id: 'planned',
+    label: 'Planned',
+    stages: ['requirement', 'design'],
+    defaultStage: 'requirement',
+  },
+  {
+    id: 'in_progress',
+    label: 'In Progress',
+    stages: ['development', 'maintenance'],
+    defaultStage: 'development',
+  },
+  {
+    id: 'quality_release',
+    label: 'Quality & Release',
+    stages: ['testing', 'deployment'],
+    defaultStage: 'testing',
+  },
+  {
+    id: 'completed',
+    label: 'Completed',
+    stages: ['completed'],
+    defaultStage: 'completed',
+  },
+]
 
 export const LEAD_STATUSES = ['new', 'contacted', 'proposal_sent', 'negotiation', 'won', 'lost']
 

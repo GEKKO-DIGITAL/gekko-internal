@@ -10,19 +10,20 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "express": "latest",
+    "@gekko/constants": "workspace:*",
+    "@gekko/schemas": "workspace:*",
+    "axios": "latest",
     "cors": "latest",
     "dotenv": "latest",
+    "express": "latest",
     "firebase-admin": "latest",
-    "zod": "latest",
-    "axios": "latest",
-    "@gekko/constants": "workspace:*",
-    "@gekko/schemas": "workspace:*"
+    "multer": "^2.5.0",
+    "zod": "latest"
   },
   "devDependencies": {
-    "eslint": "latest",
-    "vitest": "latest",
     "@firebase/rules-unit-testing": "latest",
-    "@gekko/config": "workspace:*"
+    "@gekko/config": "workspace:*",
+    "eslint": "latest",
+    "vitest": "latest"
   }
 }
