@@ -15,8 +15,10 @@ export default function Lightbox({ image, alt, title, caption, tag, onClose }) {
 
   useEffect(() => {
     const opener = document.activeElement;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
+    // Locking <html> also pauses smooth scrolling (Lenis autoToggle).
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = "hidden";
     closeRef.current?.focus();
 
     const onKeyDown = (e) => {
@@ -31,7 +33,7 @@ export default function Lightbox({ image, alt, title, caption, tag, onClose }) {
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = overflow;
+      root.style.overflow = overflow;
       if (opener instanceof HTMLElement) opener.focus();
     };
   }, [onClose]);

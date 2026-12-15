@@ -25,9 +25,15 @@
   --ry: 0deg;
   --px: 0;
   --py: 0;
-  /* Fallback scale until JS measures the real width (avoids a layout jump). */
-  --s-wide: 1;
-  --s-phone: 1;
+  /* Scene scale = available width / design width, clamped. Worked out in CSS
+     (tan(atan2(a, b)) is a / b for two lengths), so the very first paint is
+     already at the right size: no script measures it, and the large scenes
+     are never drawn at full size and then redrawn smaller. The values are
+     resolved where they are used, inside this container, so 100cqw is the
+     showcase's own width. */
+  --s-wide: clamp(0.32, tan(atan2(100cqw, 960px)), 1);
+  --s-phone: clamp(0.2, tan(atan2(100cqw, 440px)), 1);
+  container-type: inline-size;
 
   position: relative;
   display: flex;
@@ -41,46 +47,15 @@
   --float-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.3);
 }
 
-@media (max-width: 1008px) {
-  .hs {
-    --s-wide: 0.9;
-  }
-}
-@media (max-width: 900px) {
-  .hs {
-    --s-wide: 0.8;
-  }
-}
-@media (max-width: 768px) {
-  .hs {
-    --s-wide: 0.72;
-  }
-}
-@media (max-width: 640px) {
-  .hs {
-    --s-wide: 0.6;
-  }
-}
-@media (max-width: 480px) {
-  .hs {
-    --s-wide: 0.6;
-    --s-phone: 0.85;
-  }
-}
-@media (max-width: 400px) {
-  .hs {
-    --s-phone: 0.75;
-  }
-}
-
 /* ---------- Stage ---------- */
 .hs-stage {
   position: relative;
   order: 1;
   width: 100%;
   height: calc(540px * var(--s-wide));
-  /* Clip only the bottom; floating pieces may overhang every other edge. */
-  clip-path: inset(-90px -260px 0 -260px);
+  /* No clip-path here: clipping the 3D stage was the costliest thing on the
+     home page. The wide windows end at the stage's bottom edge instead (see
+     .sc-wide .win), and floating pieces may overhang every other edge. */
   transition: height 0.408s var(--expo);
 }
 
@@ -88,19 +63,22 @@
   height: calc(580px * var(--s-phone));
 }
 
+/* Runs 24px past the stage and is solid over its last stretch, so it also
+   covers the window's flat bottom edge and drop shadow. */
 .hs-fade {
   position: absolute;
   left: -260px;
   right: -260px;
-  bottom: 0;
+  bottom: -24px;
   z-index: 5;
-  height: 110px;
-  background: linear-gradient(to bottom, transparent, var(--bg));
+  height: 134px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 78%);
   pointer-events: none;
 }
 
 /* The phone is shown whole, so it needs only a short fade under it. */
 .hs[data-scene="mobile"] .hs-fade {
+  bottom: 0;
   height: 24px;
 }
 
@@ -164,9 +142,21 @@
 .tilt {
   position: absolute;
   top: 0;
-  transform: perspective(1600px) rotateX(var(--rx)) rotateY(var(--ry));
   transform-origin: 50% 25%;
-  will-change: transform;
+}
+
+/* The 3D lean follows the mouse, so it only runs where there is one. On touch
+   screens the window sits flat: a 3D layer the size of the whole scene is
+   costly to draw on phones, and there it would never move anyway. Only the
+   visible scene is promoted to its own layer. */
+@media (hover: hover) and (pointer: fine) {
+  .tilt {
+    transform: perspective(1600px) rotateX(var(--rx)) rotateY(var(--ry));
+  }
+
+  .hs-scene[data-active="true"] .tilt {
+    will-change: transform;
+  }
 }
 
 .sc-wide .tilt {
@@ -187,6 +177,15 @@
 }
 
 /* ---------- Window shell ---------- */
+/* The wide windows stop exactly at the bottom of the stage, cut flat; the
+   .hs-fade gradient runs over that edge. */
+.sc-wide .win {
+  height: 540px;
+  border-bottom: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 .win {
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -588,11 +587,23 @@
 }
 
 .pulse {
+  position: relative;
   display: inline-block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--brand);
+}
+
+/* The ring is its own layer that only scales and fades, so the pulse runs on
+   the compositor instead of repainting a box-shadow every frame. */
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0;
   animation: hs-pulse 1.632s ease-out infinite;
 }
 
@@ -1211,17 +1222,19 @@
 
 @keyframes hs-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 45%, transparent);
+    opacity: 0.45;
+    transform: scale(1);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 6px transparent;
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
 /* The user's pause also stops the decorative loops. */
 .hs[data-user-paused="true"] .fl-card,
-.hs[data-user-paused="true"] .pulse {
+.hs[data-user-paused="true"] .pulse::after {
   animation-play-state: paused;
 }
 
@@ -1247,7 +1260,7 @@
   }
 
   .fl-card,
-  .pulse {
+  .pulse::after {
     animation: none !important;
   }
 
