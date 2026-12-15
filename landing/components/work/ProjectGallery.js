@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowsOutSimple, Check, X } from "@phosphor-icons/react";
+import { useCallback, useState } from "react";
+import { ArrowsOutSimple, Check } from "@phosphor-icons/react";
+import Lightbox from "./Lightbox";
 
 /**
  * Minimal, responsive Project Gallery with full-width desktop feature view,
@@ -13,14 +14,7 @@ import { ArrowsOutSimple, Check, X } from "@phosphor-icons/react";
 export default function ProjectGallery({ gallery }) {
   const [activeLightbox, setActiveLightbox] = useState(null);
 
-  useEffect(() => {
-    if (!activeLightbox) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setActiveLightbox(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeLightbox]);
+  const close = useCallback(() => setActiveLightbox(null), []);
 
   const open = (item) =>
     setActiveLightbox({
@@ -132,39 +126,7 @@ export default function ProjectGallery({ gallery }) {
 
       {/* Fullscreen Lightbox */}
       {activeLightbox ? (
-        <div
-          className="cs-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeLightbox.title}
-          onClick={() => setActiveLightbox(null)}
-        >
-          <div
-            className="cs-lightbox-dialog"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="cs-lightbox-head">
-              <div>
-                <span className="cs-gallery-tag">{activeLightbox.tag}</span>
-                <strong>{activeLightbox.title}</strong>
-              </div>
-              <button
-                type="button"
-                className="cs-lightbox-close"
-                onClick={() => setActiveLightbox(null)}
-                aria-label="Close fullscreen preview"
-              >
-                <X size={18} weight="bold" />
-              </button>
-            </div>
-            <div className="cs-lightbox-stage">
-              <img src={activeLightbox.image} alt={activeLightbox.alt} />
-            </div>
-            {activeLightbox.caption ? (
-              <p className="cs-lightbox-caption">{activeLightbox.caption}</p>
-            ) : null}
-          </div>
-        </div>
+        <Lightbox {...activeLightbox} onClose={close} />
       ) : null}
     </>
   );

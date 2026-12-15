@@ -77,7 +77,7 @@ export default function CaseStudyView({ project }) {
           {/* Browser Window + Bottom-Right Phone Showcase */}
           <div
             className="cs-browser-showcase"
-            aria-label="Desktop and mobile preview of the MRSL landing page"
+            aria-label={`Desktop and mobile preview of the ${project.shortName}`}
           >
             <div className="cs-browser-window">
               <div className="cs-browser-chrome" aria-hidden="true">
@@ -433,7 +433,7 @@ export default function CaseStudyView({ project }) {
               rel="noopener noreferrer"
               className="btn btn-ghost"
             >
-              Visit live MRSL platform
+              Visit the live {project.shortName}
               <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
             </a>
             <Link href="/work" className="cs-back-link">

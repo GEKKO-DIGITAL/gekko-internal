@@ -25,10 +25,13 @@ export const portfolio = {
         "Official website, member portal, searchable research catalog, and automated operations CMS for a university research lab.",
       whatItDoes:
         "MRSL conducts computational and experimental research across Perovskite Solar Cells, First-Principles Materials Modelling (DFT), Heusler Alloys and Intermetallics, and Electronics and Embedded Systems — connecting faculty supervisors, running students, mentors, and global alumni.",
-      // Optional founding year — leave null to omit from the Lab Identity card until confirmed.
+      // Optional founding year (not shown yet); leave null until confirmed.
       founded: null,
       liveUrl: "https://mrsl-portal.vercel.app/",
       coverImage: "/work/mrsl/landing-page.png",
+      // Pixel size of coverImage, used for the link-preview (Open Graph) tags.
+      coverWidth: 1897,
+      coverHeight: 888,
       coverAlt:
         "Materials Research and Simulation Lab (MRSL) public homepage with live member counters and graphene-lattice hero",
       mobileImage: "/work/mrsl/landing-mobile.jpg",

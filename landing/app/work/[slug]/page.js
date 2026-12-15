@@ -33,8 +33,8 @@ export async function generateMetadata({ params }) {
       images: [
         {
           url: project.coverImage,
-          width: 1892,
-          height: 901,
+          width: project.coverWidth,
+          height: project.coverHeight,
           alt: project.coverAlt,
         },
       ],
